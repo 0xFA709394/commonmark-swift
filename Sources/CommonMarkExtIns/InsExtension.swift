@@ -1,0 +1,54 @@
+import CommonMark
+
+/// Extension for ins using `++`.
+///
+/// Create it with `InsExtension.create()` and then configure it on the builders.
+/// The parsed ins text regions are turned into `Ins` nodes.
+///
+/// 移植自 org.commonmark.ext.ins.InsExtension
+public final class InsExtension: ParserExtension, HtmlRendererExtension,
+    TextContentRendererExtension, MarkdownRendererExtension
+{
+
+    private init() {}
+
+    public static func create() -> any Extension {
+        InsExtension()
+    }
+
+    public func extend(parserBuilder: Parser.Builder) {
+        parserBuilder.customDelimiterProcessor(InsDelimiterProcessor())
+    }
+
+    public func extend(rendererBuilder: HtmlRenderer.Builder) {
+        rendererBuilder.nodeRendererFactory(HtmlFactoryImpl())
+    }
+
+    public func extend(rendererBuilder: TextContentRenderer.Builder) {
+        rendererBuilder.nodeRendererFactory(TextContentFactoryImpl())
+    }
+
+    public func extend(rendererBuilder: MarkdownRenderer.Builder) {
+        rendererBuilder.nodeRendererFactory(MarkdownFactoryImpl())
+    }
+}
+
+private struct HtmlFactoryImpl: HtmlNodeRendererFactory {
+    func create(_ context: any HtmlNodeRendererContext) -> NodeRenderer {
+        InsHtmlNodeRenderer(context)
+    }
+}
+
+private struct TextContentFactoryImpl: TextContentNodeRendererFactory {
+    func create(_ context: any TextContentNodeRendererContext) -> NodeRenderer {
+        InsTextContentNodeRenderer(context)
+    }
+}
+
+private struct MarkdownFactoryImpl: MarkdownNodeRendererFactory {
+    func create(_ context: any MarkdownNodeRendererContext) -> NodeRenderer {
+        InsMarkdownNodeRenderer(context)
+    }
+
+    var specialCharacters: Set<Character> { ["+"] }
+}

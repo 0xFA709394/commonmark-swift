@@ -1,0 +1,621 @@
+import XCTest
+import CommonMark
+import CommonMarkExtGFMAlerts
+import CommonMarkTestUtil
+
+/// 移植自 commonmark-ext-gfm-alerts/.../AlertsTest.java
+///
+/// 偏差说明:6 个验证配置异常的用例(customTypeMustBeUppercase 等)在 Java 中断言
+/// IllegalArgumentException;Swift 版为 preconditionFailure(不可捕获),不移植。
+final class AlertsTests: XCTestCase, RenderingTestCase {
+
+    private static let extensions: [any Extension] = [AlertsExtension.create()]
+    private static let parser =
+        Parser.builder()
+        .extensions(extensions)
+        .includeSourceSpans(.blocksAndInlines)
+        .build()
+    private static let htmlRenderer = HtmlRenderer.builder().extensions(extensions).build()
+
+    private static let extensionsCustomTitles: [any Extension] = [
+        AlertsExtension.builder().allowCustomTitles(true).build()
+    ]
+    private static let parserCustomTitles =
+        Parser.builder()
+        .extensions(extensionsCustomTitles)
+        .includeSourceSpans(.blocksAndInlines)
+        .build()
+    private static let htmlRendererCustomTitles =
+        HtmlRenderer.builder().extensions(extensionsCustomTitles).build()
+
+    func render(_ source: String) -> String {
+        Self.htmlRenderer.render(Self.parser.parse(source))
+    }
+
+    private func assertRenderingCustomTitles(_ source: String, _ expectedResult: String) {
+        XCTAssertEqual(Self.htmlRendererCustomTitles.render(Self.parserCustomTitles.parse(source)), expectedResult)
+    }
+
+    // Custom types
+
+    func testCustomType() {
+        let ext = AlertsExtension.builder().addCustomType("INFO", "Information").build()
+
+        let parser = Parser.builder().extensions([ext]).build()
+        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+
+        XCTAssertEqual(
+            renderer.render(parser.parse("> [!INFO]\n> Custom alert")),
+            """
+            <div class="markdown-alert markdown-alert-info" data-alert-type="info">
+            <p class="markdown-alert-title">Information</p>
+            <p>Custom alert</p>
+            </div>
+
+            """)
+    }
+
+    func testMultipleCustomTypes() {
+        let ext =
+            AlertsExtension.builder()
+            .addCustomType("INFO", "Information")
+            .addCustomType("SUCCESS", "Success!")
+            .addCustomType("DANGER", "Danger!")
+            .build()
+
+        let parser = Parser.builder().extensions([ext]).build()
+        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+
+        let s = """
+            > [!INFO]
+            > Info content
+
+            > [!SUCCESS]
+            > Success content
+
+            > [!DANGER]
+            > Danger content
+            """
+        XCTAssertEqual(
+            renderer.render(parser.parse(s)),
+            """
+            <div class="markdown-alert markdown-alert-info" data-alert-type="info">
+            <p class="markdown-alert-title">Information</p>
+            <p>Info content</p>
+            </div>
+            <div class="markdown-alert markdown-alert-success" data-alert-type="success">
+            <p class="markdown-alert-title">Success!</p>
+            <p>Success content</p>
+            </div>
+            <div class="markdown-alert markdown-alert-danger" data-alert-type="danger">
+            <p class="markdown-alert-title">Danger!</p>
+            <p>Danger content</p>
+            </div>
+
+            """)
+    }
+
+    func testStandardTypesWithCustomConfigured() {
+        let ext = AlertsExtension.builder().addCustomType("INFO", "Information").build()
+
+        let parser = Parser.builder().extensions([ext]).build()
+        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+
+        let s = "> [!NOTE]\n> Standard type\n"
+        XCTAssertEqual(
+            renderer.render(parser.parse(s)),
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Note</p>
+            <p>Standard type</p>
+            </div>
+
+            """)
+    }
+
+    func testOverrideStandardTypeTitle() {
+        let ext = AlertsExtension.builder().addCustomType("NOTE", "Nota").build()
+
+        let parser = Parser.builder().extensions([ext]).build()
+        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+
+        let s = "> [!NOTE]\n> Localized title\n"
+        XCTAssertEqual(
+            renderer.render(parser.parse(s)),
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Nota</p>
+            <p>Localized title</p>
+            </div>
+
+            """)
+    }
+
+    // Overwriting types
+
+    func testOverwriteStandardTypes() {
+        let allowedTypes = ["IMPORTANT": "Important"]
+        let ext =
+            AlertsExtension.builder()
+            .setAllowedTypes(allowedTypes)
+            .addCustomType("BUG", "Known Bug")
+            .build()
+        let parser = Parser.builder().extensions([ext]).build()
+        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+
+        var s = "> [!NOTE]\n> Regular block quote\n"
+        XCTAssertEqual(
+            renderer.render(parser.parse(s)),
+            """
+            <blockquote>
+            <p>[!NOTE]
+            Regular block quote</p>
+            </blockquote>
+
+            """)
+
+        s = "> [!TIP]\n> Regular block quote\n"
+        XCTAssertEqual(
+            renderer.render(parser.parse(s)),
+            """
+            <blockquote>
+            <p>[!TIP]
+            Regular block quote</p>
+            </blockquote>
+
+            """)
+
+        s = "> [!IMPORTANT]\n> Alert\n"
+        XCTAssertEqual(
+            renderer.render(parser.parse(s)),
+            """
+            <div class="markdown-alert markdown-alert-important" data-alert-type="important">
+            <p class="markdown-alert-title">Important</p>
+            <p>Alert</p>
+            </div>
+
+            """)
+
+        s = "> [!BUG]\n> Alert\n"
+        XCTAssertEqual(
+            renderer.render(parser.parse(s)),
+            """
+            <div class="markdown-alert markdown-alert-bug" data-alert-type="bug">
+            <p class="markdown-alert-title">Known Bug</p>
+            <p>Alert</p>
+            </div>
+
+            """)
+    }
+
+    // Custom titles
+
+    func testCustomTitle() {
+        assertRenderingCustomTitles(
+            "> [!NOTE] Custom title\n> Note with a custom title\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom title</p>
+            <p>Note with a custom title</p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleNoSpace() {
+        assertRenderingCustomTitles(
+            "> [!NOTE]Custom title\n> Note with a custom title\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom title</p>
+            <p>Note with a custom title</p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleExtraSpace() {
+        assertRenderingCustomTitles(
+            "> [!NOTE]            Custom title \n>    Note with a custom title\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom title</p>
+            <p>Note with a custom title</p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleNoHardLineBreak() {
+        assertRenderingCustomTitles(
+            "> [!NOTE] Custom title\\\\\n>    Note with a custom title\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom title\\</p>
+            <p>Note with a custom title</p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleWithComment() {
+        assertRenderingCustomTitles(
+            "> [!NOTE] Custom title <!-- Comment --> \n>    Note with a custom title\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom title <!-- Comment --></p>
+            <p>Note with a custom title</p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleWithInlineFormatting() {
+        assertRenderingCustomTitles(
+            "> [!NOTE] Custom _title <ins>with **formatting**</ins>_\n> Note with a custom title\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom <em>title <ins>with <strong>formatting</strong></ins></em></p>
+            <p>Note with a custom title</p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleWithLinkAndCode() {
+        assertRenderingCustomTitles(
+            "> [!IMPORTANT] See [docs](https://example.com) or `run()`\n> Note with a custom title\n",
+            """
+            <div class="markdown-alert markdown-alert-important" data-alert-type="important">
+            <p class="markdown-alert-title">See <a href="https://example.com">docs</a> or <code>run()</code></p>
+            <p>Note with a custom title</p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleLeadingEmptyLines() {
+        assertRenderingCustomTitles(
+            ">\n> \n> [!NOTE] Custom **title**\n> Note with a custom title\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom <strong>title</strong></p>
+            <p>Note with a custom title</p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleNoOverlappingInlines() {
+        assertRenderingCustomTitles(
+            "> [!NOTE] Custom _title with **opening `delimiters\n> Note` with** closing delimiters_\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom _title with **opening `delimiters</p>
+            <p>Note` with** closing delimiters_</p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleIgnoresBlockContent() {
+        assertRenderingCustomTitles(
+            "> [!NOTE] ## Custom title looks like an ATX heading\n>But it's not\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">## Custom title looks like an ATX heading</p>
+            <p>But it's not</p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleNoBody() {
+        // Alerts with no body are allowed.
+        assertRenderingCustomTitles(
+            "> [!NOTE] Custom _title_\n> \n>\n>\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom <em>title</em></p>
+            </div>
+
+            """)
+    }
+
+    func testCustomTitleNoBodyNoSpace() {
+        assertRenderingCustomTitles(
+            "> [!NOTE] Custom _title_\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom <em>title</em></p>
+            </div>
+
+            """)
+    }
+
+    func testOnlyTrailingWhitespaceIsNotCustomTitle() {
+        assertRenderingCustomTitles(
+            "> [!NOTE]  \n> Body text\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Note</p>
+            <p>Body text</p>
+            </div>
+
+            """)
+    }
+
+    // Lazy continuation
+
+    func testNoLazyContinuationAfterMarker() {
+        assertRendering(
+            "> [!NOTE]\nBody text\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Note</p>
+            </div>
+            <p>Body text</p>
+
+            """)
+    }
+
+    func testNoLazyContinuationAfterTitle() {
+        assertRenderingCustomTitles(
+            "> [!NOTE] Custom title\nBody text\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Custom title</p>
+            </div>
+            <p>Body text</p>
+
+            """)
+    }
+
+    // Alert markers take precedence over link reference definitions
+
+    func testAlertTakesPrecedence() {
+        assertRenderingCustomTitles(
+            "> [!NOTE]: https://example.com\n> Body text\n\n[!NOTE]\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">: https://example.com</p>
+            <p>Body text</p>
+            </div>
+            <p>[!NOTE]</p>
+
+            """)
+    }
+
+    func testAlertTakesPrecedenceBefore() {
+        assertRenderingCustomTitles(
+            "> [!NOTE]\n> Body text\n\n[!NOTE]: https://example.com\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Note</p>
+            <p>Body text</p>
+            </div>
+
+            """)
+    }
+
+    func testAlertTakesPrecedenceAfter() {
+        assertRenderingCustomTitles(
+            "[!NOTE]: https://example.com\n\n> [!NOTE]\n> Body text\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Note</p>
+            <p>Body text</p>
+            </div>
+
+            """)
+    }
+
+    // Nested alerts
+
+    func testNoNestedAlertsByDefault() {
+        assertRendering(
+            "> [!TIP]\n> Body\n\n- > [!TIP]\n   > Nested body\n",
+            """
+            <div class="markdown-alert markdown-alert-tip" data-alert-type="tip">
+            <p class="markdown-alert-title">Tip</p>
+            <p>Body</p>
+            </div>
+            <ul>
+            <li>
+            <blockquote>
+            <p>[!TIP]
+            Nested body</p>
+            </blockquote>
+            </li>
+            </ul>
+
+            """)
+    }
+
+    func testNoNestedAlertsByDefaultLeadingEmptyLines() {
+        assertRendering(
+            ">\n>  \n> [!TIP]\n> Body\n\n- > [!TIP]\n   > Nested body\n",
+            """
+            <div class="markdown-alert markdown-alert-tip" data-alert-type="tip">
+            <p class="markdown-alert-title">Tip</p>
+            <p>Body</p>
+            </div>
+            <ul>
+            <li>
+            <blockquote>
+            <p>[!TIP]
+            Nested body</p>
+            </blockquote>
+            </li>
+            </ul>
+
+            """)
+    }
+
+    func testNestedAlerts() {
+        let ext = AlertsExtension.builder().allowNestedAlerts(true).build()
+        let parser = Parser.builder().extensions([ext]).build()
+        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+
+        let source = """
+            > [!TIP]
+            > Tip body
+            > > [!IMPORTANT]
+            > > Important body
+
+            - > [!NOTE]
+              > Nested body
+              >
+              > 1. Ordered list body
+              >
+              >    > [!CAUTION]
+              >    >
+              >    > Deeply nested body
+            """
+        let expected = """
+            <div class="markdown-alert markdown-alert-tip" data-alert-type="tip">
+            <p class="markdown-alert-title">Tip</p>
+            <p>Tip body</p>
+            <div class="markdown-alert markdown-alert-important" data-alert-type="important">
+            <p class="markdown-alert-title">Important</p>
+            <p>Important body</p>
+            </div>
+            </div>
+            <ul>
+            <li>
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Note</p>
+            <p>Nested body</p>
+            <ol>
+            <li>
+            <p>Ordered list body</p>
+            <div class="markdown-alert markdown-alert-caution" data-alert-type="caution">
+            <p class="markdown-alert-title">Caution</p>
+            <p>Deeply nested body</p>
+            </div>
+            </li>
+            </ol>
+            </div>
+            </li>
+            </ul>
+
+            """
+        XCTAssertEqual(renderer.render(parser.parse(source)), expected)
+    }
+
+    // AST
+
+    func testAlertParsedAsAlertNode() {
+        let document = Self.parser.parse("> [!NOTE]\n> This is a note\n")
+        let firstChild = document.firstChild
+        XCTAssertTrue(firstChild is Alert)
+        let alert = firstChild as! Alert
+        XCTAssertEqual(alert.type, "NOTE")
+    }
+
+    func testCustomTypeParsedAsAlertNode() {
+        let ext = AlertsExtension.builder().addCustomType("INFO", "Information").build()
+        let parser = Parser.builder().extensions([ext]).build()
+
+        let document = parser.parse("> [!INFO]\n> Custom alert")
+        let alert = document.firstChild as! Alert
+
+        XCTAssertEqual(alert.type, "INFO")
+    }
+
+    // Source positions
+
+    func testTitleSourcePositionPreserved() {
+        let source = "> [!NOTE] Custom title\n> Body text\n"
+        let document = Self.parserCustomTitles.parse(source)
+        let alert = document.firstChild as! Alert
+        let title = alert.firstChild as! AlertTitle
+
+        // "Custom title" is at column 10, length 12 in line 0
+        XCTAssertEqual(title.sourceSpans, [SourceSpan.of(0, 10, 10, 12)])
+    }
+
+    func testTitleSourcePositionPreservedBetweenBlocks() {
+        let source = "- List\n\n> [!NOTE] Custom title\n> Body text\n\nPlain paragraph\n"
+        let document = Self.parserCustomTitles.parse(source)
+        let alert = document.firstChild!.next as! Alert
+        let title = alert.firstChild as! AlertTitle
+
+        // "Custom title" is at column 10, length 12 in line 2
+        XCTAssertEqual(title.sourceSpans, [SourceSpan.of(2, 10, 18, 12)])
+    }
+
+    func testTitleSourcePositionWithLeadingAndTrailingSpaces() {
+        let source = "> [!NOTE]    Custom title  \n> Body text\n"
+        let document = Self.parserCustomTitles.parse(source)
+        let alert = document.firstChild as! Alert
+        let title = alert.firstChild as! AlertTitle
+
+        // Both leading and trailing spaces are trimmed
+        XCTAssertEqual(title.sourceSpans, [SourceSpan.of(0, 13, 13, 12)])
+    }
+
+    func testTitleWithInlineFormattingSourcePosition() {
+        let source = "> [!NOTE] Custom _title_\n> Body text\n"
+        let document = Self.parserCustomTitles.parse(source)
+        let alert = document.firstChild as! Alert
+        let title = alert.firstChild as! AlertTitle
+
+        // "Custom _title_" is at column 10, length 14
+        XCTAssertEqual(title.sourceSpans, [SourceSpan.of(0, 10, 10, 14)])
+
+        // First child: "Custom " text node
+        let firstText = title.firstChild
+        XCTAssertTrue(firstText is Text)
+        XCTAssertEqual((firstText as! Text).literal, "Custom ")
+        XCTAssertEqual(firstText!.sourceSpans, [SourceSpan.of(0, 10, 10, 7)])
+
+        // Second child: emphasis node containing "title"
+        let emphasis = firstText!.next
+        XCTAssertTrue(emphasis is Emphasis)
+        XCTAssertEqual(emphasis!.sourceSpans, [SourceSpan.of(0, 17, 17, 7)])
+
+        // Text inside emphasis: "title"
+        let titleText = emphasis!.firstChild
+        XCTAssertTrue(titleText is Text)
+        XCTAssertEqual((titleText as! Text).literal, "title")
+        XCTAssertEqual(titleText!.sourceSpans, [SourceSpan.of(0, 18, 18, 5)])
+    }
+
+    func testTitleWithNestedInlineFormattingSourcePosition() {
+        let source = "> [!NOTE] Text with **bold _and italic_**\n> Body text\n"
+        let document = Self.parserCustomTitles.parse(source)
+        let alert = document.firstChild as! Alert
+        let title = alert.firstChild as! AlertTitle
+
+        XCTAssertEqual(title.sourceSpans, [SourceSpan.of(0, 10, 10, 31)])
+
+        // First child: "Text with " text node
+        let firstText = title.firstChild
+        XCTAssertTrue(firstText is Text)
+        XCTAssertEqual((firstText as! Text).literal, "Text with ")
+        XCTAssertEqual(firstText!.sourceSpans, [SourceSpan.of(0, 10, 10, 10)])
+
+        // Second child: strong emphasis node
+        let strong = firstText!.next
+        XCTAssertTrue(strong is StrongEmphasis)
+        XCTAssertEqual(strong!.sourceSpans, [SourceSpan.of(0, 20, 20, 21)])
+
+        // Inside strong: "bold " text
+        let boldText = strong!.firstChild
+        XCTAssertTrue(boldText is Text)
+        XCTAssertEqual((boldText as! Text).literal, "bold ")
+        XCTAssertEqual(boldText!.sourceSpans, [SourceSpan.of(0, 22, 22, 5)])
+
+        // Inside strong: emphasis node with "and italic"
+        let emphasis = boldText!.next
+        XCTAssertTrue(emphasis is Emphasis)
+        XCTAssertEqual(emphasis!.sourceSpans, [SourceSpan.of(0, 27, 27, 12)])
+
+        // Text inside emphasis: "and italic"
+        let italicText = emphasis!.firstChild
+        XCTAssertTrue(italicText is Text)
+        XCTAssertEqual((italicText as! Text).literal, "and italic")
+        XCTAssertEqual(italicText!.sourceSpans, [SourceSpan.of(0, 28, 28, 10)])
+    }
+}

@@ -1,0 +1,33 @@
+/// 移植自 org.commonmark.internal.renderer.NodeRendererMap
+final class NodeRendererMap {
+
+    private var nodeRenderers: [any NodeRenderer] = []
+    private var renderers: [ObjectIdentifier: any NodeRenderer] = [:]
+
+    /// Set the renderer for each `NodeRenderer.nodeTypes`, unless there was already a renderer
+    /// set (first wins).
+    func add(_ nodeRenderer: any NodeRenderer) {
+        nodeRenderers.append(nodeRenderer)
+        for nodeType in nodeRenderer.nodeTypes {
+            // The first node renderer for a node type "wins".
+            let key = ObjectIdentifier(nodeType)
+            if renderers[key] == nil {
+                renderers[key] = nodeRenderer
+            }
+        }
+    }
+
+    func render(_ node: Node) {
+        if let nodeRenderer = renderers[ObjectIdentifier(type(of: node))] {
+            nodeRenderer.render(node)
+        }
+    }
+
+    func beforeRoot(_ node: Node) {
+        nodeRenderers.forEach { $0.beforeRoot(node) }
+    }
+
+    func afterRoot(_ node: Node) {
+        nodeRenderers.forEach { $0.afterRoot(node) }
+    }
+}

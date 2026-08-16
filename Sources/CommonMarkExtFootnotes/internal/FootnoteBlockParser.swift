@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Parser for a single `FootnoteDefinition` block.
 ///

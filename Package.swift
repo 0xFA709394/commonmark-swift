@@ -17,6 +17,7 @@ let package = Package(
         .library(name: "CommonMarkExtGFMTables", targets: ["CommonMarkExtGFMTables"]),
         .library(name: "CommonMarkExtGFMAlerts", targets: ["CommonMarkExtGFMAlerts"]),
         .library(name: "CommonMarkExtFootnotes", targets: ["CommonMarkExtFootnotes"]),
+        .library(name: "CommonMarkUI", targets: ["CommonMarkUI"]),
     ],
     targets: [
         .target(
@@ -66,6 +67,20 @@ let package = Package(
         .target(
             name: "CommonMarkExtFootnotes",
             dependencies: ["CommonMark"]
+        ),
+        .target(
+            name: "CommonMarkUI",
+            dependencies: [
+                "CommonMark", "CommonMarkExtGFMStrikethrough", "CommonMarkExtIns",
+                "CommonMarkExtHeadingAnchor", "CommonMarkExtTaskListItems",
+                "CommonMarkExtImageAttributes", "CommonMarkExtAutolink",
+                "CommonMarkExtYAMLFrontMatter", "CommonMarkExtGFMTables",
+                "CommonMarkExtGFMAlerts", "CommonMarkExtFootnotes",
+            ]
+        ),
+        .testTarget(
+            name: "CommonMarkUITests",
+            dependencies: ["CommonMarkUI", "CommonMark"]
         ),
         .testTarget(
             name: "CommonMarkExtFootnotesTests",

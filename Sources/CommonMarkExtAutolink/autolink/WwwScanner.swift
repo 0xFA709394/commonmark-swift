@@ -3,7 +3,7 @@
 ///
 /// Based on RFC 3986.
 /// 移植自 org.nibor.autolink.internal.WwwScanner(autolink-java 0.12.0)
-final class WwwScanner: LinkScanner {
+final class WwwScanner: AutolinkScanner {
 
     func scan(_ input: String, _ triggerIndex: Int, _ rewindIndex: Int) -> LinkSpan? {
         let afterDot = triggerIndex + 4

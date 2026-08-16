@@ -1,0 +1,195 @@
+#if canImport(UIKit)
+import UIKit
+#if !COCOAPODS
+import CommonMark
+import CommonMarkExtAutolink
+import CommonMarkExtFootnotes
+import CommonMarkExtGFMAlerts
+import CommonMarkExtGFMStrikethrough
+import CommonMarkExtGFMTables
+import CommonMarkExtHeadingAnchor
+import CommonMarkExtImageAttributes
+import CommonMarkExtIns
+import CommonMarkExtTaskListItems
+import CommonMarkExtYAMLFrontMatter
+#endif
+
+/// 链接点击回调(Objective-C 用;Swift 侧优先用 onLinkTap)。
+@objc public protocol MarkdownViewLinkDelegate: AnyObject {
+    /// 返回 true 表示已处理(不再走默认打开行为);返回 false 走默认行为。
+    @objc optional func markdownView(_ markdownView: MarkdownView, shouldOpenURL url: URL) -> Bool
+}
+
+/// 嵌入视图工厂与图片点击的 Objective-C 代理(Swift 侧优先用 *Provider/onImageTap 闭包)。
+@objc public protocol MarkdownViewEmbeddedDelegate: AnyObject {
+    /// 返回自定义表格视图;返回 nil 使用内置 MarkdownTableView。
+    @objc optional func markdownView(_ markdownView: MarkdownView, viewForTable model: MarkdownTableModel) -> UIView?
+    /// 返回自定义图片视图;返回 nil 使用内置 MarkdownImageView。
+    @objc optional func markdownView(_ markdownView: MarkdownView, viewForImage model: MarkdownImageModel) -> UIView?
+    /// 图片点击。
+    @objc optional func markdownView(_ markdownView: MarkdownView, didTapImageWithURL url: URL?, altText: String)
+}
+
+/// Markdown 原生渲染组件:传入 markdown 字符串即解析并用 TextKit 渲染显示。
+/// Swift 与 Objective-C 均可调用。
+@objc public final class MarkdownView: UITextView {
+
+    private static let extensions: [any Extension] = [
+        StrikethroughExtension.create(),
+        InsExtension.create(),
+        HeadingAnchorExtension.create(),
+        TaskListItemsExtension.create(),
+        ImageAttributesExtension.create(),
+        AutolinkExtension.create(),
+        YamlFrontMatterExtension.create(),
+        TablesExtension.create(),
+        AlertsExtension.create(),
+        FootnotesExtension.create(),
+    ]
+    private static let parser = Parser.builder().extensions(extensions).build()
+
+    /// markdown 原文;设置时同步解析并渲染。
+    @objc public var markdown: String = "" {
+        didSet { renderMarkdown() }
+    }
+
+    /// 渲染样式;设置时对当前 markdown 重新渲染。
+    @objc public var style: MarkdownStyle = .defaultStyle {
+        didSet {
+            applyStyle()
+            renderMarkdown()
+        }
+    }
+
+    /// 链接点击拦截;返回 false 走默认行为(仅 Swift,OC 用 linkDelegate)。
+    public var onLinkTap: ((URL) -> Bool)?
+
+    /// OC 等价回调。
+    @objc public weak var linkDelegate: (any MarkdownViewLinkDelegate)?
+
+    /// 图片加载器;默认 URLSessionImageLoader.shared。
+    @objc public var imageLoader: any MarkdownImageLoader = URLSessionImageLoader.shared
+
+    /// 嵌入视图工厂/图片点击的 OC 代理(Swift 闭包优先)。
+    @objc public weak var embeddedDelegate: (any MarkdownViewEmbeddedDelegate)?
+
+    /// 自定义表格视图工厂;返回 nil 使用内置视图(仅 Swift,OC 用 embeddedDelegate)。
+    public var tableViewProvider: ((MarkdownTableModel) -> UIView?)?
+
+    /// 自定义图片视图工厂;返回 nil 使用内置视图(仅 Swift,OC 用 embeddedDelegate)。
+    public var imageViewProvider: ((MarkdownImageModel) -> UIView?)?
+
+    /// 图片点击回调(仅 Swift;OC 用 embeddedDelegate)。
+    public var onImageTap: ((URL?, String) -> Void)?
+
+    /// 当前渲染结果中的嵌入内容(内部;测试可访问)。
+    private(set) var embeddedContents: [EmbeddedContent] = []
+    private let embeddedViewManager = EmbeddedViewManager()
+    private var lastRenderedWidth: CGFloat = 0
+
+    public override init(frame: CGRect, textContainer: NSTextContainer?) {
+        super.init(frame: frame, textContainer: textContainer)
+        commonInit()
+    }
+
+    public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        commonInit()
+    }
+
+    private func commonInit() {
+        isEditable = false
+        isScrollEnabled = true
+        delegate = self
+        applyStyle()
+    }
+
+    private func applyStyle() {
+        textContainerInset = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+        linkTextAttributes = [.foregroundColor: style.linkColor]
+    }
+
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        let width = EmbeddedViewManager.contentWidth(of: self)
+        if !markdown.isEmpty, width > 0, abs(width - lastRenderedWidth) > 0.5 {
+            renderMarkdown() // 宽度变化:重建附件宽度与表格列宽;install 内已定位
+            return
+        }
+        embeddedViewManager.layoutViews()
+    }
+
+    private func renderMarkdown() {
+        let document = Self.parser.parse(markdown)
+        lastRenderedWidth = effectiveContentWidth()
+        let result = AttributedStringRenderer(style: style, contentWidth: lastRenderedWidth)
+            .renderResult(document)
+        attributedText = result.string
+        embeddedContents = result.embeddedContents
+        embeddedViewManager.install(contents: embeddedContents, in: self) { [weak self] content in
+            guard let self else { return UIView() }
+            return self.makeEmbeddedView(for: content)
+        }
+    }
+
+    /// 文本可用宽度;视图尚未布局时回退 320。
+    private func effectiveContentWidth() -> CGFloat {
+        let width = EmbeddedViewManager.contentWidth(of: self)
+        return width > 0 ? width : 320
+    }
+
+    /// 工厂:自定义(Swift 闭包 → OC delegate)优先,否则内置视图并接线回调。
+    private func makeEmbeddedView(for content: EmbeddedContent) -> UIView {
+        switch content.kind {
+        case .table(let model):
+            let view = tableViewProvider?(model)
+                ?? embeddedDelegate?.markdownView?(self, viewForTable: model)
+                ?? MarkdownTableView(model: model, style: style)
+            (view as? MarkdownTableView)?.onLinkTap = { [weak self] url in
+                self?.openLink(url)
+            }
+            return view
+        case .image(let model):
+            let view = imageViewProvider?(model)
+                ?? embeddedDelegate?.markdownView?(self, viewForImage: model)
+                ?? MarkdownImageView(model: model, style: style, loader: imageLoader)
+            (view as? MarkdownImageView)?.onTap = { [weak self] in
+                self?.notifyImageTap(model)
+            }
+            return view
+        }
+    }
+
+    /// 表格内链接:复用正文链接通道;未处理则系统打开(与正文默认行为对齐)。
+    private func openLink(_ url: URL) {
+        if let onLinkTap, onLinkTap(url) { return }
+        if let handled = linkDelegate?.markdownView?(self, shouldOpenURL: url), handled { return }
+        UIApplication.shared.open(url)
+    }
+
+    private func notifyImageTap(_ model: MarkdownImageModel) {
+        if let onImageTap {
+            onImageTap(model.url, model.altText)
+        } else {
+            embeddedDelegate?.markdownView?(self, didTapImageWithURL: model.url, altText: model.altText)
+        }
+    }
+}
+
+extension MarkdownView: UITextViewDelegate {
+    public func textView(
+        _ textView: UITextView,
+        shouldInteractWith url: URL,
+        in characterRange: NSRange,
+        interaction: UITextItemInteraction
+    ) -> Bool {
+        if let onLinkTap {
+            return !onLinkTap(url)
+        }
+        if let handled = linkDelegate?.markdownView?(self, shouldOpenURL: url) {
+            return !handled
+        }
+        return true
+    }
+}
+#endif

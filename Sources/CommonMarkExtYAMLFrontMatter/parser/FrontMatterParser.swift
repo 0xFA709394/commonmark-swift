@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Parses the content of the front matter block between `---` separators. The implementations
 /// should add at least 1 child node to `YamlFrontMatterBlock` to store the result of the parsing.

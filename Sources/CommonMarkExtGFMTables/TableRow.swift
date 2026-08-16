@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Table row of a `TableHead` or `TableBody` containing `TableCell`s.
 ///

@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Alert block for highlighting important information using `[!TYPE]` syntax.
 ///

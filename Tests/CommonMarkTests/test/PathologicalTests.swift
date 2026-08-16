@@ -242,4 +242,46 @@ final class PathologicalTests: XCTestCase, RenderingTestCase {
     func render(_ source: String) -> String {
         Self.renderer.render(Self.parser.parse(source))
     }
+
+    /// 宽兄弟链(40k 同层节点)在小栈线程上释放:ARC dealloc 级联递归曾栈溢出(SEGV)。
+    /// Java 依赖 GC 无此问题;Swift 版在 Node.deinit 中迭代断开 next 链,释放为平坦循环。
+    func testDeallocOfWideSiblingChainDoesNotOverflowStack() {
+        let finished = expectation(description: "dealloc finished")
+        let thread = Thread {
+            func buildAndDrop() {
+                let document = Document()
+                let paragraph = Paragraph()
+                document.appendChild(paragraph)
+                for _ in 0..<40_000 {
+                    paragraph.appendChild(Text("x"))
+                }
+            } // document/paragraph 离开作用域,整树在此线程释放
+            buildAndDrop()
+            finished.fulfill()
+        }
+        thread.stackSize = 512 * 1024
+        thread.start()
+        waitForExpectations(timeout: 30)
+    }
+
+    /// 深父子链(50k 层嵌套)在小栈线程上释放:与兄弟链同理,dealloc 级联曾栈溢出。
+    func testDeallocOfDeepChildChainDoesNotOverflowStack() {
+        let finished = expectation(description: "dealloc finished")
+        let thread = Thread {
+            func buildAndDrop() {
+                let document = Document()
+                var parent: Node = document
+                for _ in 0..<50_000 {
+                    let child = Emphasis()
+                    parent.appendChild(child)
+                    parent = child
+                }
+            } // document 离开作用域,整树在此线程释放
+            buildAndDrop()
+            finished.fulfill()
+        }
+        thread.stackSize = 512 * 1024
+        thread.start()
+        waitForExpectations(timeout: 30)
+    }
 }

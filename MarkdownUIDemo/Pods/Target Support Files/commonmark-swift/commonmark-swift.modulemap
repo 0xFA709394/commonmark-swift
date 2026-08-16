@@ -1,0 +1,6 @@
+framework module CommonMark {
+  umbrella header "commonmark-swift-umbrella.h"
+
+  export *
+  module * { export * }
+}

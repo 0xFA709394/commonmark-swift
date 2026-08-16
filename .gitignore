@@ -2,4 +2,9 @@
 .swiftpm/
 *.xcodeproj/
 !CommonMark.xcodeproj/
+!Demo/MarkdownDemo/MarkdownDemo.xcodeproj/
 .DS_Store
+
+# CocoaPods (Demo 通过本地 podspec 引用,执行 pod install 重新生成)
+Demo/MarkdownDemo/Pods/
+Demo/MarkdownDemo/MarkdownDemo.xcworkspace/

@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// A footnote reference, e.g. `[^foo]` in `Some text with a footnote[^foo]`
 ///

@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// 移植自 org.commonmark.ext.heading.anchor.internal.HeadingIdAttributeProvider
 final class HeadingIdAttributeProvider: AttributeProvider {
@@ -35,8 +37,9 @@ final class HeadingIdAttributeProvider: AttributeProvider {
     }
 }
 
-extension String {
+fileprivate extension String {
     /// 对应 Java `String.trim()`(移除两端码元值 <= U+0020 的字符)
+    /// fileprivate:与 YamlSubsetParser.swift 中的同名拷贝区分,避免 CocoaPods 单模块构建重名
     func javaTrimmed() -> String {
         var view = Substring(self)
         while let first = view.first, let scalar = first.unicodeScalars.first, first.unicodeScalars.count == 1, scalar.value <= 0x20 {

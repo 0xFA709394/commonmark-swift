@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// 移植自 org.commonmark.ext.task.list.items.internal.TaskListItemHtmlNodeRenderer
 final class TaskListItemHtmlNodeRenderer: TaskListItemNodeRenderer {

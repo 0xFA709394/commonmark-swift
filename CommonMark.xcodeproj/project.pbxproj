@@ -5,13 +5,6 @@
 	};
 	objectVersion = 70;
 	objects = {
-		7EBD7F31BF409B4D821913CF = {
-isa = PBXFileReference;
-			lastKnownFileType = wrapper.framework;
-			name = XCTest.framework;
-			path = Platforms/MacOSX.platform/Developer/Library/Frameworks/XCTest.framework;
-			sourceTree = DEVELOPER_DIR;
-		};
 		9346DE9F4C68CBE96BA93842 = {
 isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -139,15 +132,11 @@ isa = PBXTargetDependency;
 				target = 1A32BBEF53D31DDB87A03D73;
 				targetProxy = EF6980334EEFEA33B4B8CC72;
 		};
-		B547E39CC38CDC4D932E3442 = {
-isa = PBXBuildFile;
-			fileRef = 7EBD7F31BF409B4D821913CF;
-		};
 		FD17AA48366DF30D896C71E5 = {
 isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B547E39CC38CDC4D932E3442,
+
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -200,6 +189,7 @@ isa = XCBuildConfiguration;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = apple-generic;
 				ENABLE_TESTING_SEARCH_PATHS = YES;
+				OTHER_LDFLAGS = "-framework XCTest";
 			};
 			name = Debug;
 		};
@@ -225,6 +215,7 @@ isa = XCBuildConfiguration;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = apple-generic;
 				ENABLE_TESTING_SEARCH_PATHS = YES;
+				OTHER_LDFLAGS = "-framework XCTest";
 			};
 			name = Release;
 		};
@@ -1528,6 +1519,263 @@ isa = PBXNativeTarget;
 			);
 			productName = CommonMarkExtYAMLFrontMatter;
 			productReference = 1DCF82B67F58595B03BA7B88;
+			productType = "com.apple.product-type.framework";
+		};
+		790E1062F3DC492986052046 = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = 1A32BBEF53D31DDB87A03D73;
+				remoteInfo = CommonMark;
+		};
+		668C485FDDAB97FFF7E6412D = {
+isa = PBXTargetDependency;
+				target = 1A32BBEF53D31DDB87A03D73;
+				targetProxy = 790E1062F3DC492986052046;
+		};
+		4D5080D282978A8AB7B0B34A = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = E2939776F8BCD2BD51B94040;
+				remoteInfo = CommonMarkExtAutolink;
+		};
+		065D369113479E6D4FCFCB78 = {
+isa = PBXTargetDependency;
+				target = E2939776F8BCD2BD51B94040;
+				targetProxy = 4D5080D282978A8AB7B0B34A;
+		};
+		D8C456090B9531043D6A88D8 = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = F51A305F793BC2307B572B54;
+				remoteInfo = CommonMarkExtFootnotes;
+		};
+		B425C1B83F3932999CA0D41B = {
+isa = PBXTargetDependency;
+				target = F51A305F793BC2307B572B54;
+				targetProxy = D8C456090B9531043D6A88D8;
+		};
+		53AA9421A459E780C666929F = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = 56963B7B81A6729E213DF4EA;
+				remoteInfo = CommonMarkExtGFMAlerts;
+		};
+		F9C2689529F74E385B405C43 = {
+isa = PBXTargetDependency;
+				target = 56963B7B81A6729E213DF4EA;
+				targetProxy = 53AA9421A459E780C666929F;
+		};
+		245DFEDD8D9C73C4F42BEEF6 = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = 0D4931C39A780B6D2237A72B;
+				remoteInfo = CommonMarkExtGFMStrikethrough;
+		};
+		CD685709F895BC702AAA0A52 = {
+isa = PBXTargetDependency;
+				target = 0D4931C39A780B6D2237A72B;
+				targetProxy = 245DFEDD8D9C73C4F42BEEF6;
+		};
+		CF04BD2E35B8685BE148C2A3 = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = FA58FD9A9905863BB594A791;
+				remoteInfo = CommonMarkExtGFMTables;
+		};
+		14B9E54B06222B19CD109687 = {
+isa = PBXTargetDependency;
+				target = FA58FD9A9905863BB594A791;
+				targetProxy = CF04BD2E35B8685BE148C2A3;
+		};
+		9261138FF701DB2AB4A60C1B = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = 357DFFEC4B251CE49C18DE07;
+				remoteInfo = CommonMarkExtHeadingAnchor;
+		};
+		F1F9FE1A7C7223AFD025F4C7 = {
+isa = PBXTargetDependency;
+				target = 357DFFEC4B251CE49C18DE07;
+				targetProxy = 9261138FF701DB2AB4A60C1B;
+		};
+		F6793233198785C2DE663B7C = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = 887F46ACD386D7879189BC83;
+				remoteInfo = CommonMarkExtImageAttributes;
+		};
+		67756CE4EB18871DA6DF40B7 = {
+isa = PBXTargetDependency;
+				target = 887F46ACD386D7879189BC83;
+				targetProxy = F6793233198785C2DE663B7C;
+		};
+		043B5165ADB993AAFDC24839 = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = A9D7221CACEA38D0A7CC1FF9;
+				remoteInfo = CommonMarkExtIns;
+		};
+		5D55A11A8E542C8105057C70 = {
+isa = PBXTargetDependency;
+				target = A9D7221CACEA38D0A7CC1FF9;
+				targetProxy = 043B5165ADB993AAFDC24839;
+		};
+		7DC00E26D00B534505E5E1B0 = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = 22A47EBD2783AE684B434A93;
+				remoteInfo = CommonMarkExtTaskListItems;
+		};
+		57E55573A462F1AB0529F97A = {
+isa = PBXTargetDependency;
+				target = 22A47EBD2783AE684B434A93;
+				targetProxy = 7DC00E26D00B534505E5E1B0;
+		};
+		0F75B92C02ABA888D26CB361 = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = D5D850E3CF50FDE6DBB764B2;
+				remoteInfo = CommonMarkExtYAMLFrontMatter;
+		};
+		212AC10E96477397547E4A0C = {
+isa = PBXTargetDependency;
+				target = D5D850E3CF50FDE6DBB764B2;
+				targetProxy = 0F75B92C02ABA888D26CB361;
+		};
+		D6FB9BE621A28B348AE728B4 = {
+isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		78889A962BA410FB691B4D16 = {
+isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		18A9B953A345D9B8DB7ED54C = {
+isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		814C7F77921D82903914E0CC = {
+isa = PBXFileSystemSynchronizedRootGroup;
+			path = Sources/CommonMarkUI;
+			sourceTree = "<group>";
+		};
+		8259957E54490CE100CF7549 = {
+isa = PBXFileReference;
+			explicitFileType = wrapper.framework;
+			includeInIndex = 0;
+			path = CommonMarkUI.framework;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		380EABC80DFFBABF83F0F34E = {
+isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_TESTABILITY = YES;
+				FRAMEWORK_VERSION = A;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.commonmarkswift.CommonMarkUI;
+				PRODUCT_MODULE_NAME = CommonMarkUI;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = apple-generic;
+			};
+			name = Debug;
+		};
+		922EA90CD38A4B9C9DDE583B = {
+isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				FRAMEWORK_VERSION = A;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.commonmarkswift.CommonMarkUI;
+				PRODUCT_MODULE_NAME = CommonMarkUI;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = apple-generic;
+			};
+			name = Release;
+		};
+		A1906F0C4FA7CFA90C581236 = {
+isa = XCConfigurationList;
+			buildConfigurations = (
+				380EABC80DFFBABF83F0F34E,
+				922EA90CD38A4B9C9DDE583B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6812773FF9F33C8A7E2A737A = {
+isa = PBXNativeTarget;
+			buildConfigurationList = A1906F0C4FA7CFA90C581236;
+			buildPhases = (
+				78889A962BA410FB691B4D16,
+				D6FB9BE621A28B348AE728B4,
+				18A9B953A345D9B8DB7ED54C,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				668C485FDDAB97FFF7E6412D,
+				065D369113479E6D4FCFCB78,
+				B425C1B83F3932999CA0D41B,
+				F9C2689529F74E385B405C43,
+				CD685709F895BC702AAA0A52,
+				14B9E54B06222B19CD109687,
+				F1F9FE1A7C7223AFD025F4C7,
+				67756CE4EB18871DA6DF40B7,
+				5D55A11A8E542C8105057C70,
+				57E55573A462F1AB0529F97A,
+				212AC10E96477397547E4A0C,
+			);
+			fileSystemSynchronizedGroups = (
+				814C7F77921D82903914E0CC,
+			);
+			name = CommonMarkUI;
+			packageProductDependencies = (
+			);
+			productName = CommonMarkUI;
+			productReference = 8259957E54490CE100CF7549;
 			productType = "com.apple.product-type.framework";
 		};
 		3FF66C11F38B5B3EF6B32C13 = {
@@ -3577,6 +3825,163 @@ isa = PBXNativeTarget;
 			productReference = C3C0512D8128DF2C4300A8E2;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		47D34C54108BA7E6FB5452DF = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = 6812773FF9F33C8A7E2A737A;
+				remoteInfo = CommonMarkUI;
+		};
+		CCB0CC4FC6BB47921AC2B6BB = {
+isa = PBXTargetDependency;
+				target = 6812773FF9F33C8A7E2A737A;
+				targetProxy = 47D34C54108BA7E6FB5452DF;
+		};
+		935BCBB34F7EC6B8216115CC = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 2;
+				remoteGlobalIDString = 8259957E54490CE100CF7549;
+				remoteInfo = CommonMarkUI;
+		};
+		632FB93335A2F824C59B0025 = {
+isa = PBXReferenceProxy;
+				fileType = wrapper.framework;
+				path = CommonMarkUI.framework;
+				remoteRef = 935BCBB34F7EC6B8216115CC;
+				sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		E147C279369FCC478C461D4C = {
+isa = PBXBuildFile;
+				fileRef = 632FB93335A2F824C59B0025;
+		};
+		C9CA69470B3BEED324EF402A = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 1;
+				remoteGlobalIDString = 1A32BBEF53D31DDB87A03D73;
+				remoteInfo = CommonMark;
+		};
+		E5A27265442EF49F36D12909 = {
+isa = PBXTargetDependency;
+				target = 1A32BBEF53D31DDB87A03D73;
+				targetProxy = C9CA69470B3BEED324EF402A;
+		};
+		E22CD8B81E3992A71FECEAAC = {
+isa = PBXContainerItemProxy;
+				containerPortal = 1E87FDA3F96C060C285554E3;
+				proxyType = 2;
+				remoteGlobalIDString = E8FDCC0106702C6B02921BEF;
+				remoteInfo = CommonMark;
+		};
+		B3522D3F2FA1B3E1A9FE4CF0 = {
+isa = PBXReferenceProxy;
+				fileType = wrapper.framework;
+				path = CommonMark.framework;
+				remoteRef = E22CD8B81E3992A71FECEAAC;
+				sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		047FF459816000DDD30521CA = {
+isa = PBXBuildFile;
+				fileRef = B3522D3F2FA1B3E1A9FE4CF0;
+		};
+		D6275C3FE7DC5FC91B0A9CC8 = {
+isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E147C279369FCC478C461D4C,
+				047FF459816000DDD30521CA,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		66F15A466394FE77CE035209 = {
+isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C3457D2831B82FA2FE96A66A = {
+isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5038B5DA899C910E4DA3C93A = {
+isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests/CommonMarkUITests;
+			sourceTree = "<group>";
+		};
+		45A963685D0065677F1439A7 = {
+isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = CommonMarkUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		2D5FEAB7F3C7E7D8496B0586 = {
+isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.commonmarkswift.CommonMarkUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		9DF2026CE7753DEE3BB3643B = {
+isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.commonmarkswift.CommonMarkUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		D961767C85B03F7D680672A4 = {
+isa = XCConfigurationList;
+			buildConfigurations = (
+				2D5FEAB7F3C7E7D8496B0586,
+				9DF2026CE7753DEE3BB3643B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		420374BCA5D9787BA8CAADF5 = {
+isa = PBXNativeTarget;
+			buildConfigurationList = D961767C85B03F7D680672A4;
+			buildPhases = (
+				66F15A466394FE77CE035209,
+				D6275C3FE7DC5FC91B0A9CC8,
+				C3457D2831B82FA2FE96A66A,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CCB0CC4FC6BB47921AC2B6BB,
+				E5A27265442EF49F36D12909,
+			);
+			fileSystemSynchronizedGroups = (
+				5038B5DA899C910E4DA3C93A,
+			);
+			name = CommonMarkUITests;
+			packageProductDependencies = (
+			);
+			productName = CommonMarkUITests;
+			productReference = 45A963685D0065677F1439A7;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		E25823141E10D6B67F25668D = {
 isa = PBXGroup;
 		children = (
@@ -3592,6 +3997,7 @@ isa = PBXGroup;
 				F262D88163216F914CA93A59,
 				1E550442A7BB04A8A240659D,
 				38FE69D8584BBE214991B08F,
+				814C7F77921D82903914E0CC,
 				7C948C055D671E316AC387B7,
 				4F40CD2A35726176F6D8659F,
 				E85672704E86045FB0E00D6F,
@@ -3603,6 +4009,7 @@ isa = PBXGroup;
 				6909571AF9AB75AC56F8DF16,
 				E6CE58DE65818BCB95A85E01,
 				09C094E2AA5783C738318A3F,
+				5038B5DA899C910E4DA3C93A,
 			F729985F0692571D3E915028,
 		);
 		sourceTree = "<group>";
@@ -3622,6 +4029,7 @@ isa = PBXGroup;
 				614569B7A5440DBC1D42A3F8,
 				993614B2A427BCD3EF5708D8,
 				1DCF82B67F58595B03BA7B88,
+				8259957E54490CE100CF7549,
 				F87DEEB2037DBDCC5B1D52E9,
 				1AB536619918F8E6370B7E03,
 				CC496C776111D297DB190E09,
@@ -3633,6 +4041,7 @@ isa = PBXGroup;
 				1D564B3D391F64C12A2ACE9C,
 				0A7BC967BFB767C6BEE18DDC,
 				C3C0512D8128DF2C4300A8E2,
+				45A963685D0065677F1439A7,
 		);
 		name = Products;
 		sourceTree = "<group>";
@@ -3646,11 +4055,14 @@ isa = XCBuildConfiguration;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 		};
@@ -3666,10 +4078,13 @@ isa = XCBuildConfiguration;
 			ENABLE_STRICT_OBJC_MSGSEND = YES;
 			ENABLE_USER_SCRIPT_SANDBOXING = YES;
 			GCC_C_LANGUAGE_STANDARD = gnu17;
+			IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 			LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 			MACOSX_DEPLOYMENT_TARGET = 13.0;
 			MTL_ENABLE_DEBUG_INFO = NO;
 			MTL_FAST_MATH = YES;
+			SDKROOT = auto;
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 			SWIFT_COMPILATION_MODE = wholemodule;
 			SWIFT_OPTIMIZATION_LEVEL = "-O";
 		};
@@ -3718,6 +4133,7 @@ isa = PBXProject;
 				A9D7221CACEA38D0A7CC1FF9,
 				22A47EBD2783AE684B434A93,
 				D5D850E3CF50FDE6DBB764B2,
+				6812773FF9F33C8A7E2A737A,
 				15D37AED124854D6DA205EA0,
 				FD2B6A766EB36636A4455190,
 				0ACD4160A456D41173FA032F,
@@ -3729,6 +4145,7 @@ isa = PBXProject;
 				676E0039417FDBBD63634A34,
 				ED6B811401D457E561C7F2CE,
 				1A1ECD71BB2E6FFF7FC5FBCC,
+				420374BCA5D9787BA8CAADF5,
 		);
 		};
 	};

@@ -1,0 +1,90 @@
+#if canImport(UIKit)
+import UIKit
+
+/// MarkdownView 的渲染样式。成员均为 UIKit 值类型,Objective-C 可直接读写。
+@objc public final class MarkdownStyle: NSObject {
+
+    /// 正文字体。
+    @objc public var bodyFont: UIFont
+    /// H1–H6 字体阶梯(6 个)。
+    @objc public var headingFonts: [UIFont]
+    /// 正文颜色。
+    @objc public var textColor: UIColor
+    /// 次要文本颜色(列表 marker、HTML、alt 文本等)。
+    @objc public var secondaryTextColor: UIColor
+    /// 链接颜色(经 linkTextAttributes 生效)。
+    @objc public var linkColor: UIColor
+    /// 行内代码/代码块字体(等宽)。
+    @objc public var codeFont: UIFont
+    /// 代码背景色。
+    @objc public var codeBackgroundColor: UIColor
+    /// 代码块圆角(预留;当前以背景色近似,不自定义 drawing)。
+    @objc public var codeBlockCornerRadius: CGFloat
+    /// 引用条颜色("▍" 前缀)。
+    @objc public var quoteBarColor: UIColor
+    /// 每级引用缩进宽度。
+    @objc public var quoteIndent: CGFloat
+    /// 段后间距。
+    @objc public var paragraphSpacing: CGFloat
+    /// 行距。
+    @objc public var lineSpacing: CGFloat
+    /// 表格边框色。
+    @objc public var tableBorderColor: UIColor
+    /// 表格网格线宽(默认 1 物理像素发丝线)。
+    @objc public var tableBorderWidth: CGFloat
+    /// 表格单元格水平内边距(垂直方向为其一半)。
+    @objc public var tableCellPadding: CGFloat
+    /// 表头底色。
+    @objc public var tableHeaderBackgroundColor: UIColor
+    /// 图片占位/加载中底色。
+    @objc public var imagePlaceholderColor: UIColor
+    /// 图片视图圆角。
+    @objc public var imageCornerRadius: CGFloat
+    /// 图片未加载时的占位高度。
+    @objc public var imagePlaceholderHeight: CGFloat
+    /// 图片高度上限。
+    @objc public var maxImageHeight: CGFloat
+    /// 自定义勾选图片;nil 时用 ☑/☐ 字符。
+    @objc public var checkboxCheckedImage: UIImage?
+    @objc public var checkboxUncheckedImage: UIImage?
+
+    /// 默认样式(避免与 OC 的 default 关键字冲突,不命名为 default)。
+    @objc public class var defaultStyle: MarkdownStyle {
+        MarkdownStyle()
+    }
+
+    @objc public override init() {
+        let body = UIFont.preferredFont(forTextStyle: .body)
+        bodyFont = body
+        headingFonts = [
+            .preferredFont(forTextStyle: .largeTitle),
+            .preferredFont(forTextStyle: .title1),
+            .preferredFont(forTextStyle: .title2),
+            .preferredFont(forTextStyle: .title3),
+            .preferredFont(forTextStyle: .headline),
+            .preferredFont(forTextStyle: .subheadline),
+        ]
+        textColor = .label
+        secondaryTextColor = .secondaryLabel
+        linkColor = .systemBlue
+        codeFont = .monospacedSystemFont(ofSize: body.pointSize * 0.9, weight: .regular)
+        codeBackgroundColor = .secondarySystemBackground
+        codeBlockCornerRadius = 6
+        quoteBarColor = .systemGray
+        quoteIndent = 12
+        paragraphSpacing = 8
+        lineSpacing = 2
+        tableBorderColor = .separator
+        tableBorderWidth = 1 / UIScreen.main.scale
+        tableCellPadding = 8
+        tableHeaderBackgroundColor = .secondarySystemBackground
+        imagePlaceholderColor = .secondarySystemBackground
+        imageCornerRadius = 6
+        imagePlaceholderHeight = 120
+        maxImageHeight = 400
+        checkboxCheckedImage = nil
+        checkboxUncheckedImage = nil
+        super.init()
+    }
+}
+#endif

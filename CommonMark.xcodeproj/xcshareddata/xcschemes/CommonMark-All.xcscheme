@@ -151,6 +151,17 @@
                ReferencedContainer = "container:CommonMark.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "420374BCA5D9787BA8CAADF5"
+               BuildableName = "CommonMarkUITests.xctest"
+               BlueprintName = "CommonMarkUITests"
+               ReferencedContainer = "container:CommonMark.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

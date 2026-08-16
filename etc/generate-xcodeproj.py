@@ -3,6 +3,8 @@
 
 无第三方依赖,直接产出 pbxproj(Xcode 16+ objectVersion 70,
 使用 PBXFileSystemSynchronizedRootGroup 同步源码目录,新增文件自动入工程)。
+多平台工程:SDKROOT=auto,同时支持 macOS 13+ 与 iOS 16+(与 Package.swift 一致),
+framework 与单元测试均可在 macOS / iOS 模拟器上构建运行。
 
 用法:python3 etc/generate-xcodeproj.py
 产出:CommonMark.xcodeproj/(12 framework targets + 12 test bundles + CommonMark-All scheme)
@@ -17,12 +19,14 @@ PROJ_DIR = os.path.join(ROOT, PROJECT_NAME + ".xcodeproj")
 
 # (target name, source dir, kind, [dependency target names])
 # kind: "framework" | "test"
-# CommonMarkTestUtil 依赖 XCTest(测试支持库),需额外搜索路径与链接
+# CommonMarkTestUtil 依赖 XCTest(测试支持库):ENABLE_TESTING_SEARCH_PATHS 提供
+# 各平台(PLATFORM_DIR)的测试框架搜索路径,再经 OTHER_LDFLAGS 按当前平台链接 XCTest,
+# 避免显式文件引用写死 macOS 路径导致 iOS 构建失败。
 EXTRA_SETTINGS = {
-    "CommonMarkTestUtil": "ENABLE_TESTING_SEARCH_PATHS = YES;",
-}
-EXTRA_LINK_FRAMEWORKS = {
-    "CommonMarkTestUtil": ["XCTest"],
+    "CommonMarkTestUtil": (
+        "ENABLE_TESTING_SEARCH_PATHS = YES;\n"
+        '\t\t\t\tOTHER_LDFLAGS = "-framework XCTest";'
+    ),
 }
 
 TARGETS = [
@@ -38,6 +42,7 @@ TARGETS = [
     ("CommonMarkExtIns", "Sources/CommonMarkExtIns", "framework", ["CommonMark"]),
     ("CommonMarkExtTaskListItems", "Sources/CommonMarkExtTaskListItems", "framework", ["CommonMark"]),
     ("CommonMarkExtYAMLFrontMatter", "Sources/CommonMarkExtYAMLFrontMatter", "framework", ["CommonMark"]),
+    ("CommonMarkUI", "Sources/CommonMarkUI", "framework", ["CommonMark", "CommonMarkExtAutolink", "CommonMarkExtFootnotes", "CommonMarkExtGFMAlerts", "CommonMarkExtGFMStrikethrough", "CommonMarkExtGFMTables", "CommonMarkExtHeadingAnchor", "CommonMarkExtImageAttributes", "CommonMarkExtIns", "CommonMarkExtTaskListItems", "CommonMarkExtYAMLFrontMatter"]),
     ("CommonMarkTests", "Tests/CommonMarkTests", "test", ["CommonMark", "CommonMarkTestUtil"]),
     ("CommonMarkExtAutolinkTests", "Tests/CommonMarkExtAutolinkTests", "test", ["CommonMarkExtAutolink", "CommonMark", "CommonMarkTestUtil"]),
     ("CommonMarkExtFootnotesTests", "Tests/CommonMarkExtFootnotesTests", "test", ["CommonMarkExtFootnotes", "CommonMark", "CommonMarkTestUtil"]),
@@ -49,6 +54,7 @@ TARGETS = [
     ("CommonMarkExtInsTests", "Tests/CommonMarkExtInsTests", "test", ["CommonMarkExtIns", "CommonMark", "CommonMarkTestUtil"]),
     ("CommonMarkExtTaskListItemsTests", "Tests/CommonMarkExtTaskListItemsTests", "test", ["CommonMarkExtTaskListItems", "CommonMark", "CommonMarkTestUtil"]),
     ("CommonMarkExtYAMLFrontMatterTests", "Tests/CommonMarkExtYAMLFrontMatterTests", "test", ["CommonMarkExtYAMLFrontMatter", "CommonMark", "CommonMarkTestUtil"]),
+    ("CommonMarkUITests", "Tests/CommonMarkUITests", "test", ["CommonMarkUI", "CommonMark"]),
 ]
 
 TESTABLES = [t for t in TARGETS if t[2] == "test"]
@@ -114,11 +120,14 @@ def build_settings_project(debug: bool) -> str:
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";"""
     return """ALWAYS_SEARCH_USER_PATHS = NO;
@@ -128,23 +137,16 @@ def build_settings_project(debug: bool) -> str:
 			ENABLE_STRICT_OBJC_MSGSEND = YES;
 			ENABLE_USER_SCRIPT_SANDBOXING = YES;
 			GCC_C_LANGUAGE_STANDARD = gnu17;
+			IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 			LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 			MACOSX_DEPLOYMENT_TARGET = 13.0;
 			MTL_ENABLE_DEBUG_INFO = NO;
 			MTL_FAST_MATH = YES;
+			SDKROOT = auto;
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 			SWIFT_COMPILATION_MODE = wholemodule;
 			SWIFT_OPTIMIZATION_LEVEL = "-O";"""
 
-
-for sysfw in {fw for fws in EXTRA_LINK_FRAMEWORKS.values() for fw in fws}:
-    add(
-        uuid(f"sysfw:{sysfw}"),
-        f"""isa = PBXFileReference;
-			lastKnownFileType = wrapper.framework;
-			name = {sysfw}.framework;
-			path = Platforms/MacOSX.platform/Developer/Library/Frameworks/{sysfw}.framework;
-			sourceTree = DEVELOPER_DIR;""",
-    )
 
 for name, srcdir, kind, deps in TARGETS:
     t_uuid = uuid(f"target:{name}")
@@ -209,15 +211,6 @@ for name, srcdir, kind, deps in TARGETS:
 				fileRef = {ref_proxy_uuid};""",
             )
             link_buildfiles.append(link_bf_uuid)
-
-    for sysfw in EXTRA_LINK_FRAMEWORKS.get(name, []):
-        bf_uuid = uuid(f"syslink:{name}:{sysfw}")
-        add(
-            bf_uuid,
-            f"""isa = PBXBuildFile;
-			fileRef = {uuid(f'sysfw:{sysfw}')};""",
-        )
-        link_buildfiles.append(bf_uuid)
 
     links_section = "\n".join(f"\t\t\t\t{u}," for u in link_buildfiles)
     phases = f"""isa = PBXFrameworksBuildPhase;

@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// The Table node renderer that is needed for rendering GFM tables (GitHub Flavored Markdown) to
 /// text content.

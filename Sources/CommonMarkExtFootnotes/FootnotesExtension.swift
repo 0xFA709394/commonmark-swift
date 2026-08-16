@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Extension for footnotes with syntax like GitHub Flavored Markdown:
 ///

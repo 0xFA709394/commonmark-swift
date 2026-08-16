@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Extension for automatically turning plain URLs and email addresses into links.
 ///

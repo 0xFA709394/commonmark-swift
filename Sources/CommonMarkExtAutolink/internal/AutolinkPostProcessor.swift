@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// 移植自 org.commonmark.ext.autolink.internal.AutolinkPostProcessor
 final class AutolinkPostProcessor: PostProcessor {

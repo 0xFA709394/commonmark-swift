@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Table block containing a `TableHead` and optionally a `TableBody`.
 ///

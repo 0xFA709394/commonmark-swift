@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// A marker node indicating that a list item contains a task.
 ///

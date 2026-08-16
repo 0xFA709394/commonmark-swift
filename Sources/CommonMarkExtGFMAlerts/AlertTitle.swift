@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Inline content container for the optional custom title of an `Alert`.
 ///

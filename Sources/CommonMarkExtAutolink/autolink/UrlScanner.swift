@@ -2,7 +2,7 @@
 ///
 /// Based on RFC 3986.
 /// 移植自 org.nibor.autolink.internal.UrlScanner(autolink-java 0.12.0)
-final class UrlScanner: LinkScanner {
+final class UrlScanner: AutolinkScanner {
 
     func scan(_ input: String, _ triggerIndex: Int, _ rewindIndex: Int) -> LinkSpan? {
         let length = input.utf16Count

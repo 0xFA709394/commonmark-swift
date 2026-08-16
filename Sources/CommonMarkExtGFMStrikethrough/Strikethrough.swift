@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// A strikethrough node containing text and other inline nodes as children.
 ///

@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// 测试辅助:节点查找/枚举(供各扩展测试 target 复用;
 /// 对应 commonmark 核心测试中的 org.commonmark.test.Nodes)

@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Table cell of a `TableRow` containing inline nodes.
 ///

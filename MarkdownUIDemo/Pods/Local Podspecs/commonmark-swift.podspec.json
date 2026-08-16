@@ -1,0 +1,179 @@
+{
+  "name": "commonmark-swift",
+  "module_name": "CommonMark",
+  "version": "0.1.0",
+  "summary": "CommonMark/Markdown parser and renderer in pure Swift",
+  "description": "纯 Swift 实现的 CommonMark/Markdown 解析与渲染库,移植自 commonmark-java。\n包含核心解析/渲染(HTML、Markdown、XML)、多个 GFM 扩展以及 UIKit 渲染组件,\n以 subspec 按需组合。",
+  "homepage": "https://github.com/0xFA709394/commonmark-swift",
+  "license": {
+    "type": "BSD-2-Clause",
+    "file": "LICENSE"
+  },
+  "authors": {
+    "suxinde": "suxinde2009@126.com"
+  },
+  "source": {
+    "git": "https://github.com/0xFA709394/commonmark-swift.git",
+    "tag": "v0.1.0"
+  },
+  "swift_versions": "5.9",
+  "platforms": {
+    "ios": "16.0",
+    "osx": "13.0"
+  },
+  "default_subspecs": "Core",
+  "testspecs": [
+    {
+      "name": "SmokeTests",
+      "test_type": "unit",
+      "source_files": "CocoaPodsTests/SmokeTests/**/*.swift"
+    }
+  ],
+  "subspecs": [
+    {
+      "name": "Core",
+      "source_files": "Sources/CommonMark/**/*.swift",
+      "resources": "Sources/CommonMark/Resources/entities.txt"
+    },
+    {
+      "name": "GFMStrikethrough",
+      "source_files": "Sources/CommonMarkExtGFMStrikethrough/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "Ins",
+      "source_files": "Sources/CommonMarkExtIns/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "HeadingAnchor",
+      "source_files": "Sources/CommonMarkExtHeadingAnchor/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "TaskListItems",
+      "source_files": "Sources/CommonMarkExtTaskListItems/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "ImageAttributes",
+      "source_files": "Sources/CommonMarkExtImageAttributes/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "Autolink",
+      "source_files": "Sources/CommonMarkExtAutolink/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "YAMLFrontMatter",
+      "source_files": "Sources/CommonMarkExtYAMLFrontMatter/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "GFMTables",
+      "source_files": "Sources/CommonMarkExtGFMTables/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "GFMAlerts",
+      "source_files": "Sources/CommonMarkExtGFMAlerts/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "Footnotes",
+      "source_files": "Sources/CommonMarkExtFootnotes/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "TestUtil",
+      "source_files": "Sources/CommonMarkTestUtil/**/*.swift",
+      "frameworks": "XCTest",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ]
+      }
+    },
+    {
+      "name": "UI",
+      "source_files": "Sources/CommonMarkUI/**/*.swift",
+      "dependencies": {
+        "commonmark-swift/Core": [
+
+        ],
+        "commonmark-swift/GFMStrikethrough": [
+
+        ],
+        "commonmark-swift/Ins": [
+
+        ],
+        "commonmark-swift/HeadingAnchor": [
+
+        ],
+        "commonmark-swift/TaskListItems": [
+
+        ],
+        "commonmark-swift/ImageAttributes": [
+
+        ],
+        "commonmark-swift/Autolink": [
+
+        ],
+        "commonmark-swift/YAMLFrontMatter": [
+
+        ],
+        "commonmark-swift/GFMTables": [
+
+        ],
+        "commonmark-swift/GFMAlerts": [
+
+        ],
+        "commonmark-swift/Footnotes": [
+
+        ]
+      }
+    }
+  ],
+  "swift_version": "5.9"
+}

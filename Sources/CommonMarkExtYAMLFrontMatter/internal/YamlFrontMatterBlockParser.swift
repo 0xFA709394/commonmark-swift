@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 import Foundation
 
 /// 移植自 org.commonmark.ext.front.matter.internal.YamlFrontMatterBlockParser

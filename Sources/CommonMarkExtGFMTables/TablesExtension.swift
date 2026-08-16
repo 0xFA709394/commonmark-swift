@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Extension for GFM tables using "|" pipes (GitHub Flavored Markdown).
 ///

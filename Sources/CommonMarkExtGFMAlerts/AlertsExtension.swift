@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Extension for GFM alerts using `[!TYPE]` syntax (GitHub Flavored Markdown).
 ///

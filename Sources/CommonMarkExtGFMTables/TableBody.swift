@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Body part of a `TableBlock` containing `TableRow`s.
 ///

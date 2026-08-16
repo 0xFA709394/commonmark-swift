@@ -1,5 +1,5 @@
 /// 移植自 org.nibor.autolink.internal.Scanner(autolink-java 0.12.0)
-protocol LinkScanner {
+protocol AutolinkScanner {
     /// - Parameters:
     ///   - input: input text
     ///   - triggerIndex: the index at which the trigger character for this scanner was

@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 import Foundation
 
 /// 移植自 org.commonmark.ext.front.matter.parser.YamlSubsetParser
@@ -104,8 +106,9 @@ public final class YamlSubsetParser: FrontMatterParser {
     }
 }
 
-extension String {
+fileprivate extension String {
     /// 对应 Java `String.trim()`(移除两端码元值 <= U+0020 的字符)
+    /// fileprivate:与 HeadingIdAttributeProvider.swift 中的同名拷贝区分,避免 CocoaPods 单模块构建重名
     func javaTrimmed() -> String {
         var view = Substring(self)
         while let first = view.first, let scalar = first.unicodeScalars.first,

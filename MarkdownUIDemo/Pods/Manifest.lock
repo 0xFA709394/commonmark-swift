@@ -1,0 +1,48 @@
+PODS:
+  - commonmark-swift/Autolink (0.1.0):
+    - commonmark-swift/Core
+  - commonmark-swift/Core (0.1.0)
+  - commonmark-swift/Footnotes (0.1.0):
+    - commonmark-swift/Core
+  - commonmark-swift/GFMAlerts (0.1.0):
+    - commonmark-swift/Core
+  - commonmark-swift/GFMStrikethrough (0.1.0):
+    - commonmark-swift/Core
+  - commonmark-swift/GFMTables (0.1.0):
+    - commonmark-swift/Core
+  - commonmark-swift/HeadingAnchor (0.1.0):
+    - commonmark-swift/Core
+  - commonmark-swift/ImageAttributes (0.1.0):
+    - commonmark-swift/Core
+  - commonmark-swift/Ins (0.1.0):
+    - commonmark-swift/Core
+  - commonmark-swift/TaskListItems (0.1.0):
+    - commonmark-swift/Core
+  - commonmark-swift/UI (0.1.0):
+    - commonmark-swift/Autolink
+    - commonmark-swift/Core
+    - commonmark-swift/Footnotes
+    - commonmark-swift/GFMAlerts
+    - commonmark-swift/GFMStrikethrough
+    - commonmark-swift/GFMTables
+    - commonmark-swift/HeadingAnchor
+    - commonmark-swift/ImageAttributes
+    - commonmark-swift/Ins
+    - commonmark-swift/TaskListItems
+    - commonmark-swift/YAMLFrontMatter
+  - commonmark-swift/YAMLFrontMatter (0.1.0):
+    - commonmark-swift/Core
+
+DEPENDENCIES:
+  - commonmark-swift/UI (from `../`)
+
+EXTERNAL SOURCES:
+  commonmark-swift:
+    :path: "../"
+
+SPEC CHECKSUMS:
+  commonmark-swift: 6d791ea8bdbbba484c2728bdfac85cb93beeedde
+
+PODFILE CHECKSUM: 7d2c7d34d20d6311c5082374ad5539df6780ebd2
+
+COCOAPODS: 1.16.2

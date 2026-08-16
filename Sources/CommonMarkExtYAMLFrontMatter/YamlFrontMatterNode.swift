@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// 移植自 org.commonmark.ext.front.matter.YamlFrontMatterNode
 public final class YamlFrontMatterNode: CustomNode {

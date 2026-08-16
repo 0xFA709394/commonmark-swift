@@ -1,11 +1,13 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// For turning e.g. `[^foo]` into a `FootnoteReference`, and `^[foo]` into an `InlineFootnote`.
 ///
 /// 移植自 org.commonmark.ext.footnotes.internal.FootnoteLinkProcessor
 final class FootnoteLinkProcessor: LinkProcessor {
 
-    func process(_ linkInfo: LinkInfo, _ scanner: Scanner, _ context: InlineParserContext) -> LinkResult? {
+    func process(_ linkInfo: LinkInfo, _ scanner: CommonMark.Scanner, _ context: InlineParserContext) -> LinkResult? {
 
         if let marker = linkInfo.marker, marker.literal == "^" {
             // An inline footnote like ^[footnote text]. Note that we only get the marker here if

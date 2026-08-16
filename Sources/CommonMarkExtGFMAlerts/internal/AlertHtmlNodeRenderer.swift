@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// 移植自 org.commonmark.ext.gfm.alerts.internal.AlertHtmlNodeRenderer
 final class AlertHtmlNodeRenderer: AlertNodeRenderer {

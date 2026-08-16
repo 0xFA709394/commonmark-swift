@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// 移植自 org.commonmark.ext.image.attributes.internal.ImageAttributesAttributeProvider
 final class ImageAttributesAttributeProvider: AttributeProvider {

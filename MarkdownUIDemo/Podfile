@@ -1,0 +1,8 @@
+platform :ios, '16.0'
+use_frameworks!
+
+target 'MarkdownUIDemo' do
+  # 通过本地 podspec 引用仓库根目录的 commonmark-swift.podspec;
+  # UI subspec 会连带 Core 与全部 GFM 扩展,统一编译进 CommonMark 模块。
+  pod 'commonmark-swift/UI', :path => '../'
+end

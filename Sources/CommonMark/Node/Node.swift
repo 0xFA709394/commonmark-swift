@@ -16,6 +16,35 @@ open class Node {
 
     public init() {}
 
+    /// 迭代拆除整棵子树,避免 dealloc 级联递归。
+    ///
+    /// 病态输入会产生极宽的兄弟链(40k 同层 inline 节点)或极深的父子链
+    /// (`maxInlineNesting` 被禁用时 50k 层嵌套)。此时编译器生成的属性释放会沿
+    /// `next`/`firstChild` 强引用形成 deinit 嵌套递归,在栈较小的环境(如 iOS
+    /// 模拟器多测试 bundle 同进程运行)溢出崩溃(SIGSEGV)。Java 依赖 GC 无此问题。
+    ///
+    /// 这里用显式栈迭代拆除:每个节点出栈前其所有强引用链接已置 nil,被释放时
+    /// 不再级联。不变式:断开任何强引用前,目标节点必仍被显式栈或未断开的链持有。
+    /// 仍被外部持有的节点(如求值中的临时引用)跳过不拆,保证其可见的子树结构完整。
+    deinit {
+        var stack: [Node] = []
+        if let firstChild { stack.append(firstChild) }
+        if let next { stack.append(next) }
+        self.firstChild = nil
+        self.lastChild = nil
+        self.next = nil
+        while var node = stack.popLast() {
+            // 强引用计数为 1(仅剩栈绑定)即树内独占,才可拆链;
+            // 否则节点仍被外部持有,保留其链接完整。
+            guard isKnownUniquelyReferenced(&node) else { continue }
+            if let first = node.firstChild { stack.append(first) }
+            if let next = node.next { stack.append(next) }
+            node.firstChild = nil
+            node.lastChild = nil
+            node.next = nil
+        }
+    }
+
     open func accept(_ visitor: Visitor) {
         // Java 抽象方法;子类必须重写
         preconditionFailure("accept must be overridden by subclass")

@@ -3,9 +3,9 @@
 /// 移植自 org.nibor.autolink.LinkExtractor(autolink-java 0.12.0;懒迭代 → 急切数组,结果一致)
 final class LinkExtractor {
 
-    private let urlScanner: (any LinkScanner)?
-    private let wwwScanner: (any LinkScanner)?
-    private let emailScanner: (any LinkScanner)?
+    private let urlScanner: (any AutolinkScanner)?
+    private let wwwScanner: (any AutolinkScanner)?
+    private let emailScanner: (any AutolinkScanner)?
 
     private init(_ urlScanner: UrlScanner?, _ wwwScanner: WwwScanner?, _ emailScanner: EmailScanner?) {
         self.urlScanner = urlScanner
@@ -59,7 +59,7 @@ final class LinkExtractor {
         return links
     }
 
-    private func trigger(_ c: Character) -> (any LinkScanner)? {
+    private func trigger(_ c: Character) -> (any AutolinkScanner)? {
         switch c {
         case ":":
             return urlScanner

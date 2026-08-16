@@ -3,7 +3,7 @@
 /// Based on RFC 6531, but also scans invalid IDN. Doesn't match IP address in domain part or
 /// quoting in local part.
 /// 移植自 org.nibor.autolink.internal.EmailScanner(autolink-java 0.12.0)
-final class EmailScanner: LinkScanner {
+final class EmailScanner: AutolinkScanner {
 
     private let domainMustHaveDot: Bool
 

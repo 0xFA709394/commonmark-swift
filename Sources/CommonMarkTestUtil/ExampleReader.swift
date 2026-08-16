@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 import Foundation
 
 /// Reader for files containing examples of CommonMark source and the expected HTML rendering

@@ -1,4 +1,6 @@
+#if !COCOAPODS
 import CommonMark
+#endif
 
 /// Extension for GFM strikethrough using `~` or `~~` (GitHub Flavored Markdown).
 ///

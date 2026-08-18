@@ -4,6 +4,7 @@ import UIKit
 final class ExampleListViewController: UITableViewController {
 
     private let objcRowTitle = "Objective-C 调用示例"
+    private let htmlSnippetsRowTitle = "DTCoreText HTML 示例"
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -12,13 +13,17 @@ final class ExampleListViewController: UITableViewController {
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        Examples.all.count + 1
+        Examples.all.count + 2
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath)
         var content = cell.defaultContentConfiguration()
-        content.text = indexPath.row < Examples.all.count ? Examples.all[indexPath.row].title : objcRowTitle
+        if indexPath.row < Examples.all.count {
+            content.text = Examples.all[indexPath.row].title
+        } else {
+            content.text = indexPath.row == Examples.all.count ? htmlSnippetsRowTitle : objcRowTitle
+        }
         cell.contentConfiguration = content
         cell.accessoryType = .disclosureIndicator
         return cell
@@ -31,6 +36,8 @@ final class ExampleListViewController: UITableViewController {
             navigationController?.pushViewController(
                 ExampleDetailViewController(title: example.title, markdown: example.markdown),
                 animated: true)
+        } else if indexPath.row == Examples.all.count {
+            navigationController?.pushViewController(HtmlSnippetsViewController(), animated: true)
         } else {
             navigationController?.pushViewController(ObjcExampleViewController(), animated: true)
         }

@@ -81,5 +81,33 @@ final class MarkdownViewHtmlTests: XCTestCase {
         // HTML 片段与后续段落之间有换行分隔
         XCTAssertTrue(result.string.contains("block\n") || result.string.contains("block\n\n"))
     }
+
+    // MARK: - html 属性(直接渲染 HTML)
+
+    func testHtmlPropertyRendersBoldWithoutTags() {
+        let view = MarkdownView(frame: .zero, textContainer: nil)
+        view.html = "a <b>bold</b> c"
+        XCTAssertTrue(view.attributedText.string.contains("bold"))
+        XCTAssertFalse(view.attributedText.string.contains("<b>"))
+        let font = attributes(of: "bold", in: view.attributedText)?[.font] as? UIFont
+        XCTAssertTrue(font!.fontDescriptor.symbolicTraits.contains(.traitBold))
+    }
+
+    func testHtmlPropertyLinkAttribute() {
+        let view = MarkdownView(frame: .zero, textContainer: nil)
+        view.html = #"<a href="https://example.com">site</a>"#
+        let url = attributes(of: "site", in: view.attributedText)?[.link] as? URL
+        XCTAssertEqual(url, URL(string: "https://example.com"))
+    }
+
+    func testLastWriteWinsSemantics() {
+        let view = MarkdownView(frame: .zero, textContainer: nil)
+        view.markdown = "**md**"
+        view.html = "<i>html</i>"
+        XCTAssertTrue(view.attributedText.string.contains("html"))
+        XCTAssertFalse(view.attributedText.string.contains("md"))
+        view.markdown = "back to md"
+        XCTAssertTrue(view.attributedText.string.contains("back to md"))
+    }
 }
 #endif

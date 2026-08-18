@@ -50,14 +50,32 @@ import CommonMarkExtYAMLFrontMatter
 
     /// markdown 原文;设置时同步解析并渲染。
     @objc public var markdown: String = "" {
-        didSet { renderMarkdown() }
+        didSet {
+            activeContent = .markdown
+            renderActiveContent()
+        }
     }
 
-    /// 渲染样式;设置时对当前 markdown 重新渲染。
+    /// HTML 原文;设置时经内化的 HTML builder 同步渲染。与 markdown 相互独立,后写生效。
+    @objc public var html: String = "" {
+        didSet {
+            activeContent = .html
+            renderActiveContent()
+        }
+    }
+
+    /// 当前生效的内容源(markdown/html 后写覆盖前者的显示)。
+    private enum ActiveContent {
+        case markdown
+        case html
+    }
+    private var activeContent: ActiveContent = .markdown
+
+    /// 渲染样式;设置时对当前生效内容重新渲染。
     @objc public var style: MarkdownStyle = .defaultStyle {
         didSet {
             applyStyle()
-            renderMarkdown()
+            renderActiveContent()
         }
     }
 
@@ -112,11 +130,18 @@ import CommonMarkExtYAMLFrontMatter
     public override func layoutSubviews() {
         super.layoutSubviews()
         let width = EmbeddedViewManager.contentWidth(of: self)
-        if !markdown.isEmpty, width > 0, abs(width - lastRenderedWidth) > 0.5 {
+        if activeContent == .markdown, !markdown.isEmpty, width > 0, abs(width - lastRenderedWidth) > 0.5 {
             renderMarkdown() // 宽度变化:重建附件宽度与表格列宽;install 内已定位
             return
         }
         embeddedViewManager.layoutViews()
+    }
+
+    private func renderActiveContent() {
+        switch activeContent {
+        case .markdown: renderMarkdown()
+        case .html: renderHtml()
+        }
     }
 
     private func renderMarkdown() {
@@ -136,6 +161,34 @@ import CommonMarkExtYAMLFrontMatter
     private func effectiveContentWidth() -> CGFloat {
         let width = EmbeddedViewManager.contentWidth(of: self)
         return width > 0 ? width : 320
+    }
+
+    /// HTML 直接渲染:经内化 HTMLAttributedStringBuilder,样式映射同 markdown 路径。
+    private func renderHtml() {
+        // HTML 路径不产生嵌入内容;清理可能存在的旧嵌入视图
+        embeddedContents = []
+        embeddedViewManager.removeAll()
+        lastRenderedWidth = 0
+        guard let data = html.data(using: .utf8),
+            let builder = HTMLAttributedStringBuilder(html: data, options: Self.htmlOptions(for: style)),
+            let rendered = builder.generatedAttributedString()
+        else {
+            attributedText = NSAttributedString(
+                string: html,
+                attributes: [.font: style.bodyFont, .foregroundColor: style.textColor])
+            return
+        }
+        attributedText = rendered
+    }
+
+    /// HTML 渲染选项:MarkdownStyle 基础样式映射(与 AttributedStringRenderer 的 htmlOptions 一致)。
+    static func htmlOptions(for style: MarkdownStyle) -> [String: Any] {
+        [
+            DTDefaultFontFamily: style.bodyFont.familyName,
+            DTDefaultFontSize: Double(style.bodyFont.pointSize),
+            DTDefaultTextColor: style.textColor,
+            DTDefaultLinkColor: style.linkColor,
+        ]
     }
 
     /// 工厂:自定义(Swift 闭包 → OC delegate)优先,否则内置视图并接线回调。

@@ -96,13 +96,15 @@ final class AttributedStringRenderer: AbstractVisitor {
 
     // MARK: - HTML 路径
 
-    /// 段落到 HTMLAttributedStringBuilder 的选项:基础样式映射自 MarkdownStyle/当前属性栈。
+    /// 段落到 HTMLAttributedStringBuilder 的选项:基础样式映射自 MarkdownStyle/当前属性栈;
+    /// baseURL 默认主 bundle,使 <img> 相对路径可解析到 app 资源。
     private func htmlOptions() -> [String: Any] {
         [
             DTDefaultFontFamily: currentFont.familyName,
             DTDefaultFontSize: Double(currentFont.pointSize),
             DTDefaultTextColor: currentAttributes[.foregroundColor] ?? style.textColor,
             DTDefaultLinkColor: style.linkColor,
+            NSBaseURLDocumentOption: Bundle.main.resourceURL as Any,
         ]
     }
 

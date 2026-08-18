@@ -181,13 +181,15 @@ import CommonMarkExtYAMLFrontMatter
         attributedText = rendered
     }
 
-    /// HTML 渲染选项:MarkdownStyle 基础样式映射(与 AttributedStringRenderer 的 htmlOptions 一致)。
+    /// HTML 渲染选项:MarkdownStyle 基础样式映射(与 AttributedStringRenderer 的 htmlOptions 一致);
+    /// baseURL 默认主 bundle,使 <img> 相对路径可解析到 app 资源。
     static func htmlOptions(for style: MarkdownStyle) -> [String: Any] {
         [
             DTDefaultFontFamily: style.bodyFont.familyName,
             DTDefaultFontSize: Double(style.bodyFont.pointSize),
             DTDefaultTextColor: style.textColor,
             DTDefaultLinkColor: style.linkColor,
+            NSBaseURLDocumentOption: Bundle.main.resourceURL as Any,
         ]
     }
 

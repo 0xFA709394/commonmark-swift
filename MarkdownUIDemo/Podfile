@@ -6,3 +6,9 @@ target 'MarkdownUIDemo' do
   # UI subspec 会连带 Core 与全部 GFM 扩展,统一编译进 CommonMark 模块。
   pod 'commonmark-swift/UI', :path => '../'
 end
+
+target 'MarkdownUIDemoTests' do
+  # 与 app 相同的 pod,测试 bundle 自带一份 CommonMark.framework(非宿主运行,
+  # 与库工程 CommonMarkUITests 同形态)。
+  pod 'commonmark-swift/UI', :path => '../'
+end

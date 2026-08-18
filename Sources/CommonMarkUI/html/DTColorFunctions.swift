@@ -13,7 +13,7 @@ import Foundation
 
 private func _integerValueFromHexString(_ hexString: String) -> UInt {
   var result: UInt64 = 0
-  Scanner(string: hexString).scanHexInt64(&result)
+  Foundation.Scanner(string: hexString).scanHexInt64(&result)
   return UInt(result)
 }
 

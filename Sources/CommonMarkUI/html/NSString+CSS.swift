@@ -20,7 +20,7 @@ extension NSString {
 
   /// Determines if the receiver contains a CSS length value.
   @objc public func isCSSLengthValue() -> Bool {
-    let scanner = Scanner(string: self as String)
+    let scanner = Foundation.Scanner(string: self as String)
 
     if scanner.scanCharacters(from: NSCharacterSet.dt_cssLengthValueCharacterSet) == nil {
       return false
@@ -167,7 +167,7 @@ extension NSString {
       return nil
     }
 
-    let scanner = Scanner(string: trimmedString)
+    let scanner = Foundation.Scanner(string: trimmedString)
 
     var tokenEndSet = CharacterSet.whitespacesAndNewlines
     tokenEndSet.insert(charactersIn: ",")

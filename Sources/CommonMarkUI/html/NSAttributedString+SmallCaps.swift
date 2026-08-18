@@ -46,7 +46,7 @@ extension NSAttributedString {
     #endif
 
     let tmpString = NSMutableAttributedString()
-    let scanner = Scanner(string: text)
+    let scanner = Foundation.Scanner(string: text)
     scanner.charactersToBeSkipped = nil
 
     let lowerCaseChars = CharacterSet.lowercaseLetters

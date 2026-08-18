@@ -244,7 +244,7 @@ extension String {
   /// Returns a copy of the receiver with HTML entity references replaced by their
   /// Unicode character equivalents.
   public func replacingHTMLEntities() -> String {
-    let scanner = Scanner(string: self)
+    let scanner = Foundation.Scanner(string: self)
     scanner.charactersToBeSkipped = nil
 
     var output = ""
@@ -299,7 +299,7 @@ extension String {
   /// serialization).
   public func addingAppleConvertedSpace() -> String {
     var output = ""
-    let scanner = Scanner(string: self)
+    let scanner = Foundation.Scanner(string: self)
     scanner.charactersToBeSkipped = nil
 
     let spaceSet = CharacterSet(charactersIn: " ")

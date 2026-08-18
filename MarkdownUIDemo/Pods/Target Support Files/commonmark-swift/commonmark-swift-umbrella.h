@@ -10,6 +10,7 @@
 #endif
 #endif
 
+#import "DTHTMLParser-Bridging-Header.h"
 
 FOUNDATION_EXPORT double CommonMarkVersionNumber;
 FOUNDATION_EXPORT const unsigned char CommonMarkVersionString[];

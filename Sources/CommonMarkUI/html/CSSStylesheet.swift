@@ -112,7 +112,7 @@ open class CSSStylesheet: NSObject, NSCopying {
 
       for oneComponent in components {
         if oneComponent.hasPrefix("url") {
-          let scanner = Scanner(string: oneComponent)
+          let scanner = Foundation.Scanner(string: oneComponent)
           if scanner.scanCSSURL() != nil {
             styles["list-style-image"] = oneComponent
             continue
@@ -314,7 +314,7 @@ open class CSSStylesheet: NSObject, NSCopying {
 
       let tokenDelimiters = CharacterSet.whitespacesAndNewlines
       let trimmedString = shortHand.trimmingCharacters(in: tokenDelimiters)
-      let scanner = Scanner(string: trimmedString)
+      let scanner = Foundation.Scanner(string: trimmedString)
 
       while !scanner.isAtEnd {
         if let result = scanner.scanHTMLColor() {

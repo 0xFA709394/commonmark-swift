@@ -12,7 +12,7 @@ extension String {
   /// the result in another Swift dictionary is safe for concurrent reads from multiple
   /// threads. See the history of `CSSStylesheet.mergeStylesheet` for why this matters.
   public func dictionaryOfCSSStyles() -> [String: Any] {
-    let scanner = Scanner(string: self)
+    let scanner = Foundation.Scanner(string: self)
 
     var tmpDict = [String: Any]()
 

@@ -19,8 +19,11 @@ Pod::Spec.new do |s|
   s.default_subspecs = 'Core'
 
   s.subspec 'Core' do |core|
-    core.source_files = 'Sources/CommonMark/**/*.swift'
+    core.source_files = 'Sources/CommonMark/**/*.swift',
+                        'Sources/CommonMarkHTMLParserC/**/*.{c,h}'
+    core.public_header_files = 'Sources/CommonMarkHTMLParserC/include/*.h'
     core.resources    = 'Sources/CommonMark/Resources/entities.txt'
+    core.libraries    = 'xml2'
   end
 
   s.subspec 'GFMStrikethrough' do |ss|
@@ -81,6 +84,7 @@ Pod::Spec.new do |s|
 
   s.subspec 'UI' do |ss|
     ss.source_files = 'Sources/CommonMarkUI/**/*.swift'
+    ss.resources    = 'Sources/CommonMarkUI/default.css'
     ss.dependency 'commonmark-swift/Core'
     ss.dependency 'commonmark-swift/GFMStrikethrough'
     ss.dependency 'commonmark-swift/Ins'

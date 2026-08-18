@@ -49,10 +49,11 @@ final class MarkdownViewLinkImageTests: XCTestCase {
         XCTAssertFalse(result.string.contains("alt text"))
     }
 
-    func testHtmlInlineRenderedAsPlainText() {
+    func testHtmlInlineRenderedAsFormattedText() {
+        // HTML 行内标签交给内化的 DTCoreText builder 渲染,不再原样显示标签
         let result = render("a <b>bold</b> c")
-        XCTAssertTrue(result.string.contains("<b>"))
-        XCTAssertTrue(result.string.contains("bold</b>"))
+        XCTAssertFalse(result.string.contains("<b>"))
+        XCTAssertTrue(result.string.contains("bold"))
     }
 
     func testOnLinkTapReturningTrueIntercepts() {

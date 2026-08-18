@@ -1,0 +1,77 @@
+#if canImport(UIKit)
+import UIKit
+import CommonMark
+import CommonMarkExtGFMStrikethrough
+import CommonMarkExtIns
+import CommonMarkExtFootnotes
+import CommonMarkExtTaskListItems
+import CommonMarkExtImageAttributes
+
+/// 把段落/标题的行内容序列化为 HTML 片段,供 HTMLAttributedStringBuilder 统一渲染。
+/// markdown 行内格式映射为对应标签;HtmlInline 原样下发;扩展节点回退纯文本。
+enum HtmlInlineSerializer {
+
+    static func serialize(childrenOf parent: Node) -> String {
+        var result = ""
+        var child = parent.firstChild
+        while let node = child {
+            serialize(node, into: &result)
+            child = node.next
+        }
+        return result
+    }
+
+    private static func serialize(_ node: Node, into output: inout String) {
+        switch node {
+        case let text as Text:
+            output += escape(text.literal ?? "")
+        case let html as HtmlInline:
+            output += html.literal ?? ""
+        case let strong as StrongEmphasis:
+            wrap("strong", childrenOf: strong, into: &output)
+        case let emphasis as Emphasis:
+            wrap("em", childrenOf: emphasis, into: &output)
+        case let strikethrough as Strikethrough:
+            wrap("s", childrenOf: strikethrough, into: &output)
+        case let ins as Ins:
+            wrap("u", childrenOf: ins, into: &output)
+        case let code as Code:
+            output += "<code>" + escape(code.literal ?? "") + "</code>"
+        case let link as Link:
+            if let destination = link.destination,
+                let url = AttributedStringRenderer.linkURL(from: destination)
+            {
+                output += "<a href=\"" + escape(url.absoluteString) + "\">"
+                output += serialize(childrenOf: link)
+                output += "</a>"
+            } else {
+                output += serialize(childrenOf: link)
+            }
+        case let image as Image:
+            output += serialize(childrenOf: image) // alt 文本(与表格等行内片段的退化行为一致)
+        case is SoftLineBreak, is HardLineBreak:
+            output += "<br/>"
+        case is TaskListItemMarker, is ImageAttributes:
+            break // 勾选框由列表逻辑渲染;图片属性不做视觉处理
+        case let reference as FootnoteReference:
+            output += escape("[^\(reference.label)]")
+        default:
+            output += serialize(childrenOf: node)
+        }
+    }
+
+    private static func wrap(_ tag: String, childrenOf node: Node, into output: inout String) {
+        output += "<" + tag + ">"
+        output += serialize(childrenOf: node)
+        output += "</" + tag + ">"
+    }
+
+    static func escape(_ string: String) -> String {
+        string
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+    }
+}
+#endif

@@ -81,7 +81,8 @@ let package = Package(
                 "CommonMarkExtImageAttributes", "CommonMarkExtAutolink",
                 "CommonMarkExtYAMLFrontMatter", "CommonMarkExtGFMTables",
                 "CommonMarkExtGFMAlerts", "CommonMarkExtFootnotes",
-            ]
+            ],
+            resources: [.copy("default.css")]
         ),
         .testTarget(
             name: "CommonMarkUITests",

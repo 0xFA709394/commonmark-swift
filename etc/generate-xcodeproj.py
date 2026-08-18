@@ -27,10 +27,15 @@ EXTRA_SETTINGS = {
         "ENABLE_TESTING_SEARCH_PATHS = YES;\n"
         '\t\t\t\tOTHER_LDFLAGS = "-framework XCTest";'
     ),
+    "CommonMarkHTMLParserC": (
+        'MODULEMAP_FILE = "$(SRCROOT)/Sources/CommonMarkHTMLParserC/module.modulemap";\n'
+        '\t\t\t\tOTHER_LDFLAGS = "-lxml2";'
+    ),
 }
 
 TARGETS = [
-    ("CommonMark", "Sources/CommonMark", "framework", []),
+    ("CommonMarkHTMLParserC", "Sources/CommonMarkHTMLParserC", "framework", []),
+    ("CommonMark", "Sources/CommonMark", "framework", ["CommonMarkHTMLParserC"]),
     ("CommonMarkTestUtil", "Sources/CommonMarkTestUtil", "framework", ["CommonMark"]),
     ("CommonMarkExtAutolink", "Sources/CommonMarkExtAutolink", "framework", ["CommonMark"]),
     ("CommonMarkExtFootnotes", "Sources/CommonMarkExtFootnotes", "framework", ["CommonMark"]),
@@ -236,6 +241,44 @@ for name, srcdir, kind, deps in TARGETS:
 			);
 			runOnlyForDeploymentPostprocessing = 0;""",
     )
+
+    # C target(Sources/<name>/include/*.h)需要 public headers + Headers phase,
+    # 使拷贝进 framework 的 MODULEMAP_FILE 能按 framework 语义解析相对头文件。
+    headers_uuid = None
+    inc_dir = os.path.join(ROOT, srcdir, "include")
+    if os.path.isdir(inc_dir):
+        hdrs = sorted(f for f in os.listdir(inc_dir) if f.endswith(".h"))
+        if hdrs:
+            hdr_buildfiles = []
+            for hf in hdrs:
+                ref_u = uuid(f"hdrref:{name}:{hf}")
+                add(
+                    ref_u,
+                    f"""isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.h;
+			name = {hf};
+			path = {srcdir}/include/{hf};
+			sourceTree = SOURCE_ROOT;""",
+                )
+                bf_u = uuid(f"hdrbf:{name}:{hf}")
+                add(
+                    bf_u,
+                    f"""isa = PBXBuildFile;
+			fileRef = {ref_u};
+			settings = {{ATTRIBUTES = (Public, );}};""",
+                )
+                hdr_buildfiles.append(bf_u)
+            headers_uuid = uuid(f"headers:{name}")
+            hdr_list = "\n".join(f"\t\t\t\t{u}," for u in hdr_buildfiles)
+            add(
+                headers_uuid,
+                f"""isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+{hdr_list}
+			);
+			runOnlyForDeploymentPostprocessing = 0;""",
+            )
     add(
         g_uuid,
         f"""isa = PBXFileSystemSynchronizedRootGroup;
@@ -277,12 +320,13 @@ for name, srcdir, kind, deps in TARGETS:
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;""",
     )
+    headers_phase_entry = f"\n\t\t\t\t{headers_uuid}," if headers_uuid else ""
     deps_section = "\n".join(f"\t\t\t\t{u}," for u in dep_uuids)
     add(
         t_uuid,
         f"""isa = PBXNativeTarget;
 			buildConfigurationList = {cl_uuid};
-			buildPhases = (
+			buildPhases = ({headers_phase_entry}
 				{sources_uuid},
 				{frameworks_uuid},
 				{resources_uuid},

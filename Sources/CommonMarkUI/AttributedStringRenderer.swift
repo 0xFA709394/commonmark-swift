@@ -94,6 +94,51 @@ final class AttributedStringRenderer: AbstractVisitor {
 
     // MARK: - 块级收尾
 
+    // MARK: - HTML 路径
+
+    /// 段落到 HTMLAttributedStringBuilder 的选项:基础样式映射自 MarkdownStyle/当前属性栈。
+    private func htmlOptions() -> [String: Any] {
+        [
+            DTDefaultFontFamily: currentFont.familyName,
+            DTDefaultFontSize: Double(currentFont.pointSize),
+            DTDefaultTextColor: currentAttributes[.foregroundColor] ?? style.textColor,
+            DTDefaultLinkColor: style.linkColor,
+        ]
+    }
+
+    /// 判断子孙中是否含 HtmlInline(含 HtmlInline 的段落/标题走 HTML 路径)。
+    private func containsHtmlInline(_ node: Node) -> Bool {
+        if node is HtmlInline { return true }
+        var child = node.firstChild
+        while let current = child {
+            if containsHtmlInline(current) { return true }
+            child = current.next
+        }
+        return false
+    }
+
+    /// 追加 builder 产物,裁掉末尾多余换行(收尾换行由段落逻辑统一负责)。
+    private func appendBuilderOutput(_ rendered: NSAttributedString) {
+        let content = NSMutableAttributedString(attributedString: rendered)
+        while content.length > 0, content.string.hasSuffix("\n") {
+            content.deleteCharacters(in: NSRange(location: content.length - 1, length: 1))
+        }
+        output.append(content)
+    }
+
+    /// 行内容含 HTML 的段落/标题:序列化为 HTML 后由 builder 构建;失败回退原生路径。
+    private func renderInlineContentAsHtml(_ parent: Node) {
+        let html = HtmlInlineSerializer.serialize(childrenOf: parent)
+        guard let data = html.data(using: .utf8),
+            let builder = HTMLAttributedStringBuilder(html: data, options: htmlOptions()),
+            let rendered = builder.generatedAttributedString()
+        else {
+            visitChildren(parent)
+            return
+        }
+        appendBuilderOutput(rendered)
+    }
+
     private var blockIndent: CGFloat {
         CGFloat(listStack.count) * 20 + CGFloat(quoteDepth) * style.quoteIndent
     }
@@ -137,7 +182,11 @@ final class AttributedStringRenderer: AbstractVisitor {
         if quoteDepth > 0 {
             append(String(repeating: "▍ ", count: quoteDepth), overrides: [.foregroundColor: style.quoteBarColor])
         }
-        visitChildren(paragraph)
+        if containsHtmlInline(paragraph) {
+            renderInlineContentAsHtml(paragraph)
+        } else {
+            visitChildren(paragraph)
+        }
         endBlock(start: start)
     }
 
@@ -145,7 +194,11 @@ final class AttributedStringRenderer: AbstractVisitor {
         let start = blockStart()
         let font = style.headingFonts[max(0, min(5, heading.level - 1))]
         pushAttributes([.font: font])
-        visitChildren(heading)
+        if containsHtmlInline(heading) {
+            renderInlineContentAsHtml(heading)
+        } else {
+            visitChildren(heading)
+        }
         popAttributes()
         endBlock(start: start)
     }
@@ -527,6 +580,20 @@ final class AttributedStringRenderer: AbstractVisitor {
     }
 
     override func visit(_ htmlBlock: HtmlBlock) {
+        if let literal = htmlBlock.literal,
+            let data = literal.data(using: .utf8),
+            let builder = HTMLAttributedStringBuilder(html: data, options: htmlOptions()),
+            let rendered = builder.generatedAttributedString()
+        {
+            _ = blockStart()
+            appendBuilderOutput(rendered)
+            // 片段内部间距沿用 builder 的 CSS 规则;此处只保证与后续块之间有换行
+            if output.length > 0, !output.string.hasSuffix("\n") {
+                append("\n")
+            }
+            return
+        }
+        // 回退:builder 无法处理时按纯文本原样显示
         let start = blockStart()
         var text = htmlBlock.literal ?? ""
         while text.hasSuffix("\n") { text.removeLast() }

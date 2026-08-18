@@ -2,6 +2,7 @@
 .swiftpm/
 *.xcodeproj/
 !CommonMark.xcodeproj/
+DTCoreText/
 !Demo/MarkdownDemo/MarkdownDemo.xcodeproj/
 .DS_Store
 

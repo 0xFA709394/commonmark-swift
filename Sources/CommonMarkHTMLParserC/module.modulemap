@@ -1,0 +1,4 @@
+framework module CommonMarkHTMLParserC {
+    header "DTHTMLParser-Bridging-Header.h"
+    export *
+}

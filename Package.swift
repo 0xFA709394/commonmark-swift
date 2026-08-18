@@ -21,7 +21,12 @@ let package = Package(
     ],
     targets: [
         .target(
+            name: "CommonMarkHTMLParserC",
+            linkerSettings: [.linkedLibrary("xml2")]
+        ),
+        .target(
             name: "CommonMark",
+            dependencies: ["CommonMarkHTMLParserC"],
             resources: [.copy("Resources/entities.txt")]
         ),
         .target(

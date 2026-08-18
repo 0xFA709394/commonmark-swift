@@ -30,138 +30,138 @@
       shouldUseLaunchSchemeArgsEnv = "YES"
       shouldAutocreateTestPlan = "YES">
       <Testables>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "15D37AED124854D6DA205EA0"
-               BuildableName = "CommonMarkTests.xctest"
-               BlueprintName = "CommonMarkTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FD2B6A766EB36636A4455190"
-               BuildableName = "CommonMarkExtAutolinkTests.xctest"
-               BlueprintName = "CommonMarkExtAutolinkTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "0ACD4160A456D41173FA032F"
-               BuildableName = "CommonMarkExtFootnotesTests.xctest"
-               BlueprintName = "CommonMarkExtFootnotesTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "E0DCA71A5C26A11F7753C827"
-               BuildableName = "CommonMarkExtGFMAlertsTests.xctest"
-               BlueprintName = "CommonMarkExtGFMAlertsTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "024032CB32989DBFDFED186B"
-               BuildableName = "CommonMarkExtGFMStrikethroughTests.xctest"
-               BlueprintName = "CommonMarkExtGFMStrikethroughTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "D3BECDD72447AE3B7E9BF159"
-               BuildableName = "CommonMarkExtGFMTablesTests.xctest"
-               BlueprintName = "CommonMarkExtGFMTablesTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "46DD441C303F5E645C9FDF14"
-               BuildableName = "CommonMarkExtHeadingAnchorTests.xctest"
-               BlueprintName = "CommonMarkExtHeadingAnchorTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "3FB9D28D9983C13E4B751510"
-               BuildableName = "CommonMarkExtImageAttributesTests.xctest"
-               BlueprintName = "CommonMarkExtImageAttributesTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "676E0039417FDBBD63634A34"
-               BuildableName = "CommonMarkExtInsTests.xctest"
-               BlueprintName = "CommonMarkExtInsTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "ED6B811401D457E561C7F2CE"
-               BuildableName = "CommonMarkExtTaskListItemsTests.xctest"
-               BlueprintName = "CommonMarkExtTaskListItemsTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "1A1ECD71BB2E6FFF7FC5FBCC"
-               BuildableName = "CommonMarkExtYAMLFrontMatterTests.xctest"
-               BlueprintName = "CommonMarkExtYAMLFrontMatterTests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "420374BCA5D9787BA8CAADF5"
-               BuildableName = "CommonMarkUITests.xctest"
-               BlueprintName = "CommonMarkUITests"
-               ReferencedContainer = "container:CommonMark.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "15D37AED124854D6DA205EA0"
+                  BuildableName = "CommonMarkTests.xctest"
+                  BlueprintName = "CommonMarkTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "FD2B6A766EB36636A4455190"
+                  BuildableName = "CommonMarkExtAutolinkTests.xctest"
+                  BlueprintName = "CommonMarkExtAutolinkTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "0ACD4160A456D41173FA032F"
+                  BuildableName = "CommonMarkExtFootnotesTests.xctest"
+                  BlueprintName = "CommonMarkExtFootnotesTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "E0DCA71A5C26A11F7753C827"
+                  BuildableName = "CommonMarkExtGFMAlertsTests.xctest"
+                  BlueprintName = "CommonMarkExtGFMAlertsTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "024032CB32989DBFDFED186B"
+                  BuildableName = "CommonMarkExtGFMStrikethroughTests.xctest"
+                  BlueprintName = "CommonMarkExtGFMStrikethroughTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "D3BECDD72447AE3B7E9BF159"
+                  BuildableName = "CommonMarkExtGFMTablesTests.xctest"
+                  BlueprintName = "CommonMarkExtGFMTablesTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "46DD441C303F5E645C9FDF14"
+                  BuildableName = "CommonMarkExtHeadingAnchorTests.xctest"
+                  BlueprintName = "CommonMarkExtHeadingAnchorTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "3FB9D28D9983C13E4B751510"
+                  BuildableName = "CommonMarkExtImageAttributesTests.xctest"
+                  BlueprintName = "CommonMarkExtImageAttributesTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "676E0039417FDBBD63634A34"
+                  BuildableName = "CommonMarkExtInsTests.xctest"
+                  BlueprintName = "CommonMarkExtInsTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "ED6B811401D457E561C7F2CE"
+                  BuildableName = "CommonMarkExtTaskListItemsTests.xctest"
+                  BlueprintName = "CommonMarkExtTaskListItemsTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "1A1ECD71BB2E6FFF7FC5FBCC"
+                  BuildableName = "CommonMarkExtYAMLFrontMatterTests.xctest"
+                  BlueprintName = "CommonMarkExtYAMLFrontMatterTests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
+            <TestableReference
+               skipped = "No"
+               parallelizable = "No">
+               <BuildableReference
+                  BuildableIdentifier = "primary"
+                  BlueprintIdentifier = "420374BCA5D9787BA8CAADF5"
+                  BuildableName = "CommonMarkUITests.xctest"
+                  BlueprintName = "CommonMarkUITests"
+                  ReferencedContainer = "container:CommonMark.xcodeproj">
+               </BuildableReference>
+            </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

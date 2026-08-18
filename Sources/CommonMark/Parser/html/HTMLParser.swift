@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(CommonMarkHTMLParserC)
 import CommonMarkHTMLParserC
+#endif
 
 // Pure-Swift OptionSet for libxml2 HTML parser options.
 // Replaces the former C header HTMLParserOptions.h (NS_OPTIONS), which

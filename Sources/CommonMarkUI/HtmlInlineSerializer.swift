@@ -1,11 +1,13 @@
 #if canImport(UIKit)
 import UIKit
+#if !COCOAPODS
 import CommonMark
 import CommonMarkExtGFMStrikethrough
 import CommonMarkExtIns
 import CommonMarkExtFootnotes
 import CommonMarkExtTaskListItems
 import CommonMarkExtImageAttributes
+#endif
 
 /// 把段落/标题的行内容序列化为 HTML 片段,供 HTMLAttributedStringBuilder 统一渲染。
 /// markdown 行内格式映射为对应标签;HtmlInline 原样下发;扩展节点回退纯文本。

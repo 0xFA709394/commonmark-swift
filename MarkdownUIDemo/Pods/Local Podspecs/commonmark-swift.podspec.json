@@ -32,8 +32,13 @@
   "subspecs": [
     {
       "name": "Core",
-      "source_files": "Sources/CommonMark/**/*.swift",
-      "resources": "Sources/CommonMark/Resources/entities.txt"
+      "source_files": [
+        "Sources/CommonMark/**/*.swift",
+        "Sources/CommonMarkHTMLParserC/**/*.{c,h}"
+      ],
+      "public_header_files": "Sources/CommonMarkHTMLParserC/include/*.h",
+      "resources": "Sources/CommonMark/Resources/entities.txt",
+      "libraries": "xml2"
     },
     {
       "name": "GFMStrikethrough",
@@ -138,6 +143,7 @@
     {
       "name": "UI",
       "source_files": "Sources/CommonMarkUI/**/*.swift",
+      "resources": "Sources/CommonMarkUI/default.css",
       "dependencies": {
         "commonmark-swift/Core": [
 

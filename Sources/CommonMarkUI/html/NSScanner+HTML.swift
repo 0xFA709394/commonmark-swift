@@ -10,7 +10,7 @@
 import Foundation
 
 /// Extensions for `Scanner` to deal with HTML-specific parsing, primarily CSS-related things.
-extension Scanner {
+extension Foundation.Scanner {
 
   /// Scans a single CSS attribute (e.g. `color: red;`) out of a CSS style declaration.
   ///

@@ -354,7 +354,7 @@ public class DTTextList: NSTextList {
 
       for component in shortHand.components(separatedBy: .whitespaces) {
         if component.hasPrefix("url") {
-          let scanner = Scanner(string: component)
+          let scanner = Foundation.Scanner(string: component)
           if let urlString = scanner.scanCSSURL() {
             result.imageName = urlString
             continue
@@ -385,7 +385,7 @@ public class DTTextList: NSTextList {
       _ = applyPositionString(p, to: &result)
     }
     if let img = styles["list-style-image"] as? String {
-      let scanner = Scanner(string: img)
+      let scanner = Foundation.Scanner(string: img)
       if let urlString = scanner.scanCSSURL() {
         result.imageName = urlString
       }

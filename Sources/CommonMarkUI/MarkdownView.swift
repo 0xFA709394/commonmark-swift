@@ -120,11 +120,74 @@ import CommonMarkExtYAMLFrontMatter
         isScrollEnabled = true
         delegate = self
         applyStyle()
+
+        let highlightGesture = UILongPressGestureRecognizer(
+            target: self, action: #selector(handleLinkHighlightGesture(_:)))
+        highlightGesture.minimumPressDuration = 0.01
+        highlightGesture.cancelsTouchesInView = false
+        addGestureRecognizer(highlightGesture)
     }
 
     private func applyStyle() {
         textContainerInset = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
         linkTextAttributes = [.foregroundColor: style.linkColor]
+    }
+
+    // MARK: - 链接触摸高亮
+
+    private var highlightedLinkRange: NSRange?
+    private var highlightedLinkOriginalColor: UIColor?
+
+    @objc private func handleLinkHighlightGesture(_ gesture: UILongPressGestureRecognizer) {
+        switch gesture.state {
+        case .began:
+            let point = gesture.location(in: self)
+            let layoutPoint = CGPoint(
+                x: point.x - textContainerInset.left, y: point.y - textContainerInset.top)
+            let index = layoutManager.characterIndex(
+                for: layoutPoint, in: textContainer, fractionOfDistanceBetweenInsertionPoints: nil)
+            applyLinkHighlight(atCharacterIndex: index)
+        case .ended, .cancelled, .failed:
+            restoreLinkHighlight()
+        default:
+            break
+        }
+    }
+
+    /// 命中链接 range 则换高亮色(内部,测试可直接调用)。
+    func applyLinkHighlight(atCharacterIndex index: Int) {
+        restoreLinkHighlight()
+        guard index >= 0, index < textStorage.length,
+            let (range, color) = linkRangeAndHighlightColor(atCharacterIndex: index)
+        else { return }
+        highlightedLinkRange = range
+        highlightedLinkOriginalColor = textStorage.attribute(
+            .foregroundColor, at: range.location, effectiveRange: nil) as? UIColor
+        textStorage.addAttribute(.foregroundColor, value: color, range: range)
+    }
+
+    /// 恢复被高亮链接的原色(内部,测试可直接调用)。
+    func restoreLinkHighlight() {
+        guard let range = highlightedLinkRange, range.location < textStorage.length else {
+            highlightedLinkRange = nil
+            return
+        }
+        textStorage.addAttribute(
+            .foregroundColor, value: highlightedLinkOriginalColor ?? style.linkColor, range: range)
+        highlightedLinkRange = nil
+        highlightedLinkOriginalColor = nil
+    }
+
+    private func linkRangeAndHighlightColor(atCharacterIndex index: Int) -> (NSRange, UIColor)? {
+        var effective = NSRange()
+        guard textStorage.attribute(
+            .link, at: index, longestEffectiveRange: &effective,
+            in: NSRange(location: 0, length: textStorage.length)) != nil
+        else { return nil }
+        let highlight = (textStorage.attribute(
+            NSAttributedString.Key(rawValue: CMKLinkHighlightColorAttribute),
+            at: index, effectiveRange: nil) as? UIColor) ?? style.linkHighlightColor
+        return (effective, highlight)
     }
 
     public override func layoutSubviews() {

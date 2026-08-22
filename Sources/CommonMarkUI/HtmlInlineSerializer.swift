@@ -50,7 +50,17 @@ enum HtmlInlineSerializer {
                 output += serialize(childrenOf: link)
             }
         case let image as Image:
-            output += serialize(childrenOf: image) // alt 文本(与表格等行内片段的退化行为一致)
+            let model = AttributedStringRenderer.imageModel(for: image)
+            if let url = model.url {
+                // 混排段落图片保留为 <img>(走 HTML 附件管线:占位 + 远程加载)
+                var tag = "<img src=\"" + escape(url.absoluteString) + "\""
+                if let width = model.width { tag += " width=\"\(width.intValue)\"" }
+                if let height = model.height { tag += " height=\"\(height.intValue)\"" }
+                tag += ">"
+                output += tag
+            } else {
+                output += serialize(childrenOf: image) // 无 URL 退化 alt 文本
+            }
         case is SoftLineBreak, is HardLineBreak:
             output += "<br/>"
         case let marker as TaskListItemMarker:

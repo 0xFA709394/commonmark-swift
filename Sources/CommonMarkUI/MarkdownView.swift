@@ -155,6 +155,7 @@ import CommonMarkExtYAMLFrontMatter
             guard let self else { return UIView() }
             return self.makeEmbeddedView(for: content)
         }
+        HTMLRemoteImageLoader.loadRemoteImages(in: self, loader: imageLoader)
     }
 
     /// 文本可用宽度;视图尚未布局时回退 320。
@@ -185,6 +186,7 @@ import CommonMarkExtYAMLFrontMatter
         let final = NSMutableAttributedString(attributedString: rendered)
         HTMLAttachmentLinkInjector.inject(into: final)
         attributedText = final
+        HTMLRemoteImageLoader.loadRemoteImages(in: self, loader: imageLoader)
     }
 
     /// HTML 渲染选项:MarkdownStyle 基础样式映射(与 AttributedStringRenderer 的 htmlOptions 一致);

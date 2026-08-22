@@ -1,3 +1,6 @@
+//  Derived from XMLKit (https://github.com/Cocoanetics/XMLKit), MIT License.
+//  Copyright (c) 2024-2026 Oliver Drobnik. See LICENSES/XMLKit-LICENSE.txt.
+
 import Foundation
 
 public enum HTMLParserEvent: Sendable, Equatable

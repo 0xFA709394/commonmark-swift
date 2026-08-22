@@ -70,4 +70,21 @@ final class MixedContentRenderTests: XCTestCase {
         let traits = traits(of: "<b>not bold</b>", in: s)
         XCTAssertFalse(traits?.contains(.traitBold) ?? false, "code 内标签不应加粗")
     }
+
+    /// 表格单元格内联 HTML 应渲染(加粗),而非字面显示标签。
+    func testTableCellInlineHtmlRenders() {
+        let view = MarkdownView(frame: CGRect(x: 0, y: 0, width: 390, height: 800), textContainer: nil)
+        view.markdown = "| a <b>bold</b> | c |\n|---|---|\n| 1 | 2 |"
+        guard let cell = view.renderedTableModels.first?.header.first else { XCTFail("无表格"); return }
+        XCTAssertFalse(cell.string.contains("<b>"), "cell 不应字面显示 HTML 标签")
+        var hasBold = false
+        cell.enumerateAttribute(.font, in: NSRange(location: 0, length: cell.length)) { value, range, _ in
+            let sub = (cell.string as NSString).substring(with: range)
+            if sub == "bold", let f = value as? UIFont,
+                f.fontDescriptor.symbolicTraits.contains(.traitBold) {
+                hasBold = true
+            }
+        }
+        XCTAssertTrue(hasBold, "cell 内 <b> 应渲染为加粗")
+    }
 }

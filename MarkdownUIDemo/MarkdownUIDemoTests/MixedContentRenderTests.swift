@@ -87,4 +87,15 @@ final class MixedContentRenderTests: XCTestCase {
         }
         XCTAssertTrue(hasBold, "cell 内 <b> 应渲染为加粗")
     }
+
+    /// 混排段落脚注引用应上标化(字号小于正文),非全号字面。
+    func testFootnoteReferenceSuperscriptInMixedParagraph() {
+        let s = render("text[^1] and <b>bold</b>\n\n[^1]: note")
+        let range = (s.string as NSString).range(of: "[^1]")
+        XCTAssertNotEqual(range.location, NSNotFound, "脚注引用应渲染")
+        let font = s.attribute(.font, at: range.location, effectiveRange: nil) as? UIFont
+        let bodyFont = MarkdownStyle.defaultStyle.bodyFont
+        XCTAssertNotNil(font)
+        XCTAssertLessThan(font!.pointSize, bodyFont.pointSize, "脚注引用应上标小号(字号 < 正文)")
+    }
 }

@@ -9,21 +9,21 @@ import Foundation
 #endif
 
 /// Specialized subclass of HTMLElement that deals with text. It represents a text node.
-open class TextHTMLElement: HTMLElement {
+class TextHTMLElement: HTMLElement {
 
   /// The text content of the element.
   private var _text: String = ""
 
-  open func setText(_ text: String) {
+  func setText(_ text: String) {
     _text = text
   }
 
-  open func getText() -> String {
+  func getText() -> String {
     return _text
   }
 
   /// Override to return our stored text instead of walking children.
-  open override func text() -> String {
+  override func text() -> String {
     return _text
   }
 
@@ -32,7 +32,7 @@ open class TextHTMLElement: HTMLElement {
     string.append("\"\(_text.normalizingWhitespace())\"\n")
   }
 
-  open override func attributedString() -> NSAttributedString? {
+  override func attributedString() -> NSAttributedString? {
     _outputLock.lock()
     defer { _outputLock.unlock() }
 

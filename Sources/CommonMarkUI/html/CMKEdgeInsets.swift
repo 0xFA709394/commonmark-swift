@@ -3,16 +3,13 @@ import Foundation
 
 #if canImport(UIKit)
   import UIKit
-  public typealias DTEdgeInsets = UIEdgeInsets
 #elseif canImport(AppKit)
   import AppKit
-  public typealias DTEdgeInsets = NSEdgeInsets
-  public typealias UIEdgeInsets = NSEdgeInsets
 #endif
 
 #if canImport(AppKit) && !canImport(UIKit)
   extension NSEdgeInsets {
-    public static var zero: NSEdgeInsets {
+    static var zero: NSEdgeInsets {
       return NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
     }
   }

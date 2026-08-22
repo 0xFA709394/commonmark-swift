@@ -41,11 +41,27 @@ private enum TextAttachmentRegistry {
 }
 
 /// An object to represent an attachment in an HTML/rich text view.
-@objc(DTTextAttachment)
-open class TextAttachment: NSTextAttachment {
+@objc(CMKTextAttachment)
+class TextAttachment: NSTextAttachment {
 
-  @objc open var displaySize: CGSize = .zero
-  @objc open var originalSize: CGSize {
+  @objc var displaySize: CGSize = .zero
+
+  // MARK: - TextKit 桥接
+
+  /// TextKit(UITextView 等)经 attachmentBounds 布局附件;桥接 CMKCoreText 的 displaySize。
+  /// 原版由 CMKAttributedTextContentView 自绘布局,不读 NSTextAttachment 尺寸,故无需同步。
+  override func attachmentBounds(
+    for textContainer: NSTextContainer?, proposedLineFragment lineFrag: CGRect,
+    glyphPosition position: CGPoint, characterIndex charIndex: Int
+  ) -> CGRect {
+    if displaySize.width > 0, displaySize.height > 0 {
+      return CGRect(origin: .zero, size: displaySize)
+    }
+    return super.attachmentBounds(
+      for: textContainer, proposedLineFragment: lineFrag, glyphPosition: position,
+      characterIndex: charIndex)
+  }
+  @objc var originalSize: CGSize {
     get { return _originalSize }
     set {
       if !newValue.equalTo(_originalSize) {
@@ -56,16 +72,16 @@ open class TextAttachment: NSTextAttachment {
       }
     }
   }
-  open var _originalSize: CGSize = .zero
-  open var _maxImageSize: CGSize = .zero
+  var _originalSize: CGSize = .zero
+  var _maxImageSize: CGSize = .zero
 
-  @objc public var contentURL: URL?
-  @objc public var hyperLinkURL: URL?
-  @objc public var hyperLinkGUID: String?
+  @objc var contentURL: URL?
+  @objc var hyperLinkURL: URL?
+  @objc var hyperLinkGUID: String?
 
-  @objc public var attributes: [String: String]?
+  @objc var attributes: [String: String]?
 
-  @objc public var verticalAlignment: TextAttachmentVerticalAlignment = .baseline
+  @objc var verticalAlignment: TextAttachmentVerticalAlignment = .baseline
 
   private var _fontLeading: CGFloat = 0
   private var _fontAscent: CGFloat = 0
@@ -74,7 +90,7 @@ open class TextAttachment: NSTextAttachment {
   // MARK: - Creating Text Attachments
 
   /// Factory method that returns the appropriate subclass for the given element's tag name.
-  public class func textAttachment(with element: HTMLElement, options: [String: Any]?)
+  class func textAttachment(with element: HTMLElement, options: [String: Any]?)
     -> TextAttachment?
   {
     guard let cls = TextAttachmentRegistry.classForTagName(element.name) else {
@@ -90,11 +106,11 @@ open class TextAttachment: NSTextAttachment {
   }
 
   /// The designated initializer for members of the TextAttachment class cluster.
-  open func configured(with element: HTMLElement, options: [String: Any]?) -> Self {
+  func configured(with element: HTMLElement, options: [String: Any]?) -> Self {
     _originalSize = element.size
 
     _maxImageSize = .zero
-    if let maxImageSizeValue = options?[DTMaxImageSize] as? NSValue {
+    if let maxImageSizeValue = options?[CMKMaxImageSize] as? NSValue {
       #if canImport(UIKit)
         _maxImageSize = maxImageSizeValue.cgSizeValue
       #else
@@ -110,7 +126,7 @@ open class TextAttachment: NSTextAttachment {
 
   // MARK: - NSCoding
 
-  open override func encode(with coder: NSCoder) {
+  override func encode(with coder: NSCoder) {
     super.encode(with: coder)
     coder.encode(displaySize, forKey: "displaySize")
     coder.encode(_originalSize, forKey: "originalSize")
@@ -120,7 +136,7 @@ open class TextAttachment: NSTextAttachment {
     coder.encode(verticalAlignment.rawValue, forKey: "verticalAlignment")
   }
 
-  public required init?(coder: NSCoder) {
+  required init?(coder: NSCoder) {
     super.init(coder: coder)
     displaySize = coder.decodeCGSize(forKey: "displaySize")
     _originalSize = coder.decodeCGSize(forKey: "originalSize")
@@ -132,21 +148,21 @@ open class TextAttachment: NSTextAttachment {
         rawValue: UInt(coder.decodeInteger(forKey: "verticalAlignment"))) ?? .baseline
   }
 
-  public override init(data contentData: Data?, ofType uti: String?) {
+  override init(data contentData: Data?, ofType uti: String?) {
     super.init(data: contentData, ofType: uti)
   }
 
   // MARK: - Vertical Alignment
 
   /// Inspects the given font and records the font's ascent, descent and leading.
-  @objc public func adjustVerticalAlignment(for font: CTFont) {
+  @objc func adjustVerticalAlignment(for font: CTFont) {
     _fontLeading = CTFontGetLeading(font)
     _fontAscent = CTFontGetAscent(font)
     _fontDescent = CTFontGetDescent(font)
   }
 
   /// The ascent to use during layout
-  @objc open func ascentForLayout() -> CGFloat {
+  @objc func ascentForLayout() -> CGFloat {
     switch verticalAlignment {
     case .baseline:
       return displaySize.height
@@ -161,7 +177,7 @@ open class TextAttachment: NSTextAttachment {
   }
 
   /// The descent to use during layout
-  @objc open func descentForLayout() -> CGFloat {
+  @objc func descentForLayout() -> CGFloat {
     switch verticalAlignment {
     case .baseline:
       return 0
@@ -178,7 +194,7 @@ open class TextAttachment: NSTextAttachment {
   // MARK: - Display Size
 
   /// Updates the display size optionally passing a maximum size that it should not exceed.
-  @objc public func setDisplaySize(_ displaySize: CGSize, withMaxDisplaySize maxDisplaySize: CGSize)
+  @objc func setDisplaySize(_ displaySize: CGSize, withMaxDisplaySize maxDisplaySize: CGSize)
   {
     var size = displaySize
 
@@ -211,20 +227,20 @@ open class TextAttachment: NSTextAttachment {
   /// Thread-safe. Re-registering the same class for a tag is a silent no-op; the
   /// "Replacing previously registered class" log only fires when the new class is
   /// actually different from the existing registration.
-  @objc public class func registerClass(_ theClass: AnyClass, forTagName tagName: String) {
+  @objc class func registerClass(_ theClass: AnyClass, forTagName tagName: String) {
     TextAttachmentRegistry.register(theClass, forTagName: tagName)
   }
 
   /// The class to use for a tag name. Thread-safe.
-  @objc public class func registeredClass(forTagName tagName: String) -> AnyClass? {
+  @objc class func registeredClass(forTagName tagName: String) -> AnyClass? {
     return TextAttachmentRegistry.classForTagName(tagName)
   }
 }
 
 #if !canImport(UIKit)
   // On macOS, NSCoder doesn't have encodeCGSize/decodeCGSize by default, but
-  // the ObjC code uses NSCoder+DTCompatibility which adds them for Mac.
-  // Since we import DTCoreText which includes that category, they should be available.
+  // the ObjC code uses NSCoder+CMKCompatibility which adds them for Mac.
+  // Since we import CMKCoreText which includes that category, they should be available.
 #endif
 
 #endif

@@ -4,8 +4,8 @@ import Foundation
 import os
 
 /// Class representing a collection of fonts
-@objc(DTCoreTextFontCollection)
-open class CoreTextFontCollection: NSObject, @unchecked Sendable {
+@objc(CMKCoreTextFontCollection)
+class CoreTextFontCollection: NSObject, @unchecked Sendable {
 
   private var _fontDescriptors: NSArray?
   private var _fontMatchCache: NSCache<NSString, CoreTextFontDescriptor>?
@@ -14,7 +14,7 @@ open class CoreTextFontCollection: NSObject, @unchecked Sendable {
     initialState: nil)
 
   /// Creates a font collection with all available fonts on the system
-  @objc public class func availableFontsCollection() -> CoreTextFontCollection {
+  @objc class func availableFontsCollection() -> CoreTextFontCollection {
     _sharedCollection.withLock { cached in
       if let existing = cached { return existing }
       let instance = CoreTextFontCollection(availableFonts: ())
@@ -28,7 +28,7 @@ open class CoreTextFontCollection: NSObject, @unchecked Sendable {
   }
 
   /// The font descriptor describing a font in the receiver's collection that matches a given descriptor
-  @objc public func matchingFontDescriptor(for descriptor: CoreTextFontDescriptor)
+  @objc func matchingFontDescriptor(for descriptor: CoreTextFontDescriptor)
     -> CoreTextFontDescriptor?
   {
     let cacheKey = NSString(
@@ -64,7 +64,7 @@ open class CoreTextFontCollection: NSObject, @unchecked Sendable {
   // MARK: - Properties
 
   /// The font descriptors describing all fonts in the receiver's font collection
-  @objc public func fontDescriptors() -> NSArray {
+  @objc func fontDescriptors() -> NSArray {
     if let existing = _fontDescriptors {
       return existing
     }
@@ -98,7 +98,7 @@ open class CoreTextFontCollection: NSObject, @unchecked Sendable {
   }
 
   /// The font family names that occur in the receiver's list of fonts
-  @objc public func fontFamilyNames() -> [String] {
+  @objc func fontFamilyNames() -> [String] {
     var tmpArray = [String]()
 
     for descriptor in fontDescriptors() {

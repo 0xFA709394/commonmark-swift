@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 //
 //  NSCharacterSet+HTML.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 1/15/11.
 //  Copyright 2011 Drobnik.com. All rights reserved.
@@ -13,19 +13,19 @@ import Foundation
 extension NSCharacterSet {
 
   /// Creates an alpha-numeric character set, appropriate for tag names.
-  @objc public static let dt_tagNameCharacterSet: CharacterSet = {
+  @objc static let cmk_tagNameCharacterSet: CharacterSet = {
     return CharacterSet(
       charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
   }()
 
   /// Creates an alpha-numeric character set with colon, dash, and underscore, appropriate for tag attribute names.
-  @objc public static let dt_tagAttributeNameCharacterSet: CharacterSet = {
+  @objc static let cmk_tagAttributeNameCharacterSet: CharacterSet = {
     return CharacterSet(
       charactersIn: "-_:abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
   }()
 
   /// Creates a character set of all whitespace and newline characters that can be ignored between HTML tags.
-  @objc public static let dt_ignorableWhitespaceCharacterSet: CharacterSet = {
+  @objc static let cmk_ignorableWhitespaceCharacterSet: CharacterSet = {
     var tmpSet = CharacterSet.whitespacesAndNewlines
 
     // remove all special unicode space characters
@@ -59,35 +59,35 @@ extension NSCharacterSet {
   }()
 
   /// Creates a character set with the single quote and double quote characters.
-  @objc public static let dt_quoteCharacterSet: CharacterSet = {
+  @objc static let cmk_quoteCharacterSet: CharacterSet = {
     return CharacterSet(charactersIn: "'\"")
   }()
 
   /// Creates a character set with forward slash, closing angle bracket, and whitespace characters.
-  @objc public static let dt_nonQuotedAttributeEndCharacterSet: CharacterSet = {
+  @objc static let cmk_nonQuotedAttributeEndCharacterSet: CharacterSet = {
     var tmpSet = CharacterSet(charactersIn: "/>")
     tmpSet.formUnion(.whitespacesAndNewlines)
     return tmpSet
   }()
 
   /// Creates a character set for CSS attribute names (alphanumeric plus dash and underscore, no colon).
-  @objc public static let dt_cssStyleAttributeNameCharacterSet: CharacterSet = {
+  @objc static let cmk_cssStyleAttributeNameCharacterSet: CharacterSet = {
     return CharacterSet(
       charactersIn: "-_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
   }()
 
   /// Character set of characters that make up values in CSS lengths.
-  @objc public static let dt_cssLengthValueCharacterSet: CharacterSet = {
+  @objc static let cmk_cssLengthValueCharacterSet: CharacterSet = {
     return CharacterSet(charactersIn: ".0123456789")
   }()
 
   /// Character set of characters that make up units in CSS lengths.
-  @objc public static let dt_cssLengthUnitCharacterSet: CharacterSet = {
+  @objc static let cmk_cssLengthUnitCharacterSet: CharacterSet = {
     return CharacterSet(charactersIn: "pxtem")
   }()
 
   /// Character set of ASCII characters.
-  @objc public static let dt_ASCIICharacterSet: CharacterSet = {
+  @objc static let cmk_ASCIICharacterSet: CharacterSet = {
     var tmpSet = CharacterSet()
     tmpSet.insert(charactersIn: UnicodeScalar(32)...UnicodeScalar(127))
     return tmpSet

@@ -2,16 +2,16 @@
 import Foundation
 
 /// Specialized subclass of HTMLElement that represents a horizontal rule.
-open class HorizontalRuleHTMLElement: HTMLElement {
+class HorizontalRuleHTMLElement: HTMLElement {
 
-  open override func attributesForAttributedStringRepresentation() -> NSDictionary {
+  override func attributesForAttributedStringRepresentation() -> NSDictionary {
     let dict =
       super.attributesForAttributedStringRepresentation().mutableCopy() as! NSMutableDictionary
-    dict[NSAttributedString.Key(rawValue: DTHorizontalRuleStyleAttribute)] = NSNumber(value: true)
+    dict[NSAttributedString.Key(rawValue: CMKHorizontalRuleStyleAttribute)] = NSNumber(value: true)
     return dict
   }
 
-  open override func attributedString() -> NSAttributedString? {
+  override func attributedString() -> NSAttributedString? {
     _outputLock.lock()
     defer { _outputLock.unlock() }
 

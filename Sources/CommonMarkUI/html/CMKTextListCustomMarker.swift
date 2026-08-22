@@ -2,7 +2,7 @@
 import Foundation
 
 /// CSS list marker types that `NSTextList.MarkerFormat` does not cover natively.
-public enum DTTextListCustomMarker: Int {
+enum CMKTextListCustomMarker: Int {
   case none = 0
   case inherit = 1
   case decimalLeadingZero = 2

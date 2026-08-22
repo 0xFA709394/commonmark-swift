@@ -9,30 +9,30 @@ import Foundation
 
 // MARK: - Unicode Characters
 
-public let UNICODE_OBJECT_PLACEHOLDER = "\u{fffc}"
-public let UNICODE_LINE_FEED = "\u{2028}"
+let UNICODE_OBJECT_PLACEHOLDER = "\u{fffc}"
+let UNICODE_LINE_FEED = "\u{2028}"
 
 // MARK: - Unicode Spaces
 
-public let UNICODE_NON_BREAKING_SPACE = "\u{00a0}"
-public let UNICODE_OGHAM_SPACE_MARK = "\u{1680}"
-public let UNICODE_MONGOLIAN_VOWEL_SEPARATOR = "\u{180e}"
-public let UNICODE_EN_QUAD = "\u{2000}"
-public let UNICODE_EM_QUAD = "\u{2001}"
-public let UNICODE_EN_SPACE = "\u{2002}"
-public let UNICODE_EM_SPACE = "\u{2003}"
-public let UNICODE_THREE_PER_EM_SPACE = "\u{2004}"
-public let UNICODE_FOUR_PER_EM_SPACE = "\u{2005}"
-public let UNICODE_SIX_PER_EM_SPACE = "\u{2006}"
-public let UNICODE_FIGURE_SPACE = "\u{2007}"
-public let UNICODE_PUNCTUATION_SPACE = "\u{2008}"
-public let UNICODE_THIN_SPACE = "\u{2009}"
-public let UNICODE_HAIR_SPACE = "\u{200a}"
-public let UNICODE_ZERO_WIDTH_SPACE = "\u{200b}"
-public let UNICODE_NARROW_NO_BREAK_SPACE = "\u{202f}"
-public let UNICODE_MEDIUM_MATHEMATICAL_SPACE = "\u{205f}"
-public let UNICODE_IDEOGRAPHIC_SPACE = "\u{3000}"
-public let UNICODE_ZERO_WIDTH_NO_BREAK_SPACE = "\u{feff}"
+let UNICODE_NON_BREAKING_SPACE = "\u{00a0}"
+let UNICODE_OGHAM_SPACE_MARK = "\u{1680}"
+let UNICODE_MONGOLIAN_VOWEL_SEPARATOR = "\u{180e}"
+let UNICODE_EN_QUAD = "\u{2000}"
+let UNICODE_EM_QUAD = "\u{2001}"
+let UNICODE_EN_SPACE = "\u{2002}"
+let UNICODE_EM_SPACE = "\u{2003}"
+let UNICODE_THREE_PER_EM_SPACE = "\u{2004}"
+let UNICODE_FOUR_PER_EM_SPACE = "\u{2005}"
+let UNICODE_SIX_PER_EM_SPACE = "\u{2006}"
+let UNICODE_FIGURE_SPACE = "\u{2007}"
+let UNICODE_PUNCTUATION_SPACE = "\u{2008}"
+let UNICODE_THIN_SPACE = "\u{2009}"
+let UNICODE_HAIR_SPACE = "\u{200a}"
+let UNICODE_ZERO_WIDTH_SPACE = "\u{200b}"
+let UNICODE_NARROW_NO_BREAK_SPACE = "\u{202f}"
+let UNICODE_MEDIUM_MATHEMATICAL_SPACE = "\u{205f}"
+let UNICODE_IDEOGRAPHIC_SPACE = "\u{3000}"
+let UNICODE_ZERO_WIDTH_NO_BREAK_SPACE = "\u{feff}"
 
 // MARK: - Standard Options
 //
@@ -43,204 +43,204 @@ public let UNICODE_ZERO_WIDTH_NO_BREAK_SPACE = "\u{feff}"
 #if !canImport(AppKit) || targetEnvironment(macCatalyst)
 extension NSAttributedString.DocumentReadingOptionKey {
   /// Base URL used to resolve relative links and resources when parsing HTML.
-  public static let baseURL = NSAttributedString.DocumentReadingOptionKey("BaseURL")
+  static let baseURL = NSAttributedString.DocumentReadingOptionKey("BaseURL")
 
   /// IANA text encoding name used when decoding HTML data.
-  public static let textEncodingName = NSAttributedString.DocumentReadingOptionKey(
+  static let textEncodingName = NSAttributedString.DocumentReadingOptionKey(
     "TextEncodingName")
 
   /// Scale factor applied to HTML font sizes on import.
-  public static let textSizeMultiplier = NSAttributedString.DocumentReadingOptionKey(
+  static let textSizeMultiplier = NSAttributedString.DocumentReadingOptionKey(
     "TextSizeMultiplier")
 }
 #endif
 
-public let NSBaseURLDocumentOption: String =
+let NSBaseURLDocumentOption: String =
   NSAttributedString.DocumentReadingOptionKey.baseURL.rawValue
-public let NSTextEncodingNameDocumentOption: String =
+let NSTextEncodingNameDocumentOption: String =
   NSAttributedString.DocumentReadingOptionKey.textEncodingName.rawValue
-public let NSTextSizeMultiplierDocumentOption: String =
+let NSTextSizeMultiplierDocumentOption: String =
   NSAttributedString.DocumentReadingOptionKey.textSizeMultiplier.rawValue
 
 // MARK: - Custom Options
 
 extension NSAttributedString.DocumentReadingOptionKey {
   /// Maximum image size (`NSValue` wrapping a `CGSize`).
-  public static let maxImageSize = NSAttributedString.DocumentReadingOptionKey("DTMaxImageSize")
+  static let maxImageSize = NSAttributedString.DocumentReadingOptionKey("CMKMaxImageSize")
 
   /// Default font family name (`String`).
-  public static let defaultFontFamily = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultFontFamily")
+  static let defaultFontFamily = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultFontFamily")
 
   /// Default font name (`String`).
-  public static let defaultFontName = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultFontName")
+  static let defaultFontName = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultFontName")
 
   /// Default font size in points (`Double`).
-  public static let defaultFontSize = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultFontSize")
+  static let defaultFontSize = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultFontSize")
 
   /// Default font descriptor (`CoreTextFontDescriptor`).
-  public static let defaultFontDescriptor = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultFontDescriptor")
+  static let defaultFontDescriptor = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultFontDescriptor")
 
-  /// Default text color (`DTColor`).
-  public static let defaultTextColor = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultTextColor")
+  /// Default text color (`UIColor`).
+  static let defaultTextColor = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultTextColor")
 
-  /// Default link color (`DTColor`).
-  public static let defaultLinkColor = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultLinkColor")
+  /// Default link color (`UIColor`).
+  static let defaultLinkColor = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultLinkColor")
 
-  /// Default link highlight color (`DTColor`).
-  public static let defaultLinkHighlightColor = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultLinkHighlightColor")
+  /// Default link highlight color (`UIColor`).
+  static let defaultLinkHighlightColor = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultLinkHighlightColor")
 
   /// Whether links should be decorated with underline (`Bool`).
-  public static let defaultLinkDecoration = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultLinkDecoration")
+  static let defaultLinkDecoration = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultLinkDecoration")
 
   /// Default text alignment (`Int` from `CTTextAlignment`).
-  public static let defaultTextAlignment = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultTextAlignment")
+  static let defaultTextAlignment = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultTextAlignment")
 
   /// Default line-height multiplier (`Double`).
-  public static let defaultLineHeightMultiplier = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultLineHeightMultiplier")
+  static let defaultLineHeightMultiplier = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultLineHeightMultiplier")
 
   /// Default first-line head indent in pixels (`Int`).
-  public static let defaultFirstLineHeadIndent = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultFirstLineHeadIndent")
+  static let defaultFirstLineHeadIndent = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultFirstLineHeadIndent")
 
   /// Default head indent in pixels (`Int`).
-  public static let defaultHeadIndent = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultHeadIndent")
+  static let defaultHeadIndent = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultHeadIndent")
 
   /// Default CSS stylesheet (`CSSStylesheet`).
-  public static let defaultStyleSheet = NSAttributedString.DocumentReadingOptionKey(
-    "DTDefaultStyleSheet")
+  static let defaultStyleSheet = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDefaultStyleSheet")
 
   /// Whether to use iOS 6-era attributes (`Bool`).
-  public static let useiOS6Attributes = NSAttributedString.DocumentReadingOptionKey(
-    "DTUseiOS6Attributes")
+  static let useiOS6Attributes = NSAttributedString.DocumentReadingOptionKey(
+    "CMKUseiOS6Attributes")
 
   /// Whether to process custom HTML attributes (`Bool`).
-  public static let processCustomHTMLAttributes = NSAttributedString.DocumentReadingOptionKey(
-    "DTProcessCustomHTMLAttributes")
+  static let processCustomHTMLAttributes = NSAttributedString.DocumentReadingOptionKey(
+    "CMKProcessCustomHTMLAttributes")
 
   /// Whether to ignore inline CSS styles (`Bool`).
-  public static let ignoreInlineStyles = NSAttributedString.DocumentReadingOptionKey(
-    "DTIgnoreInlineStyles")
+  static let ignoreInlineStyles = NSAttributedString.DocumentReadingOptionKey(
+    "CMKIgnoreInlineStyles")
 
   /// Whether to preserve trailing whitespace in the document (`Bool`).
-  public static let documentPreserveTrailingSpaces = NSAttributedString.DocumentReadingOptionKey(
-    "DTDocumentPreserveTrailingSpaces")
+  static let documentPreserveTrailingSpaces = NSAttributedString.DocumentReadingOptionKey(
+    "CMKDocumentPreserveTrailingSpaces")
 
   /// A callback block executed whenever content is about to be flushed to
   /// the output string during HTML parsing. The block receives the
   /// `HTMLElement` that is about to be flushed and may modify it before
   /// it is converted to an attributed string.
-  public static let willFlushBlockCallBack = NSAttributedString.DocumentReadingOptionKey(
-    "DTWillFlushBlockCallBack")
+  static let willFlushBlockCallBack = NSAttributedString.DocumentReadingOptionKey(
+    "CMKWillFlushBlockCallBack")
 }
 
-public let DTMaxImageSize: String =
+let CMKMaxImageSize: String =
   NSAttributedString.DocumentReadingOptionKey.maxImageSize.rawValue
-public let DTDefaultFontFamily: String =
+let CMKDefaultFontFamily: String =
   NSAttributedString.DocumentReadingOptionKey.defaultFontFamily.rawValue
-public let DTDefaultFontName: String =
+let CMKDefaultFontName: String =
   NSAttributedString.DocumentReadingOptionKey.defaultFontName.rawValue
-public let DTDefaultFontSize: String =
+let CMKDefaultFontSize: String =
   NSAttributedString.DocumentReadingOptionKey.defaultFontSize.rawValue
-public let DTDefaultFontDescriptor: String =
+let CMKDefaultFontDescriptor: String =
   NSAttributedString.DocumentReadingOptionKey.defaultFontDescriptor.rawValue
-public let DTDefaultTextColor: String =
+let CMKDefaultTextColor: String =
   NSAttributedString.DocumentReadingOptionKey.defaultTextColor.rawValue
-public let DTDefaultLinkColor: String =
+let CMKDefaultLinkColor: String =
   NSAttributedString.DocumentReadingOptionKey.defaultLinkColor.rawValue
-public let DTDefaultLinkHighlightColor: String =
+let CMKDefaultLinkHighlightColor: String =
   NSAttributedString.DocumentReadingOptionKey.defaultLinkHighlightColor.rawValue
-public let DTDefaultLinkDecoration: String =
+let CMKDefaultLinkDecoration: String =
   NSAttributedString.DocumentReadingOptionKey.defaultLinkDecoration.rawValue
-public let DTDefaultTextAlignment: String =
+let CMKDefaultTextAlignment: String =
   NSAttributedString.DocumentReadingOptionKey.defaultTextAlignment.rawValue
-public let DTDefaultLineHeightMultiplier: String =
+let CMKDefaultLineHeightMultiplier: String =
   NSAttributedString.DocumentReadingOptionKey.defaultLineHeightMultiplier.rawValue
-public let DTDefaultFirstLineHeadIndent: String =
+let CMKDefaultFirstLineHeadIndent: String =
   NSAttributedString.DocumentReadingOptionKey.defaultFirstLineHeadIndent.rawValue
-public let DTDefaultHeadIndent: String =
+let CMKDefaultHeadIndent: String =
   NSAttributedString.DocumentReadingOptionKey.defaultHeadIndent.rawValue
-public let DTDefaultStyleSheet: String =
+let CMKDefaultStyleSheet: String =
   NSAttributedString.DocumentReadingOptionKey.defaultStyleSheet.rawValue
-public let DTUseiOS6Attributes: String =
+let CMKUseiOS6Attributes: String =
   NSAttributedString.DocumentReadingOptionKey.useiOS6Attributes.rawValue
-public let DTProcessCustomHTMLAttributes: String =
+let CMKProcessCustomHTMLAttributes: String =
   NSAttributedString.DocumentReadingOptionKey.processCustomHTMLAttributes.rawValue
-public let DTIgnoreInlineStylesOption: String =
+let CMKIgnoreInlineStylesOption: String =
   NSAttributedString.DocumentReadingOptionKey.ignoreInlineStyles.rawValue
-public let DTDocumentPreserveTrailingSpaces: String =
+let CMKDocumentPreserveTrailingSpaces: String =
   NSAttributedString.DocumentReadingOptionKey.documentPreserveTrailingSpaces.rawValue
-public let DTWillFlushBlockCallBack: String =
+let CMKWillFlushBlockCallBack: String =
   NSAttributedString.DocumentReadingOptionKey.willFlushBlockCallBack.rawValue
 
 // MARK: - Attributed String Attribute Constants
 
-/// Legacy attribute key for the list-stack array. **Read-only / legacy.** New DTCoreText
+/// Legacy attribute key for the list-stack array. **Read-only / legacy.** New CMKCoreText
 /// output stores the list array on `NSParagraphStyle.textLists` instead. This key is kept
 /// so that attributed strings persisted under the pre-migration scheme can still be read
-/// (see `NSMutableAttributedString.dtct_migrateLegacyListAttribute()`), but DTCoreText no
+/// (see `NSMutableAttributedString.cmk_migrateLegacyListAttribute()`), but CMKCoreText no
 /// longer writes it on emission.
-public let DTTextListsAttribute: String = "DTTextLists"
-public let DTAttachmentParagraphSpacingAttribute: String = "DTAttachmentParagraphSpacing"
-public let DTLinkAttribute: String = "NSLink"
-public let DTLinkHighlightColorAttribute: String = "DTLinkHighlightColor"
-public let DTAnchorAttribute: String = "DTAnchor"
-public let DTGUIDAttribute: String = "DTGUID"
-public let DTHeaderLevelAttribute: String = "DTHeaderLevel"
-public let DTStrikeOutAttribute: String = NSAttributedString.Key.strikethroughStyle.rawValue
-public let DTBackgroundColorAttribute: String = NSAttributedString.Key.backgroundColor.rawValue
-public let DTShadowsAttribute: String = "DTShadows"
-public let DTHorizontalRuleStyleAttribute: String = "DTHorizontalRuleStyle"
-public let DTTextBlocksAttribute: String = "DTTextBlocks"
-public let DTFieldAttribute: String = "DTField"
-public let DTCustomAttributesAttribute: String = "DTCustomAttributes"
-public let DTAscentMultiplierAttribute: String = "DTAscentMultiplierAttribute"
-public let DTBackgroundStrokeColorAttribute: String = "DTBackgroundStrokeColor"
-public let DTBackgroundStrokeWidthAttribute: String = "DTBackgroundStrokeWidth"
-public let DTBackgroundCornerRadiusAttribute: String = "DTBackgroundCornerRadius"
-public let DTArchivingAttribute: String = "DTArchivingAttribute"
+let CMKTextListsAttribute: String = "CMKTextLists"
+let CMKAttachmentParagraphSpacingAttribute: String = "CMKAttachmentParagraphSpacing"
+let CMKLinkAttribute: String = "NSLink"
+let CMKLinkHighlightColorAttribute: String = "CMKLinkHighlightColor"
+let CMKAnchorAttribute: String = "CMKAnchor"
+let CMKGUIDAttribute: String = "CMKGUID"
+let CMKHeaderLevelAttribute: String = "CMKHeaderLevel"
+let CMKStrikeOutAttribute: String = NSAttributedString.Key.strikethroughStyle.rawValue
+let CMKBackgroundColorAttribute: String = NSAttributedString.Key.backgroundColor.rawValue
+let CMKShadowsAttribute: String = "CMKShadows"
+let CMKHorizontalRuleStyleAttribute: String = "CMKHorizontalRuleStyle"
+let CMKTextBlocksAttribute: String = "CMKTextBlocks"
+let CMKFieldAttribute: String = "CMKField"
+let CMKCustomAttributesAttribute: String = "CMKCustomAttributes"
+let CMKAscentMultiplierAttribute: String = "CMKAscentMultiplierAttribute"
+let CMKBackgroundStrokeColorAttribute: String = "CMKBackgroundStrokeColor"
+let CMKBackgroundStrokeWidthAttribute: String = "CMKBackgroundStrokeWidth"
+let CMKBackgroundCornerRadiusAttribute: String = "CMKBackgroundCornerRadius"
+let CMKArchivingAttribute: String = "CMKArchivingAttribute"
 
-/// `NSNumber` wrapping a `DTHTMLElementFloatStyle` raw value. Marks content that is
+/// `NSNumber` wrapping a `CMKHTMLElementFloatStyle` raw value. Marks content that is
 /// taken out of the normal flow and floated to the left or right content edge during
 /// layout; following text wraps around it. On a floated image the attribute sits on
 /// the object placeholder character, on a floated block it spans the block's output.
-public let DTFloatStyleAttribute: String = "DTFloatStyle"
+let CMKFloatStyleAttribute: String = "CMKFloatStyle"
 
 /// `NSNumber` wrapping the explicit CSS width (in points) of a floated block.
 /// Absent when the float should shrink-to-fit its content.
-public let DTFloatWidthAttribute: String = "DTFloatWidth"
+let CMKFloatWidthAttribute: String = "CMKFloatWidth"
 
-/// `NSNumber` wrapping a `DTHTMLElementClearStyle` raw value. The marked paragraph
+/// `NSNumber` wrapping a `CMKHTMLElementClearStyle` raw value. The marked paragraph
 /// starts below previously floated content on the indicated side(s).
-public let DTClearFloatsAttribute: String = "DTClearFloats"
+let CMKClearFloatsAttribute: String = "CMKClearFloats"
 
 // MARK: - Field Constants
 
-public let DTListPrefixField: String = "{listprefix}"
+let CMKListPrefixField: String = "{listprefix}"
 
 // MARK: - Exceptions
 
-public let DTCoreTextFontDescriptorException: String = "DTCoreTextFontDescriptorException"
+let CMKCoreTextFontDescriptorException: String = "CMKCoreTextFontDescriptorException"
 
 // MARK: - Layouting Constants
 
-public let CGFLOAT_WIDTH_UNKNOWN: CGFloat = 16777215.0
-public let CGFLOAT_HEIGHT_UNKNOWN: CGFloat = 16777215.0
+let CGFLOAT_WIDTH_UNKNOWN: CGFloat = 16777215.0
+let CGFLOAT_HEIGHT_UNKNOWN: CGFloat = 16777215.0
 
 // MARK: - Macros as Functions
 
 /// Checks if a character is whitespace (space, tab, or line ending)
-public func IS_WHITESPACE(_ c: unichar) -> Bool {
+func IS_WHITESPACE(_ c: unichar) -> Bool {
   return c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0B || c == 0x0C || c == 0x0D || c == 0x85
 }
 

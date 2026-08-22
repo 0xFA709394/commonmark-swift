@@ -53,8 +53,10 @@ enum HtmlInlineSerializer {
             output += serialize(childrenOf: image) // alt 文本(与表格等行内片段的退化行为一致)
         case is SoftLineBreak, is HardLineBreak:
             output += "<br/>"
-        case is TaskListItemMarker, is ImageAttributes:
-            break // 勾选框由列表逻辑渲染;图片属性不做视觉处理
+        case let marker as TaskListItemMarker:
+            output += marker.checked ? "☑ " : "☐ " // HTML 路径下 visit(customNode:) 不会执行,在此补勾选框
+        case is ImageAttributes:
+            break // 图片属性不做视觉处理
         case let reference as FootnoteReference:
             output += escape("[^\(reference.label)]")
         default:

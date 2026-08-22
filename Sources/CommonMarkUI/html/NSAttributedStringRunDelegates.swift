@@ -10,7 +10,7 @@ import Foundation
 
 // MARK: - Attachment layout helpers
 
-/// Layout size for any `NSTextAttachment`. For `TextAttachment` (the DTCoreText
+/// Layout size for any `NSTextAttachment`. For `TextAttachment` (the CMKCoreText
 /// subclass) this returns `displaySize`; for a plain `NSTextAttachment` we fall
 /// back to `bounds.size` and then the image's intrinsic size.
 internal func dtAttachmentLayoutSize(_ attachment: NSTextAttachment) -> CGSize {
@@ -57,14 +57,14 @@ internal func dtAttachmentLayoutDescent(_ attachment: NSTextAttachment) -> CGFlo
 ///
 /// The run delegate provides ascent, descent, and width callbacks that Core
 /// Text queries during layout for embedded objects. The callbacks accept any
-/// `NSTextAttachment`: `TextAttachment` (the DTCoreText subclass) reports its
+/// `NSTextAttachment`: `TextAttachment` (the CMKCoreText subclass) reports its
 /// `displaySize`/`ascentForLayout`/`descentForLayout`, while plain attachments
 /// fall back to `bounds` / `image` via the helpers above.
 ///
 /// - Parameter obj: The text attachment object. For layout to honor custom
 ///   metrics this must be an `NSTextAttachment` (or subclass).
 /// - Returns: A CTRunDelegate, or nil if creation fails.
-public func createEmbeddedObjectRunDelegate(_ obj: AnyObject?) -> CTRunDelegate? {
+func createEmbeddedObjectRunDelegate(_ obj: AnyObject?) -> CTRunDelegate? {
   guard let obj = obj else { return nil }
 
   var callbacks = CTRunDelegateCallbacks(

@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 //
 //  CoreTextParagraphStyle.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 4/14/11.
 //  Copyright 2011 Drobnik.com. All rights reserved.
@@ -18,46 +18,46 @@ import Foundation
 
 /// `CoreTextParagraphStyle` encapsulates the paragraph or ruler attributes used by the NSAttributedString classes.
 /// It is a replacement for `NSParagraphStyle` on platforms where CTParagraphStyle is used.
-@objc(DTCoreTextParagraphStyle)
-public class CoreTextParagraphStyle: NSObject, NSCopying {
+@objc(CMKCoreTextParagraphStyle)
+class CoreTextParagraphStyle: NSObject, NSCopying {
 
   // MARK: - Properties
 
   /// The indentation of the first line of the receiver.
-  @objc public var firstLineHeadIndent: CGFloat = 0.0
+  @objc var firstLineHeadIndent: CGFloat = 0.0
 
   /// The document-wide default tab interval.
-  @objc public var defaultTabInterval: CGFloat = 36.0
+  @objc var defaultTabInterval: CGFloat = 36.0
 
   /// The distance between the paragraph's top and the beginning of its text content.
-  @objc public var paragraphSpacingBefore: CGFloat = 0.0
+  @objc var paragraphSpacingBefore: CGFloat = 0.0
 
   /// The space after the end of the paragraph.
-  @objc public var paragraphSpacing: CGFloat = 0.0
+  @objc var paragraphSpacing: CGFloat = 0.0
 
   /// The line height multiple.
-  @objc public var lineHeightMultiple: CGFloat = 0.0
+  @objc var lineHeightMultiple: CGFloat = 0.0
 
   /// The minimum height in points that any line in the receiver will occupy.
-  @objc public var minimumLineHeight: CGFloat = 0.0
+  @objc var minimumLineHeight: CGFloat = 0.0
 
   /// The maximum height in points that any line in the receiver will occupy.
-  @objc public var maximumLineHeight: CGFloat = 0.0
+  @objc var maximumLineHeight: CGFloat = 0.0
 
   /// The distance in points from the margin of a text container to the end of lines.
-  @objc public var tailIndent: CGFloat = 0.0
+  @objc var tailIndent: CGFloat = 0.0
 
   /// The distance in points from the leading margin of a text container to the beginning of lines other than the first.
-  @objc public var headIndent: CGFloat = 0.0
+  @objc var headIndent: CGFloat = 0.0
 
   /// The text alignment of the receiver.
-  @objc public var alignment: CTTextAlignment = .natural
+  @objc var alignment: CTTextAlignment = .natural
 
   /// The base writing direction for the receiver.
-  @objc public var baseWritingDirection: CTWritingDirection = .natural
+  @objc var baseWritingDirection: CTWritingDirection = .natural
 
   /// The CTTextTab objects that define the tab stops for the paragraph style.
-  @objc public var tabStops: [Any]? {
+  @objc var tabStops: [Any]? {
     didSet {
       if let newValue = tabStops {
         _tabStops = NSMutableArray(array: newValue)
@@ -68,33 +68,33 @@ public class CoreTextParagraphStyle: NSObject, NSCopying {
   }
 
   /// Text lists containing the paragraph, nested from outermost to innermost.
-  @objc public var textLists: [NSTextList]?
+  @objc var textLists: [NSTextList]?
 
   /// Text blocks containing the paragraph, nested from outermost to innermost.
-  @objc public var textBlocks: [TextBlock]?
+  @objc var textBlocks: [TextBlock]?
 
   private var _tabStops: NSMutableArray?
 
   // MARK: - Initialization
 
   /// Returns the default paragraph style.
-  @objc public class func defaultParagraphStyle() -> CoreTextParagraphStyle {
+  @objc class func defaultParagraphStyle() -> CoreTextParagraphStyle {
     return CoreTextParagraphStyle()
   }
 
-  @objc public override init() {
+  @objc override init() {
     super.init()
   }
 
   /// Create a new paragraph style instance from a `CTParagraphStyle`.
-  @objc public class func paragraphStyle(with ctParagraphStyle: CTParagraphStyle)
+  @objc class func paragraphStyle(with ctParagraphStyle: CTParagraphStyle)
     -> CoreTextParagraphStyle
   {
     return CoreTextParagraphStyle(ctParagraphStyle: ctParagraphStyle)
   }
 
   /// Create a new paragraph style instance from a `CTParagraphStyle`.
-  @objc public init(ctParagraphStyle: CTParagraphStyle) {
+  @objc init(ctParagraphStyle: CTParagraphStyle) {
     super.init()
 
     CTParagraphStyleGetValueForSpecifier(
@@ -138,7 +138,7 @@ public class CoreTextParagraphStyle: NSObject, NSCopying {
 
   /// Create a new paragraph style instance from an `NSParagraphStyle`.
   @objc(paragraphStyleWithNSParagraphStyle:)
-  public class func paragraphStyle(withNSParagraphStyle paragraphStyle: NSParagraphStyle?)
+  class func paragraphStyle(withNSParagraphStyle paragraphStyle: NSParagraphStyle?)
     -> CoreTextParagraphStyle
   {
     let ps = paragraphStyle ?? NSParagraphStyle.default
@@ -196,7 +196,7 @@ public class CoreTextParagraphStyle: NSObject, NSCopying {
   }
 
   /// Create a CTParagraphStyle from the receiver.
-  @objc public func createCTParagraphStyle() -> CTParagraphStyle {
+  @objc func createCTParagraphStyle() -> CTParagraphStyle {
     let stops: CFArray? = _tabStops != nil ? CFArrayCreateCopy(nil, _tabStops! as CFArray) : nil
 
     var settings = [CTParagraphStyleSetting]()
@@ -272,7 +272,7 @@ public class CoreTextParagraphStyle: NSObject, NSCopying {
   }
 
   /// Create a new `NSParagraphStyle` from the receiver.
-  @objc public func nsParagraphStyle() -> NSParagraphStyle {
+  @objc func nsParagraphStyle() -> NSParagraphStyle {
     let mps = NSMutableParagraphStyle()
 
     mps.firstLineHeadIndent = firstLineHeadIndent
@@ -331,7 +331,7 @@ public class CoreTextParagraphStyle: NSObject, NSCopying {
   // MARK: - Tab Stops
 
   /// Adds a tab stop to the receiver.
-  @objc public func addTabStop(at position: CGFloat, alignment: CTTextAlignment) {
+  @objc func addTabStop(at position: CGFloat, alignment: CTTextAlignment) {
     let tab = CTTextTabCreate(alignment, Double(position), nil)
     if _tabStops == nil {
       _tabStops = NSMutableArray()
@@ -342,7 +342,7 @@ public class CoreTextParagraphStyle: NSObject, NSCopying {
   // MARK: - CSS Representation
 
   /// Create a representation suitable for CSS.
-  @objc public func cssStyleRepresentation() -> String? {
+  @objc func cssStyleRepresentation() -> String? {
     var retString = ""
 
     switch alignment {
@@ -402,7 +402,7 @@ public class CoreTextParagraphStyle: NSObject, NSCopying {
 
   // MARK: - NSCopying
 
-  @objc public func copy(with zone: NSZone? = nil) -> Any {
+  @objc func copy(with zone: NSZone? = nil) -> Any {
     let newObject = CoreTextParagraphStyle()
 
     newObject.firstLineHeadIndent = firstLineHeadIndent
@@ -425,7 +425,7 @@ public class CoreTextParagraphStyle: NSObject, NSCopying {
 
   // MARK: - Equality
 
-  public override func isEqual(_ object: Any?) -> Bool {
+  override func isEqual(_ object: Any?) -> Bool {
     guard let otherStyle = object as? CoreTextParagraphStyle else {
       return false
     }

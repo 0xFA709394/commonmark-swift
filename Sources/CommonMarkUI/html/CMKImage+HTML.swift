@@ -5,15 +5,14 @@ import Foundation
   import UIKit
 
   /// Platform-independent image type alias.
-  public typealias DTImage = UIImage
 
   /// Category used to have the same method available for unit testing on Mac on iOS.
   extension UIImage {
 
     /// Retrieve the NSData representation of a UIImage.
-    /// Used to encode UIImages in DTTextAttachments.
+    /// Used to encode UIImages in CMKTextAttachments.
     /// - Returns: The PNG data representation of this image.
-    @objc public func dataForPNGRepresentation() -> Data? {
+    @objc func dataForPNGRepresentation() -> Data? {
       return self.pngData()
     }
   }
@@ -22,14 +21,13 @@ import Foundation
   import AppKit
 
   /// Platform-independent image type alias.
-  public typealias DTImage = NSImage
 
   /// Category used to have the same method available for unit testing on Mac on iOS.
   extension NSImage {
 
     /// Retrieve the NSData representation of a NSImage.
     /// - Returns: The PNG data representation of this image.
-    @objc public func dataForPNGRepresentation() -> Data? {
+    @objc func dataForPNGRepresentation() -> Data? {
       guard let tiffData = self.tiffRepresentation,
         let bitmapRep = NSBitmapImageRep(data: tiffData)
       else {

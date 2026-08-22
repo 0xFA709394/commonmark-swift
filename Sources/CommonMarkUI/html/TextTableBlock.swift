@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 //
 //  TextTableBlock.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 11.06.26.
 //  Copyright (c) 2026 Drobnik.com. All rights reserved.
@@ -14,29 +14,29 @@ import Foundation
 /// The API mirrors AppKit's `NSTextTableBlock` (which iOS gains natively with iOS 27).
 /// All paragraphs belonging to the same cell share one instance; the cells of one table
 /// all reference the same shared ``TextTable`` instance.
-@objc(DTTextTableBlock)
-public class TextTableBlock: TextBlock, @unchecked Sendable {
+@objc(CMKTextTableBlock)
+class TextTableBlock: TextBlock, @unchecked Sendable {
 
   /// The table that the cell belongs to.
-  @objc public private(set) var table: TextTable
+  @objc private(set) var table: TextTable
 
   /// The first row of the table grid that the cell covers (0-based).
-  @objc public private(set) var startingRow: Int
+  @objc private(set) var startingRow: Int
 
   /// The number of rows that the cell covers.
-  @objc public private(set) var rowSpan: Int
+  @objc private(set) var rowSpan: Int
 
   /// The first column of the table grid that the cell covers (0-based).
-  @objc public private(set) var startingColumn: Int
+  @objc private(set) var startingColumn: Int
 
   /// The number of columns that the cell covers.
-  @objc public private(set) var columnSpan: Int
+  @objc private(set) var columnSpan: Int
 
   // MARK: - Initialization
 
   /// Creates a cell block covering the given grid area of the given table.
   @objc(initWithTable:startingRow:rowSpan:startingColumn:columnSpan:)
-  public init(table: TextTable, startingRow: Int, rowSpan: Int, startingColumn: Int, columnSpan: Int) {
+  init(table: TextTable, startingRow: Int, rowSpan: Int, startingColumn: Int, columnSpan: Int) {
     self.table = table
     self.startingRow = startingRow
     self.rowSpan = rowSpan
@@ -48,7 +48,7 @@ public class TextTableBlock: TextBlock, @unchecked Sendable {
 
   // MARK: - NSCoding
 
-  @objc public required init?(coder aDecoder: NSCoder) {
+  @objc required init?(coder aDecoder: NSCoder) {
     guard let table = aDecoder.decodeObject(forKey: "table") as? TextTable else {
       return nil
     }
@@ -62,7 +62,7 @@ public class TextTableBlock: TextBlock, @unchecked Sendable {
     super.init(coder: aDecoder)
   }
 
-  @objc public override func encode(with aCoder: NSCoder) {
+  @objc override func encode(with aCoder: NSCoder) {
     super.encode(with: aCoder)
 
     aCoder.encode(table, forKey: "table")
@@ -79,11 +79,11 @@ public class TextTableBlock: TextBlock, @unchecked Sendable {
   // two equal-by-value cell blocks (even from different documents!) would get merged
   // into one shared instance, destroying the identity grouping that defines which
   // paragraphs belong to which cell.
-  public override func isEqual(_ object: Any?) -> Bool {
+  override func isEqual(_ object: Any?) -> Bool {
     return (object as AnyObject?) === self
   }
 
-  public override var hash: Int {
+  override var hash: Int {
     return ObjectIdentifier(self).hashValue
   }
 }

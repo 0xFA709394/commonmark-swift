@@ -3,11 +3,11 @@ import Foundation
 import os
 
 /// Represents one node in an HTML DOM tree.
-open class HTMLParserNode: NSObject {
+class HTMLParserNode: NSObject {
 
-  @objc public var name: String
-  @objc public var attributes: [String: String]?
-  @objc public weak var parentNode: HTMLParserNode?
+  @objc var name: String
+  @objc var attributes: [String: String]?
+  @objc weak var parentNode: HTMLParserNode?
 
   private var childNodeStorage: [HTMLParserNode] = []
   private let lock = OSAllocatedUnfairLock()
@@ -16,27 +16,27 @@ open class HTMLParserNode: NSObject {
   /// - Parameters:
   ///   - name: The element name
   ///   - attributes: The attributes dictionary
-  public required init(name: String, attributes: [String: String]?) {
+  required init(name: String, attributes: [String: String]?) {
     self.name = name
     self.attributes = attributes
   }
 
   /// The child nodes of the receiver.
-  public var children: [HTMLParserNode] {
+  var children: [HTMLParserNode] {
     lock.lock()
     defer { lock.unlock() }
     return childNodeStorage
   }
 
   /// The last child node, or `nil` if the receiver has no children.
-  public var lastChild: HTMLParserNode? {
+  var lastChild: HTMLParserNode? {
     lock.lock()
     defer { lock.unlock() }
     return childNodeStorage.last
   }
 
   /// Adds a child node to the receiver.
-  public func addChildNode(_ childNode: HTMLParserNode) {
+  func addChildNode(_ childNode: HTMLParserNode) {
     lock.lock()
     defer { lock.unlock() }
 
@@ -45,21 +45,21 @@ open class HTMLParserNode: NSObject {
   }
 
   /// Removes a child node from the receiver.
-  public func removeChildNode(_ childNode: HTMLParserNode) {
+  func removeChildNode(_ childNode: HTMLParserNode) {
     lock.lock()
     defer { lock.unlock() }
     childNodeStorage.removeAll { $0 === childNode }
   }
 
   /// Removes all child nodes from the receiver.
-  public func removeAllChildNodes() {
+  func removeAllChildNodes() {
     lock.lock()
     defer { lock.unlock() }
     childNodeStorage.removeAll()
   }
 
   /// Concatenated contents of all text-node children.
-  public func text() -> String {
+  func text() -> String {
     lock.lock()
     defer { lock.unlock() }
 
@@ -107,7 +107,7 @@ open class HTMLParserNode: NSObject {
   }
 
   /// Hierarchy representation of the receiver including all attributes and children.
-  public override var debugDescription: String {
+  override var debugDescription: String {
     var out = ""
     appendHTML(to: &out, indentLevel: 0)
     return out

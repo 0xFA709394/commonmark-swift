@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 //
-//  NSAttributedString+DTCoreText.swift
-//  DTCoreText
+//  NSAttributedString+CMKCoreText.swift
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 2/1/12.
 //  Copyright (c) 2012 Drobnik.com. All rights reserved.
@@ -20,7 +20,7 @@ import Foundation
 
 // NS-style attributes are always used on iOS 16+ / macOS 13+.
 
-// MARK: - NSAttributedString (DTCoreText)
+// MARK: - NSAttributedString (CMKCoreText)
 
 extension NSAttributedString {
 
@@ -35,7 +35,7 @@ extension NSAttributedString {
   ///   - theClass: The class that attachments need to have, or `nil` for all attachments regardless of class.
   /// - Returns: The filtered array of attachments, or `nil` if none found.
   @objc
-  public func textAttachments(with predicate: NSPredicate?, `class` theClass: AnyClass?)
+  func textAttachments(with predicate: NSPredicate?, `class` theClass: AnyClass?)
     -> [TextAttachment]?
   {
     guard self.length > 0 else {
@@ -84,7 +84,7 @@ extension NSAttributedString {
 
   /// Finds the full range of paragraphs that share the given `list` object on their
   /// `NSParagraphStyle.textLists`. Uses `NSTextList.isEqual(_:)` for comparison — for
-  /// `DTTextList` this delegates to `isEqualTo(_:)` (value equality), which is robust
+  /// `CMKTextList` this delegates to `isEqualTo(_:)` (value equality), which is robust
   /// against attribute coalescing stripping instance identity.
   fileprivate func _rangeOfTextListByParagraph(_ list: NSTextList, at location: Int) -> NSRange {
     let nsString = self.string as NSString
@@ -138,7 +138,7 @@ extension NSAttributedString {
   ///   - list: The text list.
   ///   - location: The location of the item.
   /// - Returns: The index within the list.
-  public func itemNumber(in list: NSTextList, atIndex location: Int) -> Int {
+  func itemNumber(in list: NSTextList, atIndex location: Int) -> Int {
     guard let textListsAtIndex = self._textListsForParagraph(at: location), !textListsAtIndex.isEmpty
     else {
       return 0
@@ -275,7 +275,7 @@ extension NSAttributedString {
   ///   - list: The text list.
   ///   - location: The location in the text.
   /// - Returns: The range of the given text list containing the location.
-  public func rangeOfTextList(_ list: NSTextList, atIndex location: Int) -> NSRange {
+  func rangeOfTextList(_ list: NSTextList, atIndex location: Int) -> NSRange {
     return _rangeOfTextListByParagraph(list, at: location)
   }
 
@@ -286,10 +286,10 @@ extension NSAttributedString {
   ///   - location: The location in the text.
   /// - Returns: The range of the given text block containing the location.
   @objc
-  public func rangeOfTextBlock(_ textBlock: TextBlock, at location: Int) -> NSRange {
+  func rangeOfTextBlock(_ textBlock: TextBlock, at location: Int) -> NSRange {
     precondition(textBlock !== nil as AnyObject?, "textBlock must not be nil")
 
-    return _rangeOfObject(textBlock, inArrayBehindAttribute: DTTextBlocksAttribute, at: location)
+    return _rangeOfObject(textBlock, inArrayBehindAttribute: CMKTextBlocksAttribute, at: location)
   }
 
   /// Returns the range of the given href anchor.
@@ -298,11 +298,11 @@ extension NSAttributedString {
   ///   - anchorName: The name of the anchor.
   /// - Returns: The range of the given anchor.
   @objc
-  public func rangeOfAnchorNamed(_ anchorName: String) -> NSRange {
+  func rangeOfAnchorNamed(_ anchorName: String) -> NSRange {
     var foundRange = NSRange(location: NSNotFound, length: 0)
 
     self.enumerateAttribute(
-      NSAttributedString.Key(rawValue: DTAnchorAttribute),
+      NSAttributedString.Key(rawValue: CMKAnchorAttribute),
       in: NSRange(location: 0, length: self.length), options: []
     ) { value, range, stop in
       if let value = value as? String, value == anchorName {
@@ -321,14 +321,14 @@ extension NSAttributedString {
   ///   - URL: On output, the URL that is found at this location.
   /// - Returns: The range of the given hyperlink.
   @objc
-  public func rangeOfLink(at location: Int, url: AutoreleasingUnsafeMutablePointer<NSURL?>?)
+  func rangeOfLink(at location: Int, url: AutoreleasingUnsafeMutablePointer<NSURL?>?)
     -> NSRange
   {
     var rangeSoFar = NSRange(location: 0, length: 0)
 
     guard
       let foundURL = self.attribute(
-        NSAttributedString.Key(rawValue: DTLinkAttribute), at: location, effectiveRange: &rangeSoFar
+        NSAttributedString.Key(rawValue: CMKLinkAttribute), at: location, effectiveRange: &rangeSoFar
       ) as? NSURL
     else {
       return NSRange(location: NSNotFound, length: 0)
@@ -339,7 +339,7 @@ extension NSAttributedString {
       var extendedRange = NSRange(location: 0, length: 0)
       let extendedURL =
         self.attribute(
-          NSAttributedString.Key(rawValue: DTLinkAttribute), at: rangeSoFar.location - 1,
+          NSAttributedString.Key(rawValue: CMKLinkAttribute), at: rangeSoFar.location - 1,
           effectiveRange: &extendedRange) as? NSURL
 
       // abort search if key not found or value not identical
@@ -357,7 +357,7 @@ extension NSAttributedString {
       var extendedRange = NSRange(location: 0, length: 0)
       let extendedURL =
         self.attribute(
-          NSAttributedString.Key(rawValue: DTLinkAttribute), at: NSMaxRange(rangeSoFar),
+          NSAttributedString.Key(rawValue: CMKLinkAttribute), at: NSMaxRange(rangeSoFar),
           effectiveRange: &extendedRange) as? NSURL
 
       // abort search if key not found or value not identical
@@ -378,13 +378,13 @@ extension NSAttributedString {
   /// - Parameter location: The location of the field.
   /// - Returns: The range of the field. If there is no field at this location it returns `{NSNotFound, 0}`.
   @objc
-  public func rangeOfField(at location: Int) -> NSRange {
+  func rangeOfField(at location: Int) -> NSRange {
     if location < self.length {
       // get range of prefix
       var fieldRange = NSRange(location: 0, length: 0)
       let fieldAttribute =
         self.attribute(
-          NSAttributedString.Key(rawValue: DTFieldAttribute), at: location,
+          NSAttributedString.Key(rawValue: CMKFieldAttribute), at: location,
           effectiveRange: &fieldRange) as? String
 
       if fieldAttribute != nil {
@@ -404,7 +404,7 @@ extension NSAttributedString {
   ///
   /// - Returns: The receiver converted to plain text.
   @objc
-  public var plainTextString: String {
+  var plainTextString: String {
     return self.string.replacingOccurrences(of: UNICODE_OBJECT_PLACEHOLDER, with: "")
   }
 
@@ -418,8 +418,8 @@ extension NSAttributedString {
   ///   - listIndent: The amount in px to indent the list.
   ///   - attributes: The attribute dictionary for the text to be prefixed.
   /// - Returns: An attributed string with the list prefix.
-  public static func prefixForListItem(
-    withCounter listCounter: UInt, listStyle: DTTextList, listIndent: CGFloat,
+  static func prefixForListItem(
+    withCounter listCounter: UInt, listStyle: CMKTextList, listIndent: CGFloat,
     attributes: [String: Any]
   ) -> NSAttributedString? {
     // get existing values from attributes
@@ -451,12 +451,12 @@ extension NSAttributedString {
 
       // Preserve list metadata from the caller's original paragraph style. CT paragraph
       // styles don't carry NSTextList info, so reach into the NSParagraphStyle (or the
-      // legacy DTTextListsAttribute) on the attributes dict directly.
+      // legacy CMKTextListsAttribute) on the attributes dict directly.
       if let nsPS = attributes[NSAttributedString.Key.paragraphStyle.rawValue]
         as? NSParagraphStyle, !nsPS.textLists.isEmpty
       {
         paragraphStyle!.textLists = nsPS.textLists
-      } else if let legacyLists = attributes[DTTextListsAttribute] as? [NSTextList] {
+      } else if let legacyLists = attributes[CMKTextListsAttribute] as? [NSTextList] {
         paragraphStyle!.textLists = legacyLists
       } else {
         // Last resort: the only list we definitely know about is the one passed in.
@@ -500,7 +500,7 @@ extension NSAttributedString {
       newAttributes[ctForegroundColorKey] = textColor
     } else if true {
       let attributesDict = attributes as NSDictionary
-      let uiColor = attributesDict.dtct_foregroundColor()
+      let uiColor = attributesDict.cmk_foregroundColor()
       newAttributes[.foregroundColor] = uiColor
     }
 
@@ -516,15 +516,15 @@ extension NSAttributedString {
     }
 
     // add textBlock if there's one (this has padding and background color)
-    if let textBlocks = attributes[DTTextBlocksAttribute] {
-      newAttributes[NSAttributedString.Key(rawValue: DTTextBlocksAttribute)] = textBlocks
+    if let textBlocks = attributes[CMKTextBlocksAttribute] {
+      newAttributes[NSAttributedString.Key(rawValue: CMKTextBlocksAttribute)] = textBlocks
     }
 
     // list metadata now rides on the paragraph style (added above), so no separate
-    // DTTextListsAttribute transfer is needed.
+    // CMKTextListsAttribute transfer is needed.
 
     // add a marker so that we know that this is a field/prefix
-    newAttributes[NSAttributedString.Key(rawValue: DTFieldAttribute)] = DTListPrefixField
+    newAttributes[NSAttributedString.Key(rawValue: CMKFieldAttribute)] = CMKListPrefixField
 
     let prefix = listStyle.formattedMarker(forItemNumber: Int(listCounter))
 
@@ -535,10 +535,10 @@ extension NSAttributedString {
     let tmpStr = NSMutableAttributedString(string: prefix, attributes: newAttributes)
 
     #if os(iOS) || os(tvOS)
-      var image: DTImage?
+      var image: UIImage?
 
       if let imageName = listStyle.imageName {
-        image = DTImage(named: imageName)
+        image = UIImage(named: imageName)
 
         if image == nil {
           // image invalid

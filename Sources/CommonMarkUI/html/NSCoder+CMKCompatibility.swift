@@ -11,19 +11,19 @@ extension NSCoder {
 
   #if canImport(AppKit) && !canImport(UIKit)
     /// Encodes a CGSize for the given key (macOS only; iOS has this built in).
-    @objc public func encodeCGSize(_ size: CGSize, forKey key: String) {
+    @objc func encodeCGSize(_ size: CGSize, forKey key: String) {
       encode(NSStringFromSize(NSSizeFromCGSize(size)), forKey: key)
     }
 
     /// Decodes a CGSize for the given key (macOS only; iOS has this built in).
-    @objc public func decodeCGSize(forKey key: String) -> CGSize {
+    @objc func decodeCGSize(forKey key: String) -> CGSize {
       let string = decodeObject(forKey: key) as? String ?? ""
       return NSSizeToCGSize(NSSizeFromString(string))
     }
   #endif
 
-  /// Encodes DTEdgeInsets for the given key.
-  @objc public func encodeDTEdgeInsets(_ insets: DTEdgeInsets, forKey key: String) {
+  /// Encodes UIEdgeInsets for the given key.
+  @objc func encodeDTEdgeInsets(_ insets: UIEdgeInsets, forKey key: String) {
     #if canImport(UIKit)
       encode(insets, forKey: key)
     #else
@@ -33,8 +33,8 @@ extension NSCoder {
     #endif
   }
 
-  /// Decodes DTEdgeInsets for the given key.
-  @objc public func decodeDTEdgeInsets(forKey key: String) -> DTEdgeInsets {
+  /// Decodes UIEdgeInsets for the given key.
+  @objc func decodeDTEdgeInsets(forKey key: String) -> UIEdgeInsets {
     #if canImport(UIKit)
       return decodeUIEdgeInsets(forKey: key)
     #else

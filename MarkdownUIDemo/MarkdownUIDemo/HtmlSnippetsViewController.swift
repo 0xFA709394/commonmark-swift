@@ -1,7 +1,7 @@
 import UIKit
 import CommonMark
 
-/// DTCoreText HTML 示例列表(移植自 DTCoreText Demo 的 DemoSnippetsViewController):
+/// CMKCoreText HTML 示例列表(移植自 CMKCoreText Demo 的 DemoSnippetsViewController):
 /// 读取 Snippets.plist,cell 内嵌 MarkdownView 渲染 HTML 描述,点击进详情。
 final class HtmlSnippetsViewController: UITableViewController {
 
@@ -17,7 +17,7 @@ final class HtmlSnippetsViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "DTCoreText HTML 示例"
+        title = "CMKCoreText HTML 示例"
         tableView.register(HtmlSnippetCell.self, forCellReuseIdentifier: "cell")
         loadSnippets()
     }

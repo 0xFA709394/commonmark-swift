@@ -9,7 +9,7 @@ import Foundation
 #endif
 
 /// Specialized subclass of HTMLElement that deals with list items.
-open class ListItemHTMLElement: HTMLElement {
+class ListItemHTMLElement: HTMLElement {
 
   private func _indexOfListItemInListRoot(_ listRoot: HTMLElement) -> Int {
     _outputLock.lock()
@@ -52,7 +52,7 @@ open class ListItemHTMLElement: HTMLElement {
     return indent
   }
 
-  open override func applyStyles(_ styles: [String: Any]) {
+  override func applyStyles(_ styles: [String: Any]) {
     super.applyStyles(styles)
 
     let parentPadding = self.parentElement()?._listIndent ?? 0
@@ -72,9 +72,9 @@ open class ListItemHTMLElement: HTMLElement {
 
     let fontDescriptor =
       (attributesForAttributedStringRepresentation() as! [NSAttributedString.Key: Any])
-      .dtct_fontDescriptor()
+      .cmk_fontDescriptor()
 
-    var effectiveList = self.paragraphStyle.textLists?.last as? DTTextList
+    var effectiveList = self.paragraphStyle.textLists?.last as? CMKTextList
     let listRoot = self.parentElement()
     let listCounter =
       _indexOfListItemInListRoot(listRoot!) + Int(effectiveList?.startingItemNumber ?? 1)
@@ -135,14 +135,23 @@ open class ListItemHTMLElement: HTMLElement {
 
     if let font = font {
       #if canImport(UIKit)
-        let uiFont = UIFont.font(with: font)
-        newAttributes[NSAttributedString.Key.font] = uiFont
+        if let uiFont = UIFont.font(with: font) {
+          newAttributes[NSAttributedString.Key.font] = uiFont
+        } else {
+          // 系统字体等无法按名称重建为 UIFont 时,沿用元素已解析字体
+          newAttributes[NSAttributedString.Key.font] = attributes[NSAttributedString.Key.font]
+            ?? UIFont.systemFont(ofSize: fd.pointSize)
+        }
       #else
         newAttributes[NSAttributedString.Key.font] = font
       #endif
+    } else {
+      // 匹配失败(如系统字体族名不可再匹配):沿用元素已解析字体
+      newAttributes[NSAttributedString.Key.font] = attributes[NSAttributedString.Key.font]
+        ?? UIFont.systemFont(ofSize: fd.pointSize)
     }
 
-    let uiColor = attributes.dtct_foregroundColor()
+    let uiColor = attributes.cmk_foregroundColor()
     newAttributes[NSAttributedString.Key.foregroundColor] = uiColor
 
     // add paragraph style (this has the tabs)
@@ -150,23 +159,23 @@ open class ListItemHTMLElement: HTMLElement {
     newAttributes[NSAttributedString.Key.paragraphStyle] = style
 
     // add textBlock if there's one (this has padding and background color)
-    if let textBlocks = attributes[NSAttributedString.Key(rawValue: DTTextBlocksAttribute)] {
-      newAttributes[NSAttributedString.Key(rawValue: DTTextBlocksAttribute)] = textBlocks
+    if let textBlocks = attributes[NSAttributedString.Key(rawValue: CMKTextBlocksAttribute)] {
+      newAttributes[NSAttributedString.Key(rawValue: CMKTextBlocksAttribute)] = textBlocks
     }
 
     // List metadata rides on the paragraph style (added above), so no separate transfer.
 
     // add a marker so that we know that this is a field/prefix
-    newAttributes[NSAttributedString.Key(rawValue: DTFieldAttribute)] = DTListPrefixField
+    newAttributes[NSAttributedString.Key(rawValue: CMKFieldAttribute)] = CMKListPrefixField
 
     guard var prefix = effectiveList.formattedMarker(forItemNumber: listCounter) else {
       return nil
     }
 
-    var image: DTImage? = nil
+    var image: UIImage? = nil
 
     if let imageName = effectiveList.imageName {
-      image = DTImage(named: imageName)
+      image = UIImage(named: imageName)
 
       if image == nil {
         // image invalid
@@ -228,7 +237,7 @@ open class ListItemHTMLElement: HTMLElement {
     return tmpStr
   }
 
-  open override func attributedString() -> NSAttributedString? {
+  override func attributedString() -> NSAttributedString? {
     let tmpString = NSMutableAttributedString()
 
     // append child elements
@@ -244,11 +253,11 @@ open class ListItemHTMLElement: HTMLElement {
       if let childrenString = childrenString {
         let field =
           childrenString.attribute(
-            NSAttributedString.Key(rawValue: DTFieldAttribute), at: 0, effectiveRange: nil)
+            NSAttributedString.Key(rawValue: CMKFieldAttribute), at: 0, effectiveRange: nil)
           as? String
 
-        if field == DTListPrefixField {
-          tmpString.dtct_appendEndOfParagraph()
+        if field == CMKListPrefixField {
+          tmpString.cmk_appendEndOfParagraph()
         }
       }
     }

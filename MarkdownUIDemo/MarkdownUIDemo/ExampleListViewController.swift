@@ -4,7 +4,7 @@ import UIKit
 final class ExampleListViewController: UITableViewController {
 
     private let objcRowTitle = "Objective-C 调用示例"
-    private let htmlSnippetsRowTitle = "DTCoreText HTML 示例"
+    private let htmlSnippetsRowTitle = "CMKCoreText HTML 示例"
 
     override func viewDidLoad() {
         super.viewDidLoad()

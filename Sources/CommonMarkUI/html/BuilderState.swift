@@ -2,7 +2,9 @@
 import CoreGraphics
 import CoreText
 import Foundation
+#if !COCOAPODS
 import CommonMark
+#endif
 import os.log
 
 #if canImport(UIKit)
@@ -14,7 +16,7 @@ import os.log
 #endif
 
 private let logger = Logger(
-  subsystem: "com.cocoanetics.DTCoreText", category: "BuilderState")
+  subsystem: "com.commonmarkswift.CommonMarkUI", category: "BuilderState")
 
 // MARK: - Builder State Actor
 
@@ -69,7 +71,7 @@ internal actor BuilderState {
     // the options dictionary for backward compatibility.
     if let willFlushCallback {
       self.willFlushCallback = willFlushCallback
-    } else if let cb = options[DTWillFlushBlockCallBack]
+    } else if let cb = options[CMKWillFlushBlockCallBack]
       as? HTMLAttributedStringBuilderWillFlushCallback
     {
       self.willFlushCallback = cb
@@ -89,14 +91,14 @@ internal actor BuilderState {
     // Global stylesheet
     globalStyleSheet = CSSStylesheet.defaultStyleSheet().copy() as? CSSStylesheet
 
-    if let customSheet = options[DTDefaultStyleSheet] as? CSSStylesheet {
+    if let customSheet = options[CMKDefaultStyleSheet] as? CSSStylesheet {
       globalStyleSheet.mergeStylesheet(customSheet)
     }
 
     // Default font
     var defaultFontSize: CGFloat = 12.0
 
-    if let ctDescriptorValue = options[DTDefaultFontDescriptor],
+    if let ctDescriptorValue = options[CMKDefaultFontDescriptor],
       CFGetTypeID(ctDescriptorValue as CFTypeRef) == CTFontDescriptorGetTypeID()
     {
       defaultFontDescriptor = CoreTextFontDescriptor(
@@ -104,44 +106,44 @@ internal actor BuilderState {
     } else {
       defaultFontDescriptor = CoreTextFontDescriptor()
 
-      if let sizeNum = options[DTDefaultFontSize] as? Double {
+      if let sizeNum = options[CMKDefaultFontSize] as? Double {
         defaultFontSize = CGFloat(sizeNum)
       }
       defaultFontDescriptor.pointSize = defaultFontSize * textScale
       defaultFontDescriptor.fontFamily =
-        (options[DTDefaultFontFamily] as? String) ?? "Times New Roman"
+        (options[CMKDefaultFontFamily] as? String) ?? "Times New Roman"
 
-      if let name = options[DTDefaultFontName] as? String {
+      if let name = options[CMKDefaultFontName] as? String {
         defaultFontDescriptor.fontName = name
       }
     }
 
     // Link color
-    if let linkColor = options[DTDefaultLinkColor] {
+    if let linkColor = options[CMKDefaultLinkColor] {
       if let colorString = linkColor as? String {
-        defaultLinkColor = DTColorCreateWithHTMLName(colorString)
+        defaultLinkColor = CMKColorCreateWithHTMLName(colorString)
       } else if let color = linkColor as? PlatformColor {
         defaultLinkColor = color
       }
-      if let color = defaultLinkColor, let hex = DTHexStringFromDTColor(color) {
+      if let color = defaultLinkColor, let hex = CMKHexStringFromUIColor(color) {
         globalStyleSheet.parseStyleBlock("a {color:#\(hex);}")
       }
     }
 
     // Link decoration
-    if let dec = options[DTDefaultLinkDecoration] as? Bool, !dec {
+    if let dec = options[CMKDefaultLinkDecoration] as? Bool, !dec {
       globalStyleSheet.parseStyleBlock("a {text-decoration:none;}")
     }
 
     // Link highlight color
-    if let highlight = options[DTDefaultLinkHighlightColor] {
+    if let highlight = options[CMKDefaultLinkHighlightColor] {
       var color: PlatformColor?
       if let s = highlight as? String {
-        color = DTColorCreateWithHTMLName(s)
+        color = CMKColorCreateWithHTMLName(s)
       } else if let c = highlight as? PlatformColor {
         color = c
       }
-      if let color, let hex = DTHexStringFromDTColor(color) {
+      if let color, let hex = CMKHexStringFromUIColor(color) {
         globalStyleSheet.parseStyleBlock("a:active {color:#\(hex);}")
       }
     }
@@ -149,16 +151,16 @@ internal actor BuilderState {
     // Default paragraph style
     defaultParagraphStyle = CoreTextParagraphStyle.defaultParagraphStyle()
 
-    if let lh = options[DTDefaultLineHeightMultiplier] as? Double {
+    if let lh = options[CMKDefaultLineHeightMultiplier] as? Double {
       defaultParagraphStyle.lineHeightMultiple = CGFloat(lh)
     }
-    if let align = options[DTDefaultTextAlignment] as? Int {
+    if let align = options[CMKDefaultTextAlignment] as? Int {
       defaultParagraphStyle.alignment = CTTextAlignment(rawValue: UInt8(align)) ?? .natural
     }
-    if let fi = options[DTDefaultFirstLineHeadIndent] as? Int {
+    if let fi = options[CMKDefaultFirstLineHeadIndent] as? Int {
       defaultParagraphStyle.firstLineHeadIndent = CGFloat(fi)
     }
-    if let hi = options[DTDefaultHeadIndent] as? Int {
+    if let hi = options[CMKDefaultHeadIndent] as? Int {
       defaultParagraphStyle.headIndent = CGFloat(hi)
     }
 
@@ -170,17 +172,17 @@ internal actor BuilderState {
     defaultTag.currentTextSize = defaultFontDescriptor.pointSize
     defaultTag.underlineColor = PlatformColor.black
 
-    if let defaultColor = options[DTDefaultTextColor] {
+    if let defaultColor = options[CMKDefaultTextColor] {
       if let color = defaultColor as? PlatformColor {
         defaultTag.textColor = color
       } else if let s = defaultColor as? String {
-        defaultTag.textColor = DTColorCreateWithHTMLName(s)
+        defaultTag.textColor = CMKColorCreateWithHTMLName(s)
       }
     }
 
-    shouldProcessCustomHTMLAttributes = (options[DTProcessCustomHTMLAttributes] as? Bool) ?? false
-    ignoreInlineStyles = (options[DTIgnoreInlineStylesOption] as? Bool) ?? false
-    preserveDocumentTrailingSpaces = (options[DTDocumentPreserveTrailingSpaces] as? Bool) ?? false
+    shouldProcessCustomHTMLAttributes = (options[CMKProcessCustomHTMLAttributes] as? Bool) ?? false
+    ignoreInlineStyles = (options[CMKIgnoreInlineStylesOption] as? Bool) ?? false
+    preserveDocumentTrailingSpaces = (options[CMKDocumentPreserveTrailingSpaces] as? Bool) ?? false
   }
 
   // MARK: - Event Handling
@@ -262,7 +264,7 @@ internal actor BuilderState {
     }
 
     // Block element eliminates previous trailing whitespace
-    if let previousLastChild, newNode.displayStyle != DTHTMLElementDisplayStyle.inline,
+    if let previousLastChild, newNode.displayStyle != CMKHTMLElementDisplayStyle.inline,
       let textElement = previousLastChild as? TextHTMLElement,
       textElement.text().isIgnorableWhitespace
     {
@@ -384,7 +386,7 @@ internal actor BuilderState {
       tag.fontDescriptor.pointSize = pointSize
     }
     if let color = tag.attributeForKey("color") {
-      tag.textColor = DTColorCreateWithHTMLName(color)
+      tag.textColor = CMKColorCreateWithHTMLName(color)
     }
   }
 
@@ -399,7 +401,7 @@ internal actor BuilderState {
     }
 
     // Flush if direct child of body or body itself
-    if let tag = currentTag, tag.displayStyle != DTHTMLElementDisplayStyle.none {
+    if let tag = currentTag, tag.displayStyle != CMKHTMLElementDisplayStyle.none {
       let body = bodyElement
       let isBodyElement = tag === body
       let isDirectChildOfBody = tag.parentElement() === body
@@ -528,7 +530,7 @@ internal actor BuilderState {
 
   private func handleEndDocument() {
     if !preserveDocumentTrailingSpaces {
-      while tmpString.dt_hasSuffixCharacter(from: .whitespaces) {
+      while tmpString.cmk_hasSuffixCharacter(from: .whitespaces) {
         tmpString.deleteCharacters(in: NSRange(location: tmpString.length - 1, length: 1))
       }
     }
@@ -551,8 +553,8 @@ internal actor BuilderState {
         // into a Swift String — this is hot during large-document parses.
         let lastChar = tmpString.mutableString.character(at: tmpString.length - 1)
         if lastChar != 0x0A /* \n */ {
-          while tmpString.dt_hasSuffixCharacter(
-            from: NSCharacterSet.dt_ignorableWhitespaceCharacterSet)
+          while tmpString.cmk_hasSuffixCharacter(
+            from: NSCharacterSet.cmk_ignorableWhitespaceCharacterSet)
           {
             tmpString.deleteCharacters(in: NSRange(location: tmpString.length - 1, length: 1))
           }

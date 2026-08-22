@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 import Foundation
 
-public enum DTHTMLElementDisplayStyle: UInt, Sendable {
+enum CMKHTMLElementDisplayStyle: UInt, Sendable {
   /// The element is inline text
   case inline = 0
   /// The element is not displayed

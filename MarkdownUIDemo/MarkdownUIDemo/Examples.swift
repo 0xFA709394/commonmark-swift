@@ -69,6 +69,28 @@ enum Examples {
         ("链接", """
         [CommonMark 官网](https://commonmark.org) 与自动链接 www.example.com。
         """),
+        ("HTML 混排", """
+        行内混排:**markdown 粗体** 与 <b>HTML 粗体</b>、<i>斜体</i>、<u>下划线</u>。
+
+        带 <a href="https://example.com">HTML 链接</a> 与 [markdown 链接](https://example.com)。
+
+        <font color="red">红色文字</font> 与 <code>inline code</code>。
+
+        <div>
+        <h3>HTML 块级标题</h3>
+        <ul>
+        <li>第一项</li>
+        <li>第二项</li>
+        </ul>
+        <table border="1">
+        <tr><th>名称</th><th>数量</th></tr>
+        <tr><td>苹果</td><td>3</td></tr>
+        <tr><td>香蕉</td><td>5</td></tr>
+        </table>
+        </div>
+
+        后续 markdown 段落**正常**渲染。
+        """),
         ("脚注", """
         这是一段带脚注的文字[^note]。
 

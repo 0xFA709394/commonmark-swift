@@ -3,7 +3,7 @@ import UIKit
 import CommonMark
 @testable import MarkdownUIDemo
 
-/// DTCoreText 示例移植的完整性扫描:plist 可加载、27 个 HTML 文件逐一渲染非空不崩溃。
+/// CMKCoreText 示例移植的完整性扫描:plist 可加载、27 个 HTML 文件逐一渲染非空不崩溃。
 final class HtmlSnippetsSweepTests: XCTestCase {
 
     private static func snippetEntries() -> [[String: Any]] {
@@ -75,12 +75,11 @@ final class HtmlSnippetsSweepTests: XCTestCase {
         view.attributedText.enumerateAttribute(
             .attachment, in: NSRange(location: 0, length: view.attributedText.length)
         ) { value, _, _ in
-            if let attachment = value as? TextAttachment, attachment.displaySize.width > 0,
-                attachment.displaySize.height > 0
-            {
+            // 内化 builder 的 TextAttachment 是 internal;图片解析成功时基类 image 属性非空
+            if let attachment = value as? NSTextAttachment, attachment.image != nil {
                 foundSizedAttachment = true
             }
         }
-        XCTAssertTrue(foundSizedAttachment, "no sized image attachment found")
+        XCTAssertTrue(foundSizedAttachment, "no resolved image attachment found")
     }
 }

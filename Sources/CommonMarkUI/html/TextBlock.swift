@@ -1,13 +1,14 @@
 #if canImport(UIKit)
 //
 //  TextBlock.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 04.03.12.
 //  Copyright (c) 2012 Drobnik.com. All rights reserved.
 //
 
 import CoreGraphics
+import UIKit
 import Foundation
 
 /// Class that represents a block of text with attributes like padding or a background color.
@@ -25,14 +26,14 @@ import Foundation
 /// same contract `NSAttributedString` requires of all attribute values. This makes them
 /// safe to carry across concurrency domains, e.g. as typed values inside Swift's
 /// `AttributedString`, hence the `@unchecked Sendable` conformance.
-@objc(DTTextBlock)
-public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
+@objc(CMKTextBlock)
+class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   // MARK: - Constants
 
   /// The dimensions of a text block. Mirrors `NSTextBlock.Dimension`.
-  @objc(DTTextBlockDimension)
-  public enum Dimension: UInt, Sendable {
+  @objc(CMKTextBlockDimension)
+  enum Dimension: UInt, Sendable {
     case width = 0
     case minimumWidth = 1
     case maximumWidth = 2
@@ -43,8 +44,8 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
   }
 
   /// The value type of a dimension or layer width. Mirrors `NSTextBlock.ValueType`.
-  @objc(DTTextBlockValueType)
-  public enum ValueType: UInt, Sendable {
+  @objc(CMKTextBlockValueType)
+  enum ValueType: UInt, Sendable {
     /// The value is an absolute length in points.
     case absoluteValueType = 0
     /// The value is a percentage of the enclosing block's dimension.
@@ -52,16 +53,16 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
   }
 
   /// The layers of the block box model. Mirrors `NSTextBlock.Layer`.
-  @objc(DTTextBlockLayer)
-  public enum Layer: Int, Sendable {
+  @objc(CMKTextBlockLayer)
+  enum Layer: Int, Sendable {
     case padding = -1
     case border = 0
     case margin = 1
   }
 
   /// The vertical alignment of text within a block. Mirrors `NSTextBlock.VerticalAlignment`.
-  @objc(DTTextBlockVerticalAlignment)
-  public enum VerticalAlignment: UInt, Sendable {
+  @objc(CMKTextBlockVerticalAlignment)
+  enum VerticalAlignment: UInt, Sendable {
     case topAlignment = 0
     case middleAlignment = 1
     case bottomAlignment = 2
@@ -70,11 +71,11 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   /// The drawing style of a border edge.
   ///
-  /// This is a DTCoreText extension: `NSTextBlock` only models border width and color,
+  /// This is a CMKCoreText extension: `NSTextBlock` only models border width and color,
   /// so this information is dropped when converting to the AppKit/UIKit classes.
   /// A `none` border is modeled as a width of 0 instead of a style.
-  @objc(DTTextBlockBorderStyle)
-  public enum BorderStyle: UInt, Sendable {
+  @objc(CMKTextBlockBorderStyle)
+  enum BorderStyle: UInt, Sendable {
     case solid = 0
     case dashed = 1
     case dotted = 2
@@ -93,24 +94,24 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
     repeating: [ValueType](repeating: .absoluteValueType, count: 4), count: 3)
 
   // border colors and styles indexed by edge raw value
-  private var borderColors = [DTColor?](repeating: nil, count: 4)
+  private var borderColors = [UIColor?](repeating: nil, count: 4)
   private var borderStyles = [BorderStyle](repeating: .solid, count: 4)
 
   // MARK: - Properties
 
   /// The background color to paint behind the text in the receiver
-  @objc public var backgroundColor: DTColor?
+  @objc var backgroundColor: UIColor?
 
   /// The vertical alignment of text within the receiver.
-  @objc public var verticalAlignment: VerticalAlignment = .topAlignment
+  @objc var verticalAlignment: VerticalAlignment = .topAlignment
 
   /// The space to be applied between the layouted text and the edges of the receiver.
   ///
   /// This is a convenience over the `.padding` layer with absolute values: `top` maps to
   /// the `minYEdge`, `left` to `minXEdge`, `bottom` to `maxYEdge` and `right` to `maxXEdge`.
-  @objc public var padding: DTEdgeInsets {
+  @objc var padding: UIEdgeInsets {
     get {
-      return DTEdgeInsets(
+      return UIEdgeInsets(
         top: width(for: .padding, edge: .minYEdge),
         left: width(for: .padding, edge: .minXEdge),
         bottom: width(for: .padding, edge: .maxYEdge),
@@ -126,7 +127,7 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   // MARK: - Initialization
 
-  @objc public override init() {
+  @objc override init() {
     super.init()
   }
 
@@ -134,36 +135,36 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   /// Sets a dimension of the block to the given value of the given value type.
   @objc(setValue:type:forDimension:)
-  public func setValue(_ val: CGFloat, type: ValueType, for dimension: Dimension) {
+  func setValue(_ val: CGFloat, type: ValueType, for dimension: Dimension) {
     dimensionValues[Int(dimension.rawValue)] = val
     dimensionValueTypes[Int(dimension.rawValue)] = type
   }
 
   /// The value of the given dimension of the block.
   @objc(valueForDimension:)
-  public func value(for dimension: Dimension) -> CGFloat {
+  func value(for dimension: Dimension) -> CGFloat {
     return dimensionValues[Int(dimension.rawValue)]
   }
 
   /// The value type of the given dimension of the block.
   @objc(valueTypeForDimension:)
-  public func valueType(for dimension: Dimension) -> ValueType {
+  func valueType(for dimension: Dimension) -> ValueType {
     return dimensionValueTypes[Int(dimension.rawValue)]
   }
 
   /// Convenience for setting the `.width` dimension.
   @objc(setContentWidth:type:)
-  public func setContentWidth(_ val: CGFloat, type: ValueType) {
+  func setContentWidth(_ val: CGFloat, type: ValueType) {
     setValue(val, type: type, for: .width)
   }
 
   /// The value of the `.width` dimension.
-  @objc public var contentWidth: CGFloat {
+  @objc var contentWidth: CGFloat {
     return value(for: .width)
   }
 
   /// The value type of the `.width` dimension.
-  @objc public var contentWidthValueType: ValueType {
+  @objc var contentWidthValueType: ValueType {
     return valueType(for: .width)
   }
 
@@ -171,14 +172,14 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   /// Sets the width of the given layer at the given edge.
   @objc(setWidth:type:forLayer:edge:)
-  public func setWidth(_ val: CGFloat, type: ValueType, for layer: Layer, edge: CGRectEdge) {
+  func setWidth(_ val: CGFloat, type: ValueType, for layer: Layer, edge: CGRectEdge) {
     layerWidths[layer.rawValue + 1][Int(edge.rawValue)] = val
     layerWidthTypes[layer.rawValue + 1][Int(edge.rawValue)] = type
   }
 
   /// Sets the width of the given layer at all four edges.
   @objc(setWidth:type:forLayer:)
-  public func setWidth(_ val: CGFloat, type: ValueType, for layer: Layer) {
+  func setWidth(_ val: CGFloat, type: ValueType, for layer: Layer) {
     for edge: CGRectEdge in [.minXEdge, .minYEdge, .maxXEdge, .maxYEdge] {
       setWidth(val, type: type, for: layer, edge: edge)
     }
@@ -186,13 +187,13 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   /// The width of the given layer at the given edge.
   @objc(widthForLayer:edge:)
-  public func width(for layer: Layer, edge: CGRectEdge) -> CGFloat {
+  func width(for layer: Layer, edge: CGRectEdge) -> CGFloat {
     return layerWidths[layer.rawValue + 1][Int(edge.rawValue)]
   }
 
   /// The value type of the given layer width at the given edge.
   @objc(widthValueTypeForLayer:edge:)
-  public func widthValueType(for layer: Layer, edge: CGRectEdge) -> ValueType {
+  func widthValueType(for layer: Layer, edge: CGRectEdge) -> ValueType {
     return layerWidthTypes[layer.rawValue + 1][Int(edge.rawValue)]
   }
 
@@ -200,13 +201,13 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   /// Sets the border color at the given edge.
   @objc(setBorderColor:forEdge:)
-  public func setBorderColor(_ color: DTColor?, for edge: CGRectEdge) {
+  func setBorderColor(_ color: UIColor?, for edge: CGRectEdge) {
     borderColors[Int(edge.rawValue)] = color
   }
 
   /// Sets the border color at all four edges.
   @objc(setBorderColor:)
-  public func setBorderColor(_ color: DTColor?) {
+  func setBorderColor(_ color: UIColor?) {
     for edge: CGRectEdge in [.minXEdge, .minYEdge, .maxXEdge, .maxYEdge] {
       setBorderColor(color, for: edge)
     }
@@ -214,21 +215,21 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   /// The border color at the given edge.
   @objc(borderColorForEdge:)
-  public func borderColor(for edge: CGRectEdge) -> DTColor? {
+  func borderColor(for edge: CGRectEdge) -> UIColor? {
     return borderColors[Int(edge.rawValue)]
   }
 
-  // MARK: - Border Styles (DTCoreText extension)
+  // MARK: - Border Styles (CMKCoreText extension)
 
   /// Sets the border style at the given edge.
   @objc(setBorderStyle:forEdge:)
-  public func setBorderStyle(_ style: BorderStyle, for edge: CGRectEdge) {
+  func setBorderStyle(_ style: BorderStyle, for edge: CGRectEdge) {
     borderStyles[Int(edge.rawValue)] = style
   }
 
   /// Sets the border style at all four edges.
   @objc(setBorderStyle:)
-  public func setBorderStyle(_ style: BorderStyle) {
+  func setBorderStyle(_ style: BorderStyle) {
     for edge: CGRectEdge in [.minXEdge, .minYEdge, .maxXEdge, .maxYEdge] {
       setBorderStyle(style, for: edge)
     }
@@ -236,7 +237,7 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   /// The border style at the given edge.
   @objc(borderStyleForEdge:)
-  public func borderStyle(for edge: CGRectEdge) -> BorderStyle {
+  func borderStyle(for edge: CGRectEdge) -> BorderStyle {
     return borderStyles[Int(edge.rawValue)]
   }
 
@@ -246,8 +247,8 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
   // archives without the version key only carry "padding" and "backgroundColor".
   private static let archiveFormatVersion = 2
 
-  @objc public required init?(coder aDecoder: NSCoder) {
-    backgroundColor = aDecoder.decodeObject(forKey: "backgroundColor") as? DTColor
+  @objc required init?(coder aDecoder: NSCoder) {
+    backgroundColor = aDecoder.decodeObject(forKey: "backgroundColor") as? UIColor
 
     super.init()
 
@@ -272,7 +273,7 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
       for edgeIndex in 0..<4 {
         borderColors[edgeIndex] = aDecoder.decodeObject(forKey: "borderColor.\(edgeIndex)")
-          as? DTColor
+          as? UIColor
         borderStyles[edgeIndex] =
           BorderStyle(rawValue: UInt(aDecoder.decodeInteger(forKey: "borderStyle.\(edgeIndex)")))
           ?? .solid
@@ -287,8 +288,8 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
     }
   }
 
-  @objc public func encode(with aCoder: NSCoder) {
-    // legacy keys, so that archives stay readable by older versions of DTCoreText
+  @objc func encode(with aCoder: NSCoder) {
+    // legacy keys, so that archives stay readable by older versions of CMKCoreText
     aCoder.encodeDTEdgeInsets(padding, forKey: "padding")
     aCoder.encode(backgroundColor, forKey: "backgroundColor")
 
@@ -332,7 +333,7 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   // MARK: - Equality & Hashing
 
-  public override var hash: Int {
+  override var hash: Int {
     // intentionally only based on padding and background color; equal objects hash
     // equally and unequal objects may collide, which keeps legacy hashes stable
     let padding = self.padding
@@ -345,7 +346,7 @@ public class TextBlock: NSObject, NSCoding, @unchecked Sendable {
     return calcHash
   }
 
-  public override func isEqual(_ object: Any?) -> Bool {
+  override func isEqual(_ object: Any?) -> Bool {
     guard let object = object as? TextBlock, type(of: object) == type(of: self) else {
       return false
     }

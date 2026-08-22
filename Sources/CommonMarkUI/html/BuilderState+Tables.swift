@@ -1,13 +1,14 @@
 #if canImport(UIKit)
 //
 //  BuilderState+Tables.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 11.06.26.
 //  Copyright (c) 2026 Drobnik.com. All rights reserved.
 //
 
 import CoreGraphics
+import UIKit
 import Foundation
 
 /// Per-`<table>` state while building, kept on a stack to support nested tables.
@@ -72,7 +73,7 @@ extension BuilderState {
     let styles = tag.currentStyles ?? [:]
 
     // the system importer always sets black border colors, even at zero width
-    table.setBorderColor(DTColor.black)
+    table.setBorderColor(UIColor.black)
 
     // background color: CSS background-color was already interpreted into the element;
     // legacy bgcolor attribute is the fallback. It lives on the table block, not on
@@ -81,7 +82,7 @@ extension BuilderState {
       table.backgroundColor = backgroundColor
       tag.backgroundColor = nil
     } else if let bgColorName = tag.attributeForKey("bgcolor"),
-      let color = DTColorCreateWithHTMLName(bgColorName)
+      let color = CMKColorCreateWithHTMLName(bgColorName)
     {
       table.backgroundColor = color
     }
@@ -273,7 +274,7 @@ extension BuilderState {
     }
 
     // borders: black by default, 1 pt when the table has a border attribute, CSS overrides
-    cell.setBorderColor(DTColor.black)
+    cell.setBorderColor(UIColor.black)
 
     if context.impliedCellBorderWidth > 0 {
       cell.setWidth(context.impliedCellBorderWidth, type: .absoluteValueType, for: .border)
@@ -315,13 +316,13 @@ extension BuilderState {
 
   /// The background color from legacy `bgcolor` attributes: the cell's own, or the
   /// nearest ancestor row/row group within the same table.
-  private func legacyBackgroundColor(for tag: HTMLElement, context: TableBuildContext) -> DTColor?
+  private func legacyBackgroundColor(for tag: HTMLElement, context: TableBuildContext) -> UIColor?
   {
     var element: HTMLElement? = tag
 
     while let currentElement = element, currentElement !== context.tableElement {
       if let colorName = currentElement.attributeForKey("bgcolor"),
-        let color = DTColorCreateWithHTMLName(colorName)
+        let color = CMKColorCreateWithHTMLName(colorName)
       {
         return color
       }
@@ -485,7 +486,7 @@ extension BuilderState {
 
     func applyShorthand(_ value: String, to edgesToApply: [CGRectEdge]) {
       var width: CGFloat?
-      var color: DTColor?
+      var color: UIColor?
       var style: TextBlock.BorderStyle?
       var isHidden = false
 
@@ -502,7 +503,7 @@ extension BuilderState {
 
         if let parsedWidth = borderWidth(fromComponent: component, element: element) {
           width = parsedWidth
-        } else if let parsedColor = DTColorCreateWithHTMLName(component) {
+        } else if let parsedColor = CMKColorCreateWithHTMLName(component) {
           color = parsedColor
         }
       }
@@ -555,7 +556,7 @@ extension BuilderState {
     }
     if let colorList = styles["border-color"] as? String {
       for (index, component) in expandFourValues(colorList).enumerated() {
-        if let color = DTColorCreateWithHTMLName(component) {
+        if let color = CMKColorCreateWithHTMLName(component) {
           block.setBorderColor(color, for: edges[index].0)
         }
       }
@@ -574,7 +575,7 @@ extension BuilderState {
         applyShorthand(edgeStyle, to: [edge])
       }
       if let edgeColor = styles["border-\(edgeName)-color"] as? String,
-        let color = DTColorCreateWithHTMLName(edgeColor.lowercased())
+        let color = CMKColorCreateWithHTMLName(edgeColor.lowercased())
       {
         block.setBorderColor(color, for: edge)
       }

@@ -11,7 +11,7 @@ extension String {
   /// back with no lazy `_SwiftDeferredNSDictionary` bridging wrapper around it. Storing
   /// the result in another Swift dictionary is safe for concurrent reads from multiple
   /// threads. See the history of `CSSStylesheet.mergeStylesheet` for why this matters.
-  public func dictionaryOfCSSStyles() -> [String: Any] {
+  func dictionaryOfCSSStyles() -> [String: Any] {
     let scanner = Foundation.Scanner(string: self)
 
     var tmpDict = [String: Any]()

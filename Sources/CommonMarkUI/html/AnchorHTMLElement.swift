@@ -8,21 +8,21 @@ import Foundation
 #endif
 
 /// Specialized subclass of HTMLElement that represents a hyperlink.
-open class AnchorHTMLElement: HTMLElement {
+class AnchorHTMLElement: HTMLElement {
 
   /// Foreground text color of the receiver when highlighted
-  open var highlightedTextColor: DTColor?
+  var highlightedTextColor: UIColor?
 
-  open override func applyStyles(_ styles: [String: Any]) {
+  override func applyStyles(_ styles: [String: Any]) {
     super.applyStyles(styles)
 
     // get highlight color from a:active pseudo-selector
     if let activeColor = styles["active:color"] as? String {
-      self.highlightedTextColor = DTColorCreateWithHTMLName(activeColor)
+      self.highlightedTextColor = CMKColorCreateWithHTMLName(activeColor)
     }
   }
 
-  open override func attributedString() -> NSAttributedString? {
+  override func attributedString() -> NSAttributedString? {
     // super returns a mutable attributed string
     guard
       let mutableAttributedString = super.attributedString()?.mutableCopy()
@@ -36,7 +36,7 @@ open class AnchorHTMLElement: HTMLElement {
 
       // this additional attribute keeps the highlight color
       mutableAttributedString.addAttribute(
-        NSAttributedString.Key(rawValue: DTLinkHighlightColorAttribute),
+        NSAttributedString.Key(rawValue: CMKLinkHighlightColorAttribute),
         value: highlightedTextColor, range: range)
 
       // we need to set the text color via the graphics context

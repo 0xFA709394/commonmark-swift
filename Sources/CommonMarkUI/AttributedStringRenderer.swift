@@ -100,11 +100,15 @@ final class AttributedStringRenderer: AbstractVisitor {
     /// baseURL 默认主 bundle,使 <img> 相对路径可解析到 app 资源。
     private func htmlOptions() -> [String: Any] {
         [
-            DTDefaultFontFamily: currentFont.familyName,
-            DTDefaultFontSize: Double(currentFont.pointSize),
-            DTDefaultTextColor: currentAttributes[.foregroundColor] ?? style.textColor,
-            DTDefaultLinkColor: style.linkColor,
+            CMKDefaultFontFamily: currentFont.familyName,
+            CMKDefaultFontSize: Double(currentFont.pointSize),
+            CMKDefaultTextColor: currentAttributes[.foregroundColor] ?? style.textColor,
+            CMKDefaultLinkColor: style.linkColor,
             NSBaseURLDocumentOption: Bundle.main.resourceURL as Any,
+            // 约束图片等附件不超过文本宽度(行为对齐 MarkdownView.html 路径)
+            CMKMaxImageSize: NSValue(cgSize: CGSize(width: max(contentWidth, 1), height: 100_000)),
+            CMKWillFlushBlockCallBack: MarkdownView
+                .flushTallAttachments as HTMLAttributedStringBuilderWillFlushCallback,
         ]
     }
 
@@ -125,6 +129,7 @@ final class AttributedStringRenderer: AbstractVisitor {
         while content.length > 0, content.string.hasSuffix("\n") {
             content.deleteCharacters(in: NSRange(location: content.length - 1, length: 1))
         }
+        HTMLAttachmentLinkInjector.inject(into: content)
         output.append(content)
     }
 

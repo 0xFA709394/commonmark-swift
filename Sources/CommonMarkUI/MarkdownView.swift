@@ -169,8 +169,12 @@ import CommonMarkExtYAMLFrontMatter
         embeddedContents = []
         embeddedViewManager.removeAll()
         lastRenderedWidth = 0
+        var options = Self.htmlOptions(for: style)
+        // 约束图片等附件不超过文本宽度(行为对齐 CMKCoreText demo)
+        options[CMKMaxImageSize] = NSValue(
+            cgSize: CGSize(width: effectiveContentWidth(), height: 100_000))
         guard let data = html.data(using: .utf8),
-            let builder = HTMLAttributedStringBuilder(html: data, options: Self.htmlOptions(for: style)),
+            let builder = HTMLAttributedStringBuilder(html: data, options: options),
             let rendered = builder.generatedAttributedString()
         else {
             attributedText = NSAttributedString(
@@ -178,19 +182,37 @@ import CommonMarkExtYAMLFrontMatter
                 attributes: [.font: style.bodyFont, .foregroundColor: style.textColor])
             return
         }
-        attributedText = rendered
+        let final = NSMutableAttributedString(attributedString: rendered)
+        HTMLAttachmentLinkInjector.inject(into: final)
+        attributedText = final
     }
 
     /// HTML 渲染选项:MarkdownStyle 基础样式映射(与 AttributedStringRenderer 的 htmlOptions 一致);
     /// baseURL 默认主 bundle,使 <img> 相对路径可解析到 app 资源。
     static func htmlOptions(for style: MarkdownStyle) -> [String: Any] {
         [
-            DTDefaultFontFamily: style.bodyFont.familyName,
-            DTDefaultFontSize: Double(style.bodyFont.pointSize),
-            DTDefaultTextColor: style.textColor,
-            DTDefaultLinkColor: style.linkColor,
+            CMKDefaultFontFamily: style.bodyFont.familyName,
+            CMKDefaultFontSize: Double(style.bodyFont.pointSize),
+            CMKDefaultTextColor: style.textColor,
+            CMKDefaultLinkColor: style.linkColor,
             NSBaseURLDocumentOption: Bundle.main.resourceURL as Any,
+            CMKWillFlushBlockCallBack: flushTallAttachments as HTMLAttributedStringBuilderWillFlushCallback,
         ]
+    }
+
+    /// 超过 2 倍字号的行内附件(大图/视频)改写为块级并撑开行高;
+    /// 行为对齐 CMKCoreText demo 的 CMKWillFlushBlockCallBack 用法。
+    static let flushTallAttachments: @Sendable (HTMLElement) -> Void = { element in
+        for child in element.children {
+            guard let childElement = child as? HTMLElement,
+                childElement.displayStyle == .inline,
+                let attachment = childElement.textAttachment,
+                attachment.displaySize.height > 2.0 * childElement.fontDescriptor.pointSize
+            else { continue }
+            childElement.displayStyle = .block
+            childElement.paragraphStyle.minimumLineHeight = attachment.displaySize.height
+            childElement.paragraphStyle.maximumLineHeight = attachment.displaySize.height
+        }
     }
 
     /// 工厂:自定义(Swift 闭包 → OC delegate)优先,否则内置视图并接线回调。

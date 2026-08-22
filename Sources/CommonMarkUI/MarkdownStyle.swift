@@ -14,6 +14,8 @@ import UIKit
     @objc public var secondaryTextColor: UIColor
     /// 链接颜色(经 linkTextAttributes 生效)。
     @objc public var linkColor: UIColor
+    /// 链接触摸高亮色(HTML 路径触摸链接时短暂显示)。
+    @objc public var linkHighlightColor: UIColor
     /// 行内代码/代码块字体(等宽)。
     @objc public var codeFont: UIFont
     /// 代码背景色。
@@ -67,6 +69,7 @@ import UIKit
         textColor = .label
         secondaryTextColor = .secondaryLabel
         linkColor = .systemBlue
+        linkHighlightColor = .systemRed
         codeFont = .monospacedSystemFont(ofSize: body.pointSize * 0.9, weight: .regular)
         codeBackgroundColor = .secondarySystemBackground
         codeBlockCornerRadius = 6

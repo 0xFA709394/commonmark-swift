@@ -152,6 +152,12 @@ s,strike,del
 	text-decoration:line-through;
 }
 
+/* commonmark-swift 增强:Safari 默认 mark 高亮(上游 DTCoreText 未含) */
+mark
+{
+	background-color: yellow;
+}
+
 tt,code,kbd,samp
 {
 	font-family:monospace;

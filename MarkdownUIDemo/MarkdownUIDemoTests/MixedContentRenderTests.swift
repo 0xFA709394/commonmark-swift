@@ -98,4 +98,13 @@ final class MixedContentRenderTests: XCTestCase {
         XCTAssertNotNil(font)
         XCTAssertLessThan(font!.pointSize, bodyFont.pointSize, "脚注引用应上标小号(字号 < 正文)")
     }
+
+    /// 裸 <mark> 应有默认高亮背景(Safari 一致;上游 DTCoreText 未含,本库增强)。
+    func testBareMarkHasHighlightBackground() {
+        let s = render("a <mark>hi</mark> b")
+        let range = (s.string as NSString).range(of: "hi")
+        XCTAssertNotEqual(range.location, NSNotFound)
+        let bg = s.attribute(.backgroundColor, at: range.location, effectiveRange: nil) as? UIColor
+        XCTAssertNotNil(bg, "裸 <mark> 应有默认高亮背景")
+    }
 }

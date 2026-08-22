@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 //
-//  DTTextList.swift
-//  DTCoreText
+//  CMKTextList.swift
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 8/11/11.
 //  Copyright 2011 Drobnik.com. All rights reserved.
@@ -15,35 +15,35 @@ import Foundation
   import AppKit
 #endif
 
-/// `DTTextList` is a subclass of `NSTextList` that adds the CSS-specific metadata
-/// DTCoreText needs (marker position, custom image bullets, and non-standard marker
+/// `CMKTextList` is a subclass of `NSTextList` that adds the CSS-specific metadata
+/// CMKCoreText needs (marker position, custom image bullets, and non-standard marker
 /// types like `plus`, `underscore`, and `decimal-leading-zero`). The underlying
 /// `markerFormat` and `startingItemNumber` are stored on the `NSTextList` superclass,
 /// so instances interoperate with any TextKit API that expects an `NSTextList`.
-public class DTTextList: NSTextList {
+class CMKTextList: NSTextList {
 
   // MARK: - Additional Properties
 
   /// Image name for a custom bullet (`list-style-image: url(...)`).
-  public var imageName: String?
+  var imageName: String?
 
   /// Position of the marker within the list item (`list-style-position`).
-  public var position: DTTextListPosition = .outside
+  var position: CMKTextListPosition = .outside
 
   /// Non-native marker type, if any. `nil` means the `markerFormat` on the
   /// `NSTextList` superclass is the source of truth.
-  public var customMarker: DTTextListCustomMarker?
+  var customMarker: CMKTextListCustomMarker?
 
   /// True if the entire list style was specified as `list-style: inherit`.
-  public var inheritStyle: Bool = false
+  var inheritStyle: Bool = false
 
   // MARK: - NSSecureCoding
 
-  public override class var supportsSecureCoding: Bool { true }
+  override class var supportsSecureCoding: Bool { true }
 
   // MARK: - Initialization
 
-  public override init(
+  override init(
     markerFormat: NSTextList.MarkerFormat, options: NSTextList.Options = [],
     startingItemNumber: Int
   ) {
@@ -52,13 +52,13 @@ public class DTTextList: NSTextList {
   }
 
   /// Creates a list from a CSS styles dictionary.
-  public convenience init(styles: [String: Any]) {
-    let parsed = DTTextList.parseStyles(styles)
+  convenience init(styles: [String: Any]) {
+    let parsed = CMKTextList.parseStyles(styles)
     // NSTextList's designated init coerces `startingItemNumber: 0` to 1, so we init with
     // 1 and then override via the setter for unordered lists — matching Apple's convention
     // where `<ul>` lists report `startingItemNumber == 0`.
     self.init(markerFormat: parsed.format, startingItemNumber: 1)
-    if !DTTextList.isOrderedMarker(format: parsed.format, customMarker: parsed.customMarker) {
+    if !CMKTextList.isOrderedMarker(format: parsed.format, customMarker: parsed.customMarker) {
       self.startingItemNumber = 0
     }
     self.imageName = parsed.imageName
@@ -69,7 +69,7 @@ public class DTTextList: NSTextList {
 
   /// Static variant of `isOrdered` usable before `self.init` has run.
   private static func isOrderedMarker(
-    format: NSTextList.MarkerFormat, customMarker: DTTextListCustomMarker?
+    format: NSTextList.MarkerFormat, customMarker: CMKTextListCustomMarker?
   ) -> Bool {
     if let custom = customMarker {
       return custom == .decimalLeadingZero
@@ -83,28 +83,28 @@ public class DTTextList: NSTextList {
     }
   }
 
-  public required init?(coder: NSCoder) {
+  required init?(coder: NSCoder) {
     super.init(coder: coder)
-    self.imageName = coder.decodeObject(of: NSString.self, forKey: "dt_imageName") as String?
+    self.imageName = coder.decodeObject(of: NSString.self, forKey: "cmk_imageName") as String?
     self.position =
-      DTTextListPosition(rawValue: coder.decodeInteger(forKey: "dt_position")) ?? .outside
-    let cmRaw = coder.decodeInteger(forKey: "dt_customMarker")
-    self.customMarker = (cmRaw < 0) ? nil : DTTextListCustomMarker(rawValue: cmRaw)
-    self.inheritStyle = coder.decodeBool(forKey: "dt_inheritStyle")
+      CMKTextListPosition(rawValue: coder.decodeInteger(forKey: "cmk_position")) ?? .outside
+    let cmRaw = coder.decodeInteger(forKey: "cmk_customMarker")
+    self.customMarker = (cmRaw < 0) ? nil : CMKTextListCustomMarker(rawValue: cmRaw)
+    self.inheritStyle = coder.decodeBool(forKey: "cmk_inheritStyle")
   }
 
-  public override func encode(with coder: NSCoder) {
+  override func encode(with coder: NSCoder) {
     super.encode(with: coder)
-    coder.encode(imageName as NSString?, forKey: "dt_imageName")
-    coder.encode(position.rawValue, forKey: "dt_position")
-    coder.encode(customMarker?.rawValue ?? -1, forKey: "dt_customMarker")
-    coder.encode(inheritStyle, forKey: "dt_inheritStyle")
+    coder.encode(imageName as NSString?, forKey: "cmk_imageName")
+    coder.encode(position.rawValue, forKey: "cmk_position")
+    coder.encode(customMarker?.rawValue ?? -1, forKey: "cmk_customMarker")
+    coder.encode(inheritStyle, forKey: "cmk_inheritStyle")
   }
 
   // MARK: - NSCopying
 
-  public override func copy(with zone: NSZone? = nil) -> Any {
-    let copy = DTTextList(markerFormat: self.markerFormat, startingItemNumber: self.startingItemNumber)
+  override func copy(with zone: NSZone? = nil) -> Any {
+    let copy = CMKTextList(markerFormat: self.markerFormat, startingItemNumber: self.startingItemNumber)
     copy.startingItemNumber = self.startingItemNumber
     copy.imageName = self.imageName
     copy.position = self.position
@@ -115,12 +115,12 @@ public class DTTextList: NSTextList {
 
   // MARK: - Equality
 
-  public override func isEqual(_ object: Any?) -> Bool {
-    guard let other = object as? DTTextList else { return false }
+  override func isEqual(_ object: Any?) -> Bool {
+    guard let other = object as? CMKTextList else { return false }
     return isEqualTo(other)
   }
 
-  public override var hash: Int {
+  override var hash: Int {
     var h = markerFormat.rawValue.hashValue
     h = h &* 31 &+ startingItemNumber
     h = h &* 31 &+ (imageName?.hashValue ?? 0)
@@ -130,8 +130,8 @@ public class DTTextList: NSTextList {
     return h
   }
 
-  /// Value equality with another `DTTextList`.
-  public func isEqualTo(_ other: DTTextList) -> Bool {
+  /// Value equality with another `CMKTextList`.
+  func isEqualTo(_ other: CMKTextList) -> Bool {
     if other === self { return true }
     if markerFormat != other.markerFormat { return false }
     if startingItemNumber != other.startingItemNumber { return false }
@@ -145,7 +145,7 @@ public class DTTextList: NSTextList {
   // MARK: - Marker Generation
 
   /// True if the list produces a visible marker prefix.
-  public var hasMarker: Bool {
+  var hasMarker: Bool {
     if let custom = customMarker {
       return custom != .none && custom != .inherit
     }
@@ -153,7 +153,7 @@ public class DTTextList: NSTextList {
   }
 
   /// True for ordered (numbered) lists.
-  public override var isOrdered: Bool {
+  override var isOrdered: Bool {
     if let custom = customMarker {
       return custom == .decimalLeadingZero
     }
@@ -163,7 +163,7 @@ public class DTTextList: NSTextList {
   /// Returns the fully tab-wrapped prefix string for the given item number, honoring
   /// the list's marker type, custom marker override, and position. Returns `nil` if
   /// the list has no visible marker (e.g. `list-style-type: none`).
-  public func formattedMarker(forItemNumber itemNumber: Int) -> String? {
+  func formattedMarker(forItemNumber itemNumber: Int) -> String? {
     let token: String
 
     if let custom = customMarker {
@@ -196,9 +196,9 @@ public class DTTextList: NSTextList {
       case .decimal:
         token = "\(itemNumber)."
       case .lowercaseAlpha, .lowercaseLatin:
-        token = "\(DTTextList.alphaString(for: itemNumber, lowercase: true))."
+        token = "\(CMKTextList.alphaString(for: itemNumber, lowercase: true))."
       case .uppercaseAlpha, .uppercaseLatin:
-        token = "\(DTTextList.alphaString(for: itemNumber, lowercase: false))."
+        token = "\(CMKTextList.alphaString(for: itemNumber, lowercase: false))."
       case .lowercaseRoman:
         token = "\(NSNumber(value: itemNumber).romanNumeral().lowercased())."
       case .uppercaseRoman:
@@ -237,15 +237,15 @@ public class DTTextList: NSTextList {
   /// Returns a copy of the receiver with any list-style keys in the given CSS dictionary applied
   /// on top. Keys that are not present in `styles` leave the corresponding field unchanged. Because
   /// `NSTextList.markerFormat` is read-only, a change in marker type produces a fresh instance.
-  public func applyingStyles(_ styles: [String: Any]) -> DTTextList {
+  func applyingStyles(_ styles: [String: Any]) -> CMKTextList {
     // shorthand — rebuild from scratch, preserving startingItemNumber
     if let shortHand = (styles["list-style"] as? String)?.lowercased() {
       if shortHand == "inherit" {
-        let c = self.copy() as! DTTextList
+        let c = self.copy() as! CMKTextList
         c.inheritStyle = true
         return c
       }
-      let rebuilt = DTTextList(styles: styles)
+      let rebuilt = CMKTextList(styles: styles)
       rebuilt.startingItemNumber = self.startingItemNumber
       // the shorthand may omit the image or position; in CSS this means "reset", matching legacy
       return rebuilt
@@ -259,11 +259,11 @@ public class DTTextList: NSTextList {
       return self
     }
 
-    let overrides = DTTextList(styles: styles)
+    let overrides = CMKTextList(styles: styles)
 
     if typePresent {
       // marker type changed — need a new NSTextList instance
-      let rebuilt = DTTextList(markerFormat: overrides.markerFormat, startingItemNumber: 1)
+      let rebuilt = CMKTextList(markerFormat: overrides.markerFormat, startingItemNumber: 1)
       rebuilt.startingItemNumber = self.startingItemNumber
       rebuilt.imageName = imagePresent ? overrides.imageName : self.imageName
       rebuilt.position = positionPresent ? overrides.position : self.position
@@ -273,7 +273,7 @@ public class DTTextList: NSTextList {
     }
 
     // type unchanged — mutate a copy in place
-    let c = self.copy() as! DTTextList
+    let c = self.copy() as! CMKTextList
     if positionPresent {
       c.position = overrides.position
     }
@@ -286,7 +286,7 @@ public class DTTextList: NSTextList {
   // MARK: - CSS Helpers
 
   /// CSS `list-style-type` string corresponding to the current marker.
-  public var cssListStyleTypeString: String {
+  var cssListStyleTypeString: String {
     if let custom = customMarker {
       switch custom {
       case .none: return "none"
@@ -317,12 +317,12 @@ public class DTTextList: NSTextList {
   /// Mirrors legacy behavior: any non-nil string is considered a "recognized"
   /// list-style-type token. Used by the CSS shorthand parser to consume
   /// components for the `list-style-type` slot.
-  public static func isValidListStyleTypeString(_ string: String?) -> Bool {
+  static func isValidListStyleTypeString(_ string: String?) -> Bool {
     return string != nil
   }
 
   /// Returns true if the passed string is a recognized CSS list-style-position token.
-  public static func isValidListStylePositionString(_ string: String?) -> Bool {
+  static func isValidListStylePositionString(_ string: String?) -> Bool {
     guard let s = string?.lowercased() else { return false }
     return s == "inherit" || s == "inside" || s == "outside"
   }
@@ -331,8 +331,8 @@ public class DTTextList: NSTextList {
 
   private struct ParsedStyles {
     var format: NSTextList.MarkerFormat
-    var customMarker: DTTextListCustomMarker?
-    var position: DTTextListPosition
+    var customMarker: CMKTextListCustomMarker?
+    var position: CMKTextListPosition
     var imageName: String?
     var inheritStyle: Bool
   }
@@ -398,7 +398,7 @@ public class DTTextList: NSTextList {
     case "inherit":
       result.customMarker = .inherit
     case "none":
-      result.customMarker = DTTextListCustomMarker.none
+      result.customMarker = CMKTextListCustomMarker.none
     case "circle":
       result.format = .circle
       result.customMarker = nil
@@ -438,7 +438,7 @@ public class DTTextList: NSTextList {
       result.customMarker = .underscore
     default:
       // mirrors legacy: unknown token resolves to none
-      result.customMarker = DTTextListCustomMarker.none
+      result.customMarker = CMKTextListCustomMarker.none
     }
   }
 

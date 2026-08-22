@@ -2,9 +2,9 @@
 import Foundation
 
 /// Specialized subclass of HTMLElement that represents a line break.
-open class BreakHTMLElement: HTMLElement {
+class BreakHTMLElement: HTMLElement {
 
-  open override func attributedString() -> NSAttributedString? {
+  override func attributedString() -> NSAttributedString? {
     _outputLock.lock()
     defer { _outputLock.unlock() }
 

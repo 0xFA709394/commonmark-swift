@@ -5,12 +5,12 @@ import os
 /// A single parsed CSS rule — a map from property name (e.g. `color`, `font-size`) to its
 /// value. Values are `Any` because the CSS parser may produce either a plain `String` or
 /// an array of strings (for properties like `font-family` that take comma-separated lists).
-public typealias CSSStyleRule = [String: Any]
+typealias CSSStyleRule = [String: Any]
 
 /// Represents a CSS style sheet used for specifying formatting for certain CSS selectors.
 /// It supports matching styles by class, by id or by tag name.
-@objc(DTCSSStylesheet)
-open class CSSStylesheet: NSObject, NSCopying {
+@objc(CMKCSSStylesheet)
+class CSSStylesheet: NSObject, NSCopying {
 
   /// Parsed style rules keyed by CSS selector. Pure Swift storage — no Cocoa bridging
   /// in the hot path, so concurrent readers of the shared default stylesheet don't go
@@ -69,12 +69,12 @@ open class CSSStylesheet: NSObject, NSCopying {
   }()
 
   /// Returns the shared default stylesheet loaded from `default.css`.
-  @objc public class func defaultStyleSheet() -> CSSStylesheet {
+  @objc class func defaultStyleSheet() -> CSSStylesheet {
     return _defaultStylesheet
   }
 
   /// Creates a stylesheet with a given style block.
-  @objc public init(styleBlock css: String?) {
+  @objc init(styleBlock css: String?) {
     super.init()
 
     if let css = css {
@@ -83,12 +83,12 @@ open class CSSStylesheet: NSObject, NSCopying {
   }
 
   /// Creates a stylesheet from another stylesheet.
-  @objc public init(stylesheet: CSSStylesheet) {
+  @objc init(stylesheet: CSSStylesheet) {
     super.init()
     mergeStylesheet(stylesheet)
   }
 
-  open override var description: String {
+  override var description: String {
     return stylesBySelector.description
   }
 
@@ -120,7 +120,7 @@ open class CSSStylesheet: NSObject, NSCopying {
         }
 
         if !typeWasSet {
-          if DTTextList.isValidListStyleTypeString(oneComponent) {
+          if CMKTextList.isValidListStyleTypeString(oneComponent) {
             styles["list-style-type"] = oneComponent
             typeWasSet = true
             continue
@@ -128,7 +128,7 @@ open class CSSStylesheet: NSObject, NSCopying {
         }
 
         if !positionWasSet {
-          if DTTextList.isValidListStylePositionString(oneComponent) {
+          if CMKTextList.isValidListStylePositionString(oneComponent) {
             styles["list-style-position"] = oneComponent
             positionWasSet = true
             continue
@@ -387,7 +387,7 @@ open class CSSStylesheet: NSObject, NSCopying {
   }
 
   /// Parses a style block string and adds the found style rules to the receiver.
-  @objc open func parseStyleBlock(_ css: String) {
+  @objc func parseStyleBlock(_ css: String) {
     var braceMarker = css.startIndex
     var braceLevel = 0
     var selector = ""
@@ -451,7 +451,7 @@ open class CSSStylesheet: NSObject, NSCopying {
   /// wrappers — so concurrent callers copying the shared default stylesheet don't race on
   /// lazy-bridged views of the same backing storage. Swift dictionaries with value semantics
   /// are safe for concurrent reads when not mutated.
-  @objc open func mergeStylesheet(_ stylesheet: CSSStylesheet) {
+  @objc func mergeStylesheet(_ stylesheet: CSSStylesheet) {
     // Snapshot the source under its access lock. This decouples us from any concurrent
     // reader/writer and gives us pure Swift value-type copies we can iterate freely.
     let (selectorsSnapshot, stylesSnapshot) = stylesheet._lockedSnapshot()
@@ -496,7 +496,7 @@ open class CSSStylesheet: NSObject, NSCopying {
   ///
   /// Pure-Swift surface. Returns `nil` for `styles` when no rules match (the `matched`
   /// set will also be empty in that case).
-  public func mergedStyles(for element: HTMLElement, ignoreInlineStyle: Bool) -> (
+  func mergedStyles(for element: HTMLElement, ignoreInlineStyle: Bool) -> (
     styles: CSSStyleRule?, matched: Set<String>
   ) {
     var merged: CSSStyleRule = [:]
@@ -570,17 +570,17 @@ open class CSSStylesheet: NSObject, NSCopying {
   /// Returns a dictionary of the styles of the receiver.
   ///
   /// This is a one-shot bridging wrapper for the legacy `@objc` surface — internally,
-  /// DTCoreText uses pure Swift access to `stylesBySelector`. Each call constructs a
+  /// CMKCoreText uses pure Swift access to `stylesBySelector`. Each call constructs a
   /// fresh `NSDictionary` with independent storage, so the returned value is not a
   /// lazy wrapper over the receiver's Swift storage and can be consumed safely.
-  @objc open func styles() -> NSDictionary {
+  @objc func styles() -> NSDictionary {
     return NSDictionary(dictionary: stylesBySelector)
   }
 
   /// Returns an ordered (by declaration) set of the selectors for all of the styles.
   ///
   /// One-shot bridging wrapper; see `styles()` for the rationale.
-  @objc open func orderedSelectors() -> NSArray {
+  @objc func orderedSelectors() -> NSArray {
     return NSArray(array: orderedSelectorsStorage)
   }
 
@@ -680,7 +680,7 @@ open class CSSStylesheet: NSObject, NSCopying {
 
   // MARK: - NSCopying
 
-  open func copy(with zone: NSZone? = nil) -> Any {
+  func copy(with zone: NSZone? = nil) -> Any {
     return CSSStylesheet(stylesheet: self)
   }
 }

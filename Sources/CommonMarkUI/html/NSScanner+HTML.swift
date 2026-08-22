@@ -1,13 +1,14 @@
 #if canImport(UIKit)
 //
 //  NSScanner+HTML.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 1/12/11.
 //  Copyright 2011 Drobnik.com. All rights reserved.
 //
 
 import Foundation
+import UIKit
 
 /// Extensions for `Scanner` to deal with HTML-specific parsing, primarily CSS-related things.
 extension Foundation.Scanner {
@@ -17,7 +18,7 @@ extension Foundation.Scanner {
   /// - Returns: A tuple of `(name, value)` on success, or `nil` if no valid attribute starts
   ///   at the current scan position. The `value` is either a `String` (for zero or one token)
   ///   or `[String]` (for comma-separated lists such as `font-family`).
-  public func scanCSSAttribute() -> (name: String, value: Any)? {
+  func scanCSSAttribute() -> (name: String, value: Any)? {
     let initialScanLocation = currentIndex
 
     let whiteCharacterSet = CharacterSet.whitespacesAndNewlines
@@ -26,7 +27,7 @@ extension Foundation.Scanner {
     nonWhiteCommaCharacterSet.formUnion(CharacterSet(charactersIn: ";,"))
     nonWhiteCommaCharacterSet.invert()
 
-    let cssStyleAttributeNameCharacterSet = NSCharacterSet.dt_cssStyleAttributeNameCharacterSet
+    let cssStyleAttributeNameCharacterSet = NSCharacterSet.cmk_cssStyleAttributeNameCharacterSet
 
     // scan attribute name
     guard let attrName = scanCharacters(from: cssStyleAttributeNameCharacterSet) else {
@@ -54,7 +55,7 @@ extension Foundation.Scanner {
       // skip whitespace
       _ = scanCharacters(from: whiteCharacterSet)
 
-      if let quoteStr = scanCharacters(from: NSCharacterSet.dt_quoteCharacterSet) {
+      if let quoteStr = scanCharacters(from: NSCharacterSet.cmk_quoteCharacterSet) {
         // attribute is quoted
         guard let quotedValue = scanUpToString(quoteStr) else {
           currentIndex = initialScanLocation
@@ -127,12 +128,12 @@ extension Foundation.Scanner {
   ///   `url(...)` construct starts at the current scan position. Returns an empty string
   ///   for an empty construct like `url("")`.
   @discardableResult
-  public func scanCSSURL() -> String? {
+  func scanCSSURL() -> String? {
     guard scanString("url(") != nil else {
       return nil
     }
 
-    let quoteCharacterSet = NSCharacterSet.dt_quoteCharacterSet
+    let quoteCharacterSet = NSCharacterSet.cmk_quoteCharacterSet
     var attrValue: String?
 
     if let quoteStr = scanCharacters(from: quoteCharacterSet) {
@@ -157,7 +158,7 @@ extension Foundation.Scanner {
   ///
   /// - Returns: A tuple of `(color, name)` on success, or `nil` if no valid color starts
   ///   at the current scan position. The scanner is left unchanged on failure.
-  public func scanHTMLColor() -> (color: DTColor, name: String)? {
+  func scanHTMLColor() -> (color: UIColor, name: String)? {
     let indexBefore = currentIndex
 
     var colorName: String?
@@ -184,7 +185,7 @@ extension Foundation.Scanner {
     }
 
     guard let name = colorName,
-      let color = DTColorCreateWithHTMLName(name)
+      let color = CMKColorCreateWithHTMLName(name)
     else {
       currentIndex = indexBefore
       return nil

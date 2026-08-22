@@ -1,13 +1,14 @@
 #if canImport(UIKit)
 //
 //  NSString+CSS.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 31.01.12.
 //  Copyright (c) 2012 Drobnik.com. All rights reserved.
 //
 
 import Foundation
+import UIKit
 
 // MARK: - Whitespace Check Helper (local)
 
@@ -19,14 +20,14 @@ private func isWhitespace(_ c: unichar) -> Bool {
 extension NSString {
 
   /// Determines if the receiver contains a CSS length value.
-  @objc public func isCSSLengthValue() -> Bool {
+  @objc func isCSSLengthValue() -> Bool {
     let scanner = Foundation.Scanner(string: self as String)
 
-    if scanner.scanCharacters(from: NSCharacterSet.dt_cssLengthValueCharacterSet) == nil {
+    if scanner.scanCharacters(from: NSCharacterSet.cmk_cssLengthValueCharacterSet) == nil {
       return false
     }
 
-    guard let unit = scanner.scanCharacters(from: NSCharacterSet.dt_cssLengthUnitCharacterSet)
+    guard let unit = scanner.scanCharacters(from: NSCharacterSet.cmk_cssLengthUnitCharacterSet)
     else {
       return true
     }
@@ -39,7 +40,7 @@ extension NSString {
   }
 
   /// Calculates a pixel-based length from the receiver based on the current text size in pixels.
-  @objc public func pixelSizeOfCSSMeasure(
+  @objc func pixelSizeOfCSSMeasure(
     relativeToCurrentTextSize textSize: CGFloat, textScale: CGFloat
   ) -> CGFloat {
     let stringLength = self.length
@@ -114,10 +115,10 @@ extension NSString {
   }
 
   /// Decodes edge inset values from the CSS attribute string.
-  @objc public func dtEdgeInsets(relativeToCurrentTextSize textSize: CGFloat, textScale: CGFloat)
-    -> DTEdgeInsets
+  @objc func dtEdgeInsets(relativeToCurrentTextSize textSize: CGFloat, textScale: CGFloat)
+    -> UIEdgeInsets
   {
-    var edgeInsets = DTEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+    var edgeInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
 
     if self.length > 0 {
       let parts = self.components(separatedBy: " ")
@@ -149,7 +150,7 @@ extension NSString {
       } else {
         let paddingAmount = self.pixelSizeOfCSSMeasure(
           relativeToCurrentTextSize: textSize, textScale: textScale)
-        edgeInsets = DTEdgeInsets(
+        edgeInsets = UIEdgeInsets(
           top: paddingAmount, left: paddingAmount, bottom: paddingAmount, right: paddingAmount)
       }
     }
@@ -158,8 +159,8 @@ extension NSString {
   }
 
   /// Parse CSS shadow styles out of this string.
-  @objc public func arrayOfCSSShadows(
-    withCurrentTextSize textSize: CGFloat, currentColor color: DTColor?
+  @objc func arrayOfCSSShadows(
+    withCurrentTextSize textSize: CGFloat, currentColor color: UIColor?
   ) -> [Any]? {
     let trimmedString = self.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -175,7 +176,7 @@ extension NSString {
     var tmpArray = [[String: Any]]()
 
     while !scanner.isAtEnd {
-      var shadowColor: DTColor?
+      var shadowColor: UIColor?
 
       if let firstColor = scanner.scanHTMLColor() {
         shadowColor = firstColor.color
@@ -269,7 +270,7 @@ extension NSString {
   }
 
   /// Decodes a content attribute which might contain unicode sequences.
-  @objc public func stringByDecodingCSSContentAttribute() -> String {
+  @objc func stringByDecodingCSSContentAttribute() -> String {
     let length = self.length
     guard length > 0 else { return "" }
 

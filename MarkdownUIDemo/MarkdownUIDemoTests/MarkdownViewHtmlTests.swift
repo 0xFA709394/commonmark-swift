@@ -3,7 +3,7 @@ import UIKit
 import CommonMark
 
 /// HTML 渲染测试(CocoaPods 集成路径):与库工程 CommonMarkUITests 的
-/// MarkdownViewHtmlTests 相同断言,验证内化 DTCoreText 在单体 CommonMark 模块下同样工作。
+/// MarkdownViewHtmlTests 相同断言,验证内化 CMKCoreText 在单体 CommonMark 模块下同样工作。
 final class MarkdownViewHtmlTests: XCTestCase {
 
     private func render(_ markdown: String, style: MarkdownStyle = .defaultStyle) -> NSAttributedString {

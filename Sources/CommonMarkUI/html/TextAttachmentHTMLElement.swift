@@ -9,11 +9,11 @@ import Foundation
 #endif
 
 /// Specialized subclass of HTMLElement for dealing with text attachment instances, e.g. images.
-open class TextAttachmentHTMLElement: HTMLElement {
+class TextAttachmentHTMLElement: HTMLElement {
 
   private var _maxDisplaySize: CGSize = .zero
 
-  public init(name: String, attributes: [String: String]?, options: [String: Any]?) {
+  init(name: String, attributes: [String: String]?, options: [String: Any]?) {
     super.init(name: name, attributes: attributes)
 
     // make appropriate attachment
@@ -35,7 +35,7 @@ open class TextAttachmentHTMLElement: HTMLElement {
       // remember the maximum display size
       _maxDisplaySize = .zero
 
-      if let maxImageSizeValue = options?[DTMaxImageSize] as? NSValue {
+      if let maxImageSizeValue = options?[CMKMaxImageSize] as? NSValue {
         #if canImport(UIKit)
           _maxDisplaySize = maxImageSizeValue.cgSizeValue
         #else
@@ -45,11 +45,11 @@ open class TextAttachmentHTMLElement: HTMLElement {
     }
   }
 
-  required public init(name: String, attributes: [String: String]?) {
+  required init(name: String, attributes: [String: String]?) {
     super.init(name: name, attributes: attributes)
   }
 
-  open override func attributedString() -> NSAttributedString? {
+  override func attributedString() -> NSAttributedString? {
     _outputLock.lock()
     defer { _outputLock.unlock() }
 
@@ -67,7 +67,7 @@ open class TextAttachmentHTMLElement: HTMLElement {
     return tmpString
   }
 
-  open override func applyStyles(_ styles: [String: Any]) {
+  override func applyStyles(_ styles: [String: Any]) {
     // element size is determined in super (tag attribute and style)
     super.applyStyles(styles)
 

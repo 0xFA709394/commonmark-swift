@@ -40,8 +40,8 @@ struct FontRegistry: Sendable {
 
     let path =
       Bundle(for: CoreTextFontDescriptor.self).path(
-        forResource: "DTCoreTextFontOverrides", ofType: "plist")
-      ?? Bundle.main.path(forResource: "DTCoreTextFontOverrides", ofType: "plist")
+        forResource: "CMKCoreTextFontOverrides", ofType: "plist")
+      ?? Bundle.main.path(forResource: "CMKCoreTextFontOverrides", ofType: "plist")
 
     if let path = path, let fileArray = NSArray(contentsOfFile: path) as? [[String: Any]] {
       for oneOverride in fileArray {
@@ -125,22 +125,22 @@ struct FontRegistry: Sendable {
 
 /// Describes the attributes of a font. Used to represent fonts throughout parsing
 /// and when needed generates matching CTFont instances.
-@objc(DTCoreTextFontDescriptor)
-open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
+@objc(CMKCoreTextFontDescriptor)
+class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
 
-  @objc public var fontFamily: String?
-  @objc public var fontName: String?
+  @objc var fontFamily: String?
+  @objc var fontName: String?
 
-  @objc public var pointSize: CGFloat {
+  @objc var pointSize: CGFloat {
     get { return _pointSize }
     set { _pointSize = round(newValue) }
   }
   private var _pointSize: CGFloat = 0
 
   private var _stylisticTraits: CTFontSymbolicTraits = []
-  @objc public var stylisticClass: CTFontStylisticClass = []
+  @objc var stylisticClass: CTFontStylisticClass = []
 
-  @objc public var smallCapsFeature: Bool = false
+  @objc var smallCapsFeature: Bool = false
 
   // internal values for size class and usage category
   private var _sizeCategory: Int = 0
@@ -148,7 +148,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
 
   // MARK: - Initialization
 
-  public override init() {
+  override init() {
     super.init()
     FontRegistry.shared.ensureInitialized()
   }
@@ -156,26 +156,26 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   // MARK: - Creating Font Descriptors
 
   /// Convenience method to create a font descriptor from a font attributes dictionary
-  @objc public class func fontDescriptor(withFontAttributes attributes: NSDictionary)
+  @objc class func fontDescriptor(withFontAttributes attributes: NSDictionary)
     -> CoreTextFontDescriptor
   {
     return CoreTextFontDescriptor(fontAttributes: attributes)
   }
 
   /// Convenience method for creating a font descriptor from a Core Text font
-  @objc public class func fontDescriptor(for ctFont: CTFont) -> CoreTextFontDescriptor {
+  @objc class func fontDescriptor(for ctFont: CTFont) -> CoreTextFontDescriptor {
     return CoreTextFontDescriptor(ctFont: ctFont)
   }
 
   /// Creates a font descriptor from a font attributes dictionary
-  @objc public init(fontAttributes attributes: NSDictionary) {
+  @objc init(fontAttributes attributes: NSDictionary) {
     super.init()
     FontRegistry.shared.ensureInitialized()
     setFontAttributes(attributes)
   }
 
   /// Creates a font descriptor from a Core Text font descriptor
-  @objc public init(ctFontDescriptor: CTFontDescriptor) {
+  @objc init(ctFontDescriptor: CTFontDescriptor) {
     super.init()
     FontRegistry.shared.ensureInitialized()
 
@@ -199,7 +199,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   }
 
   /// Creates a font descriptor from a Core Text font
-  @objc public init(ctFont: CTFont) {
+  @objc init(ctFont: CTFont) {
     super.init()
     FontRegistry.shared.ensureInitialized()
 
@@ -228,14 +228,14 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
 
   /// Creates a CTFont matching the receiver's attributes
   /// - Returns: A Core Text font (caller owns the reference)
-  @objc public func newMatchingFont() -> CTFont? {
+  @objc func newMatchingFont() -> CTFont? {
     return _findOrMakeMatchingFont()
   }
 
   // MARK: - Font Attributes
 
   /// Sets the font attributes from a dictionary
-  @objc public func setFontAttributes(_ newAttributes: NSDictionary?) {
+  @objc func setFontAttributes(_ newAttributes: NSDictionary?) {
     guard let attributes = newAttributes as? [String: Any] else {
       self.fontFamily = nil
       self.fontName = nil
@@ -264,7 +264,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   }
 
   /// Retrieves a dictionary of font attributes
-  @objc public func fontAttributes() -> NSDictionary {
+  @objc func fontAttributes() -> NSDictionary {
     let tmpDict = NSMutableDictionary()
     let traitsDict = NSMutableDictionary()
 
@@ -327,7 +327,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   // MARK: - Small Caps
 
   /// Determines if the font described by the receiver has native small caps support
-  @objc public func supportsNativeSmallCaps() -> Bool {
+  @objc func supportsNativeSmallCaps() -> Bool {
     if CoreTextFontDescriptor.smallCapsFontName(
       forFontFamily: fontFamily ?? "", bold: boldTrait, italic: italicTrait) != nil
     {
@@ -368,7 +368,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   // MARK: - CSS
 
   /// The CSS style sheet representation of the receiver
-  @objc public func cssStyleRepresentation() -> String? {
+  @objc func cssStyleRepresentation() -> String? {
     var retString = ""
 
     if let fontFamily = fontFamily {
@@ -390,7 +390,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
 
   // MARK: - Trait Properties
 
-  @objc public var symbolicTraits: CTFontSymbolicTraits {
+  @objc var symbolicTraits: CTFontSymbolicTraits {
     get {
       return CTFontSymbolicTraits(rawValue: _stylisticTraits.rawValue | stylisticClass.rawValue)
     }
@@ -402,7 +402,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
     }
   }
 
-  @objc public var boldTrait: Bool {
+  @objc var boldTrait: Bool {
     get { return _stylisticTraits.contains(.traitBold) }
     set {
       if newValue {
@@ -413,7 +413,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
     }
   }
 
-  @objc public var italicTrait: Bool {
+  @objc var italicTrait: Bool {
     get { return _stylisticTraits.contains(.traitItalic) }
     set {
       if newValue {
@@ -424,7 +424,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
     }
   }
 
-  @objc public var expandedTrait: Bool {
+  @objc var expandedTrait: Bool {
     get { return _stylisticTraits.contains(.traitExpanded) }
     set {
       if newValue {
@@ -435,7 +435,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
     }
   }
 
-  @objc public var condensedTrait: Bool {
+  @objc var condensedTrait: Bool {
     get { return _stylisticTraits.contains(.traitCondensed) }
     set {
       if newValue {
@@ -446,7 +446,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
     }
   }
 
-  @objc public var monospaceTrait: Bool {
+  @objc var monospaceTrait: Bool {
     get { return _stylisticTraits.contains(.traitMonoSpace) }
     set {
       if newValue {
@@ -457,7 +457,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
     }
   }
 
-  @objc public var verticalTrait: Bool {
+  @objc var verticalTrait: Bool {
     get { return _stylisticTraits.contains(.traitVertical) }
     set {
       if newValue {
@@ -468,7 +468,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
     }
   }
 
-  @objc public var UIoptimizedTrait: Bool {
+  @objc var UIoptimizedTrait: Bool {
     get { return _stylisticTraits.contains(.traitUIOptimized) }
     set {
       if newValue {
@@ -481,7 +481,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
 
   // MARK: - NSObject
 
-  open override var description: String {
+  override var description: String {
     var string = "<\(type(of: self))"
 
     if let fontName = fontName {
@@ -512,7 +512,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
     return string
   }
 
-  open override var hash: Int {
+  override var hash: Int {
     var calcHash = 7
     calcHash = calcHash &* 31 &+ Int(_pointSize)
     calcHash = calcHash &* 31 &+ Int(stylisticClass.rawValue | _stylisticTraits.rawValue)
@@ -521,7 +521,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
     return calcHash
   }
 
-  open override func isEqual(_ object: Any?) -> Bool {
+  override func isEqual(_ object: Any?) -> Bool {
     guard let other = object as? CoreTextFontDescriptor else { return false }
     if other === self { return true }
 
@@ -536,14 +536,14 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
 
   // MARK: - NSCoding
 
-  @objc public func encode(with coder: NSCoder) {
+  @objc func encode(with coder: NSCoder) {
     coder.encode(fontName, forKey: "FontName")
     coder.encode(fontFamily, forKey: "FontFamily")
     coder.encode(boldTrait, forKey: "BoldTrait")
     coder.encode(italicTrait, forKey: "ItalicTrait")
   }
 
-  @objc public required init?(coder: NSCoder) {
+  @objc required init?(coder: NSCoder) {
     super.init()
     FontRegistry.shared.ensureInitialized()
     fontName = coder.decodeObject(forKey: "FontName") as? String
@@ -554,7 +554,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
 
   // MARK: - NSCopying
 
-  @objc open func copy(with zone: NSZone? = nil) -> Any {
+  @objc func copy(with zone: NSZone? = nil) -> Any {
     let newDesc = CoreTextFontDescriptor(fontAttributes: fontAttributes())
     newDesc.pointSize = self.pointSize
     return newDesc
@@ -562,7 +562,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
 
   // MARK: - Stylistic Class Setter
 
-  open func setStylisticClass(_ newClass: CTFontStylisticClass) {
+  func setStylisticClass(_ newClass: CTFontStylisticClass) {
     self.fontFamily = nil
     self.stylisticClass = newClass
   }
@@ -571,7 +571,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
 
   /// Preloads all available system fonts into a lookup table for faster font matching.
   /// ObjC-compatible fire-and-forget entry point.
-  @objc public class func asyncPreloadFontLookupTable() {
+  @objc class func asyncPreloadFontLookupTable() {
     FontRegistry.shared.ensureInitialized()
     Task.detached(priority: .utility) {
       await preloadFontLookupTable()
@@ -579,7 +579,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   }
 
   /// Preloads all available system fonts into a lookup table for faster font matching.
-  public class func preloadFontLookupTable() async {
+  class func preloadFontLookupTable() async {
     FontRegistry.shared.ensureInitialized()
     let dictionary = await _allAvailableFontOverrideNames()
     FontRegistry.shared.mergeOverrides(dictionary)
@@ -616,13 +616,13 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   }
 
   /// Errors that can occur when configuring font descriptors.
-  public enum FontError: LocalizedError, Equatable {
+  enum FontError: LocalizedError, Equatable {
     /// The font family string was empty.
     case emptyFontFamily
     /// The font family is not installed on the system.
     case unknownFontFamily(String)
 
-    public var errorDescription: String? {
+    var errorDescription: String? {
       switch self {
       case .emptyFontFamily:
         return "Fallback font family cannot be empty"
@@ -635,7 +635,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   /// Sets the font family to use if the font family in a font descriptor is invalid.
   /// - Throws: `FontError.emptyFontFamily` or `FontError.unknownFontFamily` if the family
   ///   is empty or not installed on the system.
-  public class func setFallbackFontFamily(_ fontFamily: String) throws {
+  class func setFallbackFontFamily(_ fontFamily: String) throws {
     FontRegistry.shared.ensureInitialized()
 
     guard !fontFamily.isEmpty else {
@@ -655,25 +655,25 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   }
 
   /// ObjC-compatible wrapper that raises `NSException` on failure.
-  @objc public class func objc_setFallbackFontFamily(_ fontFamily: String) {
+  @objc class func objc_setFallbackFontFamily(_ fontFamily: String) {
     do {
       try setFallbackFontFamily(fontFamily)
     } catch {
       NSException(
-        name: NSExceptionName(DTCoreTextFontDescriptorException),
+        name: NSExceptionName(CMKCoreTextFontDescriptorException),
         reason: error.localizedDescription
       ).raise()
     }
   }
 
   /// Returns the font family to use if the font family in a font descriptor is invalid.
-  @objc public class func fallbackFontFamily() -> String {
+  @objc class func fallbackFontFamily() -> String {
     FontRegistry.shared.ensureInitialized()
     return FontRegistry.shared.fallbackFontFamily
   }
 
   /// Sets the global font name override for a given font family with bold and italic traits.
-  @objc public class func setOverrideFontName(
+  @objc class func setOverrideFontName(
     _ fontName: String, forFontFamily fontFamily: String, bold: Bool, italic: Bool
   ) {
     FontRegistry.shared.ensureInitialized()
@@ -681,7 +681,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   }
 
   /// Retrieves the global font name override for a given font family with bold and italic traits.
-  @objc public class func overrideFontName(
+  @objc class func overrideFontName(
     forFontFamily fontFamily: String, bold: Bool, italic: Bool
   ) -> String? {
     FontRegistry.shared.ensureInitialized()
@@ -689,7 +689,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   }
 
   /// Sets the global font name override for small caps text.
-  @objc public class func setSmallCapsFontName(
+  @objc class func setSmallCapsFontName(
     _ fontName: String, forFontFamily fontFamily: String, bold: Bool, italic: Bool
   ) {
     FontRegistry.shared.ensureInitialized()
@@ -697,7 +697,7 @@ open class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   }
 
   /// Retrieves the global font name override for small caps text.
-  @objc public class func smallCapsFontName(
+  @objc class func smallCapsFontName(
     forFontFamily fontFamily: String, bold: Bool, italic: Bool
   ) -> String? {
     FontRegistry.shared.ensureInitialized()

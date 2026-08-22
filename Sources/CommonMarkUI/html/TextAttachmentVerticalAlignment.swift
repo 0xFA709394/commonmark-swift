@@ -2,8 +2,8 @@
 import Foundation
 
 /// Text Attachment vertical alignment
-@objc(DTTextAttachmentVerticalAlignment)
-public enum TextAttachmentVerticalAlignment: UInt {
+@objc(CMKTextAttachmentVerticalAlignment)
+enum TextAttachmentVerticalAlignment: UInt {
   /// Baseline alignment (default)
   case baseline = 0
   /// Align with top edge

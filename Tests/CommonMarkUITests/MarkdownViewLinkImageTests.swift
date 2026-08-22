@@ -50,7 +50,7 @@ final class MarkdownViewLinkImageTests: XCTestCase {
     }
 
     func testHtmlInlineRenderedAsFormattedText() {
-        // HTML 行内标签交给内化的 DTCoreText builder 渲染,不再原样显示标签
+        // HTML 行内标签交给内化的 CMKCoreText builder 渲染,不再原样显示标签
         let result = render("a <b>bold</b> c")
         XCTAssertFalse(result.string.contains("<b>"))
         XCTAssertTrue(result.string.contains("bold"))

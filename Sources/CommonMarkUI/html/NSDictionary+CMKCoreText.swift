@@ -12,20 +12,20 @@ import Foundation
 extension NSDictionary {
 
   /// Whether the font in the receiver's attributes is bold.
-  @objc(dtct_isBold)
-  public func dtct_isBold() -> Bool {
-    return dtct_fontDescriptor()?.boldTrait ?? false
+  @objc(cmk_isBold)
+  func cmk_isBold() -> Bool {
+    return cmk_fontDescriptor()?.boldTrait ?? false
   }
 
   /// Whether the font in the receiver's attributes is italic.
-  @objc(dtct_isItalic)
-  public func dtct_isItalic() -> Bool {
-    return dtct_fontDescriptor()?.italicTrait ?? false
+  @objc(cmk_isItalic)
+  func cmk_isItalic() -> Bool {
+    return cmk_fontDescriptor()?.italicTrait ?? false
   }
 
   /// Whether the receiver's attributes contains underlining.
-  @objc(dtct_isUnderline)
-  public func dtct_isUnderline() -> Bool {
+  @objc(cmk_isUnderline)
+  func cmk_isUnderline() -> Bool {
     if let underlineStyle = self[kCTUnderlineStyleAttributeName as String] as? NSNumber {
       return underlineStyle.intValue != Int32(CTUnderlineStyle().rawValue)
     }
@@ -38,8 +38,8 @@ extension NSDictionary {
   }
 
   /// Whether the receiver's attributes contains strike-through.
-  @objc(dtct_isStrikethrough)
-  public func dtct_isStrikethrough() -> Bool {
+  @objc(cmk_isStrikethrough)
+  func cmk_isStrikethrough() -> Bool {
     if let strikethroughStyle = self[NSAttributedString.Key.strikethroughStyle.rawValue]
       as? NSNumber
     {
@@ -50,14 +50,14 @@ extension NSDictionary {
   }
 
   /// The header level of the receiver
-  @objc(dtct_headerLevel)
-  public func dtct_headerLevel() -> Int {
-    return (self[DTHeaderLevelAttribute as String] as? NSNumber)?.intValue ?? 0
+  @objc(cmk_headerLevel)
+  func cmk_headerLevel() -> Int {
+    return (self[CMKHeaderLevelAttribute as String] as? NSNumber)?.intValue ?? 0
   }
 
   /// Whether the receiver's attributes contain a TextAttachment
-  @objc(dtct_hasAttachment)
-  public func dtct_hasAttachment() -> Bool {
+  @objc(cmk_hasAttachment)
+  func cmk_hasAttachment() -> Bool {
     if self[NSAttributedString.Key.attachment.rawValue] != nil {
       return true
     }
@@ -68,8 +68,8 @@ extension NSDictionary {
   }
 
   /// Retrieves the CoreTextParagraphStyle from the receiver's attributes.
-  @objc(dtct_paragraphStyle)
-  public func dtct_paragraphStyle() -> CoreTextParagraphStyle? {
+  @objc(cmk_paragraphStyle)
+  func cmk_paragraphStyle() -> CoreTextParagraphStyle? {
     // Try both the raw string key and the Key type (NSDictionary bridging may produce either)
     let nsValue =
       self[NSAttributedString.Key.paragraphStyle.rawValue]
@@ -87,8 +87,8 @@ extension NSDictionary {
   }
 
   /// Retrieves the CoreTextFontDescriptor from the receiver's attributes.
-  @objc(dtct_fontDescriptor)
-  public func dtct_fontDescriptor() -> CoreTextFontDescriptor? {
+  @objc(cmk_fontDescriptor)
+  func cmk_fontDescriptor() -> CoreTextFontDescriptor? {
     if let ctFont = self[kCTFontAttributeName as String] {
       let font = unsafeBitCast(ctFont as AnyObject, to: CTFont.self)
       return CoreTextFontDescriptor.fontDescriptor(for: font)
@@ -96,7 +96,7 @@ extension NSDictionary {
 
     #if canImport(UIKit)
       if let uiFont = self[NSAttributedString.Key.font.rawValue] as? UIFont {
-        let ctFont = DTCTFontCreateWithUIFont(uiFont)
+        let ctFont = CMKCTFontCreateWithUIFont(uiFont)
         return CoreTextFontDescriptor.fontDescriptor(for: ctFont)
       }
     #endif
@@ -105,8 +105,8 @@ extension NSDictionary {
   }
 
   /// Retrieves the foreground color.
-  @objc(dtct_foregroundColor)
-  public func dtct_foregroundColor() -> DTColor {
+  @objc(cmk_foregroundColor)
+  func cmk_foregroundColor() -> UIColor {
     #if canImport(UIKit)
       if let color = self[NSAttributedString.Key.foregroundColor.rawValue] as? UIColor {
         return color
@@ -120,18 +120,18 @@ extension NSDictionary {
     if let cgColorObj = self[kCTForegroundColorAttributeName as String] {
       let cgColor = unsafeBitCast(cgColorObj as AnyObject, to: CGColor.self)
       #if canImport(UIKit)
-        return DTColor(cgColor: cgColor)
+        return UIColor(cgColor: cgColor)
       #else
-        return DTColor(cgColor: cgColor) ?? DTColor.black
+        return UIColor(cgColor: cgColor) ?? UIColor.black
       #endif
     }
 
-    return DTColor.black
+    return UIColor.black
   }
 
   /// Retrieves the background color.
-  @objc(dtct_backgroundColor)
-  public func dtct_backgroundColor() -> DTColor? {
+  @objc(cmk_backgroundColor)
+  func cmk_backgroundColor() -> UIColor? {
     let backgroundValue = self[NSAttributedString.Key.backgroundColor.rawValue]
 
     #if canImport(UIKit)
@@ -148,15 +148,15 @@ extension NSDictionary {
       CFGetTypeID(cgColorObj as CFTypeRef) == CGColor.typeID
     {
       let cgColor = unsafeBitCast(cgColorObj as AnyObject, to: CGColor.self)
-      return DTColor(cgColor: cgColor)
+      return UIColor(cgColor: cgColor)
     }
 
     return nil
   }
 
   /// The text kerning value
-  @objc(dtct_kerning)
-  public func dtct_kerning() -> CGFloat {
+  @objc(cmk_kerning)
+  func cmk_kerning() -> CGFloat {
     if let kerningNum = self[NSAttributedString.Key.kern.rawValue] as? NSNumber {
       return CGFloat(kerningNum.floatValue)
     }
@@ -169,15 +169,15 @@ extension NSDictionary {
   }
 
   /// Retrieves the background stroke color.
-  @objc(dtct_backgroundStrokeColor)
-  public func dtct_backgroundStrokeColor() -> DTColor? {
-    if let cgColorObj = self[DTBackgroundStrokeColorAttribute as String] {
+  @objc(cmk_backgroundStrokeColor)
+  func cmk_backgroundStrokeColor() -> UIColor? {
+    if let cgColorObj = self[CMKBackgroundStrokeColorAttribute as String] {
       if CFGetTypeID(cgColorObj as CFTypeRef) == CGColor.typeID {
         let cgColor = unsafeBitCast(cgColorObj as AnyObject, to: CGColor.self)
         #if canImport(UIKit)
-          return DTColor(cgColor: cgColor)
+          return UIColor(cgColor: cgColor)
         #else
-          return DTColor(cgColor: cgColor)
+          return UIColor(cgColor: cgColor)
         #endif
       }
     }
@@ -185,16 +185,16 @@ extension NSDictionary {
   }
 
   /// The background stroke width
-  @objc(dtct_backgroundStrokeWidth)
-  public func dtct_backgroundStrokeWidth() -> CGFloat {
-    return (self[DTBackgroundStrokeWidthAttribute as String] as? NSNumber)?.doubleValue.toCGFloat
+  @objc(cmk_backgroundStrokeWidth)
+  func cmk_backgroundStrokeWidth() -> CGFloat {
+    return (self[CMKBackgroundStrokeWidthAttribute as String] as? NSNumber)?.doubleValue.toCGFloat
       ?? 0
   }
 
   /// The background corner radius
-  @objc(dtct_backgroundCornerRadius)
-  public func dtct_backgroundCornerRadius() -> CGFloat {
-    return (self[DTBackgroundCornerRadiusAttribute as String] as? NSNumber)?.doubleValue.toCGFloat
+  @objc(cmk_backgroundCornerRadius)
+  func cmk_backgroundCornerRadius() -> CGFloat {
+    return (self[CMKBackgroundCornerRadiusAttribute as String] as? NSNumber)?.doubleValue.toCGFloat
       ?? 0
   }
 }

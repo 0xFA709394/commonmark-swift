@@ -16,11 +16,11 @@ extension NSAttributedString {
   ///   - text: The string to convert into an attributed string
   ///   - attributes: A dictionary with attributes for the attributed string
   /// - Returns: An attributed string with synthesized small caps, or nil if no font descriptor is found.
-  @objc(dtct_synthesizedSmallCapsAttributedStringWithText:attributes:)
-  public class func synthesizedSmallCapsAttributedString(
+  @objc(cmk_synthesizedSmallCapsAttributedStringWithText:attributes:)
+  class func synthesizedSmallCapsAttributedString(
     withText text: String, attributes: NSDictionary
   ) -> NSAttributedString? {
-    guard let fontDescriptor = attributes.dtct_fontDescriptor() else {
+    guard let fontDescriptor = attributes.cmk_fontDescriptor() else {
       return nil
     }
 

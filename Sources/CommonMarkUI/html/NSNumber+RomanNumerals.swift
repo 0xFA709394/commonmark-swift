@@ -7,7 +7,7 @@ private let romanValues: [Int] = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5
 extension NSNumber {
 
   /// Returns the Roman numeral representation of the receiver's integer value.
-  @objc public func romanNumeral() -> String {
+  @objc func romanNumeral() -> String {
     var n = self.intValue
     var result = ""
 

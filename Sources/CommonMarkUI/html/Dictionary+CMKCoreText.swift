@@ -11,39 +11,39 @@ import Foundation
 
 extension Dictionary where Key == NSAttributedString.Key, Value == Any {
 
-  public func dtct_paragraphStyle() -> CoreTextParagraphStyle? {
-    return (self as NSDictionary).dtct_paragraphStyle()
+  func cmk_paragraphStyle() -> CoreTextParagraphStyle? {
+    return (self as NSDictionary).cmk_paragraphStyle()
   }
 
-  public func dtct_fontDescriptor() -> CoreTextFontDescriptor? {
-    return (self as NSDictionary).dtct_fontDescriptor()
+  func cmk_fontDescriptor() -> CoreTextFontDescriptor? {
+    return (self as NSDictionary).cmk_fontDescriptor()
   }
 
-  public func dtct_foregroundColor() -> DTColor {
-    return (self as NSDictionary).dtct_foregroundColor()
+  func cmk_foregroundColor() -> UIColor {
+    return (self as NSDictionary).cmk_foregroundColor()
   }
 
-  public func dtct_backgroundColor() -> DTColor? {
-    return (self as NSDictionary).dtct_backgroundColor()
+  func cmk_backgroundColor() -> UIColor? {
+    return (self as NSDictionary).cmk_backgroundColor()
   }
 }
 
 extension Dictionary where Key == String, Value == Any {
 
-  public func dtct_paragraphStyle() -> CoreTextParagraphStyle? {
-    return (self as NSDictionary).dtct_paragraphStyle()
+  func cmk_paragraphStyle() -> CoreTextParagraphStyle? {
+    return (self as NSDictionary).cmk_paragraphStyle()
   }
 
-  public func dtct_fontDescriptor() -> CoreTextFontDescriptor? {
-    return (self as NSDictionary).dtct_fontDescriptor()
+  func cmk_fontDescriptor() -> CoreTextFontDescriptor? {
+    return (self as NSDictionary).cmk_fontDescriptor()
   }
 
-  public func dtct_foregroundColor() -> DTColor {
-    return (self as NSDictionary).dtct_foregroundColor()
+  func cmk_foregroundColor() -> UIColor {
+    return (self as NSDictionary).cmk_foregroundColor()
   }
 
-  public func dtct_backgroundColor() -> DTColor? {
-    return (self as NSDictionary).dtct_backgroundColor()
+  func cmk_backgroundColor() -> UIColor? {
+    return (self as NSDictionary).cmk_backgroundColor()
   }
 }
 

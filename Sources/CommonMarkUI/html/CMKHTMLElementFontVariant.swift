@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 import Foundation
 
-public enum DTHTMLElementFontVariant: UInt, Sendable {
+enum CMKHTMLElementFontVariant: UInt, Sendable {
   /// The element inherits the font variant
   case inherit = 0
   /// The element uses the normal font variant

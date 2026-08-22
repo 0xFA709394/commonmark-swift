@@ -14,32 +14,32 @@ extension NSMutableAttributedString {
   /// Fast last-character test that avoids bridging the whole backing store
   /// through a Swift `String`. Essential inside parser flush loops that can
   /// be invoked hundreds of thousands of times on a large document.
-  public func dt_hasSuffixCharacter(from characterSet: CharacterSet) -> Bool {
+  func cmk_hasSuffixCharacter(from characterSet: CharacterSet) -> Bool {
     guard length > 0 else { return false }
     let lastChar = mutableString.character(at: length - 1)
     guard let scalar = Unicode.Scalar(lastChar) else { return false }
     return characterSet.contains(scalar)
   }
 
-  /// Fast first-character test, same rationale as `dt_hasSuffixCharacter`.
-  public func dt_hasPrefixCharacter(from characterSet: CharacterSet) -> Bool {
+  /// Fast first-character test, same rationale as `cmk_hasSuffixCharacter`.
+  func cmk_hasPrefixCharacter(from characterSet: CharacterSet) -> Bool {
     guard length > 0 else { return false }
     let firstChar = mutableString.character(at: 0)
     guard let scalar = Unicode.Scalar(firstChar) else { return false }
     return characterSet.contains(scalar)
   }
 
-  /// Legacy up-migration: scan the receiver for the internal `DTTextListsAttribute` key,
+  /// Legacy up-migration: scan the receiver for the internal `CMKTextListsAttribute` key,
   /// copy each array onto the corresponding paragraph style's `textLists`, and strip the
   /// old attribute. Call this at every public entry point that accepts externally-supplied
-  /// attributed strings so that DTCoreText's own code paths can rely on
+  /// attributed strings so that CMKCoreText's own code paths can rely on
   /// `NSParagraphStyle.textLists` as the single source of truth.
   ///
-  /// No-op for attributed strings produced by current DTCoreText code (they already carry
-  /// `textLists` on the paragraph style, and do not set `DTTextListsAttribute`). Only
+  /// No-op for attributed strings produced by current CMKCoreText code (they already carry
+  /// `textLists` on the paragraph style, and do not set `CMKTextListsAttribute`). Only
   /// attributed strings persisted under the pre-migration scheme need this.
-  public func dtct_migrateLegacyListAttribute() {
-    let listsKey = NSAttributedString.Key(rawValue: DTTextListsAttribute)
+  func cmk_migrateLegacyListAttribute() {
+    let listsKey = NSAttributedString.Key(rawValue: CMKTextListsAttribute)
     let paragraphKey = NSAttributedString.Key.paragraphStyle
     let fullRange = NSRange(location: 0, length: length)
 
@@ -74,7 +74,7 @@ extension NSMutableAttributedString {
 
   /// Appends a string with the same attributes as the end of this string.
   /// Removes attachment placeholders and field attributes from the appended part.
-  public func appendString(_ string: String) {
+  func appendString(_ string: String) {
     let length = self.length
 
     let appendString: NSAttributedString
@@ -85,7 +85,7 @@ extension NSMutableAttributedString {
       attributes.removeObject(forKey: NSAttributedString.Key.attachment)
       attributes.removeObject(forKey: kCTRunDelegateAttributeName as String)
       // remove field attribute
-      attributes.removeObject(forKey: DTFieldAttribute as String)
+      attributes.removeObject(forKey: CMKFieldAttribute as String)
 
       appendString = NSAttributedString(
         string: string, attributes: attributes as? [NSAttributedString.Key: Any])
@@ -97,7 +97,7 @@ extension NSMutableAttributedString {
   }
 
   /// Appends a string with a given paragraph style and font to this string.
-  public func appendString(
+  func appendString(
     _ string: String, withParagraphStyle paragraphStyle: CoreTextParagraphStyle?,
     fontDescriptor: CoreTextFontDescriptor?
   ) {
@@ -137,7 +137,7 @@ extension NSMutableAttributedString {
   }
 
   /// Adds the paragraph terminator and makes sure that the previous font and paragraph styles extend to include it
-  public func dtct_appendEndOfParagraph() {
+  func cmk_appendEndOfParagraph() {
     let length = self.length
 
     assert(length > 0, "Cannot append end of paragraph to empty string")
@@ -155,8 +155,8 @@ extension NSMutableAttributedString {
     }
 
     // transfer blocks
-    if let blocks = attributes[NSAttributedString.Key(DTTextBlocksAttribute as String)] {
-      appendAttributes[NSAttributedString.Key(DTTextBlocksAttribute as String)] = blocks
+    if let blocks = attributes[NSAttributedString.Key(CMKTextBlocksAttribute as String)] {
+      appendAttributes[NSAttributedString.Key(CMKTextBlocksAttribute as String)] = blocks
     }
 
     // List metadata is carried by the paragraph style (transferred just above).
@@ -173,11 +173,11 @@ extension NSMutableAttributedString {
   // MARK: - Working with Custom HTML Attributes
 
   /// Adds a custom HTML attribute with the given value on the given range.
-  public func dtct_addHTMLAttribute(
+  func cmk_addHTMLAttribute(
     _ name: String, value: Any, range: NSRange, replaceExisting: Bool
   ) {
     let safeRange = NSIntersectionRange(range, NSRange(location: 0, length: self.length))
-    let customKey = NSAttributedString.Key(DTCustomAttributesAttribute as String)
+    let customKey = NSAttributedString.Key(CMKCustomAttributesAttribute as String)
 
     self.beginEditing()
 
@@ -211,9 +211,9 @@ extension NSMutableAttributedString {
   }
 
   /// Removes the custom HTML attribute with the given name from the given range.
-  public func dtct_removeHTMLAttribute(_ name: String, range: NSRange) {
+  func cmk_removeHTMLAttribute(_ name: String, range: NSRange) {
     let safeRange = NSIntersectionRange(range, NSRange(location: 0, length: self.length))
-    let customKey = NSAttributedString.Key(DTCustomAttributesAttribute as String)
+    let customKey = NSAttributedString.Key(CMKCustomAttributesAttribute as String)
 
     self.beginEditing()
 

@@ -12,9 +12,9 @@ import os
 
 /// Central HTML element class. Has a factory method that creates specific subclasses
 /// for known tags (e.g. BreakHTMLElement, AnchorHTMLElement, etc.).
-open class HTMLElement: HTMLParserNode {
+class HTMLElement: HTMLParserNode {
 
-  public required init(name: String, attributes: [String: String]?) {
+  required init(name: String, attributes: [String: String]?) {
     super.init(name: name, attributes: attributes)
     // didSet doesn't fire during init, so manually decode size from attributes
     _updateSizeFromAttributes()
@@ -29,15 +29,15 @@ open class HTMLElement: HTMLParserNode {
   private var _link: URL?
   private var _anchorName: String?
 
-  internal var _textColor: DTColor?
-  internal var _backgroundColor: DTColor?
+  internal var _textColor: UIColor?
+  internal var _backgroundColor: UIColor?
 
-  private var _backgroundStrokeColor: DTColor?
+  private var _backgroundStrokeColor: UIColor?
   private var _backgroundStrokeWidth: CGFloat = 0
   private var _backgroundCornerRadius: CGFloat = 0
 
   private var _underlineStyle: CTUnderlineStyle = .init(rawValue: 0)
-  private var _underlineColor: DTColor?
+  private var _underlineColor: UIColor?
 
   private var _beforeContent: String?
   private var _linkGUID: String?
@@ -48,15 +48,15 @@ open class HTMLElement: HTMLParserNode {
 
   private var _shadows: [Any]?
 
-  private var _displayStyle: DTHTMLElementDisplayStyle = .inline
-  private var _floatStyle: DTHTMLElementFloatStyle = .none
-  private var _clearStyle: DTHTMLElementClearStyle = .none
+  private var _displayStyle: CMKHTMLElementDisplayStyle = .inline
+  private var _floatStyle: CMKHTMLElementFloatStyle = .none
+  private var _clearStyle: CMKHTMLElementClearStyle = .none
 
   internal var _isColorInherited: Bool = false
   internal var _preserveNewlines: Bool = false
   internal var _containsAppleConvertedSpace: Bool = false
 
-  private var _fontVariant: DTHTMLElementFontVariant = .normal
+  private var _fontVariant: CMKHTMLElementFontVariant = .normal
 
   internal var _textScale: CGFloat = 0
   internal var _size: CGSize = .zero
@@ -101,7 +101,7 @@ open class HTMLElement: HTMLParserNode {
 
   /// Factory method that creates the appropriate element subclass for the given
   /// tag name, and installs attributes and creation-time options.
-  public class func element(
+  class func element(
     name: String, attributes: [String: String]?, options: [String: Any]?
   ) -> HTMLElement {
     let lowercaseName = name.lowercased()
@@ -128,14 +128,14 @@ open class HTMLElement: HTMLParserNode {
   }
 
   /// Internal initializer with options (for subclasses that need it).
-  open func initializeWithOptions(_ options: [String: Any]?) {
+  func initializeWithOptions(_ options: [String: Any]?) {
     // base class does nothing with options
   }
 
   // MARK: - Creating Attributed Strings
 
   /// The dictionary of Core Text attributes for creating an NSAttributedString representation.
-  open func attributesForAttributedStringRepresentation() -> NSDictionary {
+  func attributesForAttributedStringRepresentation() -> NSDictionary {
     let tmpDict = NSMutableDictionary()
 
     // add text attachment
@@ -151,12 +151,12 @@ open class HTMLElement: HTMLParserNode {
       tmpDict[NSAttributedString.Key.attachment] = textAttachment
 
       // remember original paragraphSpacing
-      tmpDict[NSAttributedString.Key(rawValue: DTAttachmentParagraphSpacingAttribute)] = NSNumber(
+      tmpDict[NSAttributedString.Key(rawValue: CMKAttachmentParagraphSpacingAttribute)] = NSNumber(
         value: Double(self.paragraphStyle.paragraphSpacing))
 
       // a floated attachment is taken out of the flow during layout
       if _floatStyle != .none {
-        tmpDict[NSAttributedString.Key(rawValue: DTFloatStyleAttribute)] = NSNumber(
+        tmpDict[NSAttributedString.Key(rawValue: CMKFloatStyleAttribute)] = NSNumber(
           value: _floatStyle.rawValue)
       }
     }
@@ -193,15 +193,15 @@ open class HTMLElement: HTMLParserNode {
 
     // add hyperlink
     if let link = _link {
-      tmpDict[NSAttributedString.Key(rawValue: DTLinkAttribute)] = link
+      tmpDict[NSAttributedString.Key(rawValue: CMKLinkAttribute)] = link
       if let linkGUID = _linkGUID {
-        tmpDict[NSAttributedString.Key(rawValue: DTGUIDAttribute)] = linkGUID
+        tmpDict[NSAttributedString.Key(rawValue: CMKGUIDAttribute)] = linkGUID
       }
     }
 
     // add anchor
     if let anchorName = _anchorName {
-      tmpDict[NSAttributedString.Key(rawValue: DTAnchorAttribute)] = anchorName
+      tmpDict[NSAttributedString.Key(rawValue: CMKAnchorAttribute)] = anchorName
     }
 
     // add strikeout if applicable
@@ -250,7 +250,7 @@ open class HTMLElement: HTMLParserNode {
         #else
           s.shadowOffset = (dict["Offset"] as? NSValue)?.sizeValue ?? .zero
         #endif
-        s.shadowColor = dict["Color"] as? DTColor
+        s.shadowColor = dict["Color"] as? UIColor
         s.shadowBlurRadius = CGFloat((dict["Blur"] as? NSNumber)?.floatValue ?? 0)
         return s
       }
@@ -259,10 +259,10 @@ open class HTMLElement: HTMLParserNode {
         // Single shadow: use native .shadow so CTRunDraw handles it
         tmpDict[NSAttributedString.Key.shadow] = nsShadows[0]
       } else if nsShadows.count > 1 {
-        // Multiple shadows: only set DTShadowsAttribute so CTRunDraw
+        // Multiple shadows: only set CMKShadowsAttribute so CTRunDraw
         // doesn't draw its own shadow that would conflict with our
         // multi-shadow rendering.
-        tmpDict[NSAttributedString.Key(rawValue: DTShadowsAttribute)] = nsShadows
+        tmpDict[NSAttributedString.Key(rawValue: CMKShadowsAttribute)] = nsShadows
       }
     }
 
@@ -271,12 +271,12 @@ open class HTMLElement: HTMLParserNode {
     }
 
     if _headerLevel != 0 {
-      tmpDict[NSAttributedString.Key(rawValue: DTHeaderLevelAttribute)] = NSNumber(
+      tmpDict[NSAttributedString.Key(rawValue: CMKHeaderLevelAttribute)] = NSNumber(
         value: _headerLevel)
     }
 
     if _clearStyle != .none {
-      tmpDict[NSAttributedString.Key(rawValue: DTClearFloatsAttribute)] = NSNumber(
+      tmpDict[NSAttributedString.Key(rawValue: CMKClearFloatsAttribute)] = NSNumber(
         value: _clearStyle.rawValue)
     }
 
@@ -284,21 +284,21 @@ open class HTMLElement: HTMLParserNode {
     // `CoreTextParagraphStyle.nsParagraphStyle()`), so no separate attribute write.
 
     if let textBlocks = _paragraphStyle?.textBlocks {
-      tmpDict[NSAttributedString.Key(rawValue: DTTextBlocksAttribute)] = textBlocks
+      tmpDict[NSAttributedString.Key(rawValue: CMKTextBlocksAttribute)] = textBlocks
     }
 
     if let backgroundStrokeColor = _backgroundStrokeColor {
-      tmpDict[NSAttributedString.Key(rawValue: DTBackgroundStrokeColorAttribute)] =
+      tmpDict[NSAttributedString.Key(rawValue: CMKBackgroundStrokeColorAttribute)] =
         backgroundStrokeColor.cgColor
     }
 
     if _backgroundStrokeWidth != 0 {
-      tmpDict[NSAttributedString.Key(rawValue: DTBackgroundStrokeWidthAttribute)] = NSNumber(
+      tmpDict[NSAttributedString.Key(rawValue: CMKBackgroundStrokeWidthAttribute)] = NSNumber(
         value: Double(_backgroundStrokeWidth))
     }
 
     if _backgroundCornerRadius != 0 {
-      tmpDict[NSAttributedString.Key(rawValue: DTBackgroundCornerRadiusAttribute)] = NSNumber(
+      tmpDict[NSAttributedString.Key(rawValue: CMKBackgroundCornerRadiusAttribute)] = NSNumber(
         value: Double(_backgroundCornerRadius))
     }
 
@@ -311,7 +311,7 @@ open class HTMLElement: HTMLParserNode {
   }
 
   /// Whether this element still requires output.
-  open func needsOutput() -> Bool {
+  func needsOutput() -> Bool {
     _outputLock.lock()
     defer { _outputLock.unlock() }
 
@@ -353,13 +353,13 @@ open class HTMLElement: HTMLParserNode {
         val = kept.joined(separator: " ")
       }
 
-      attributedString.dtct_addHTMLAttribute(
+      attributedString.cmk_addHTMLAttribute(
         key, value: val, range: entireString, replaceExisting: false)
     }
   }
 
   /// Creates an NSAttributedString that represents the receiver including all its children.
-  open func attributedString() -> NSAttributedString? {
+  func attributedString() -> NSAttributedString? {
     _outputLock.lock()
     defer { _outputLock.unlock() }
 
@@ -389,8 +389,8 @@ open class HTMLElement: HTMLParserNode {
         // if previous node was inline and this child is block-ish, need a newline
         if let prev = previousChild, prev.displayStyle == .inline, oneChild.displayStyle != .inline {
           // trim off whitespace suffix
-          while tmpString.dt_hasSuffixCharacter(
-            from: NSCharacterSet.dt_ignorableWhitespaceCharacterSet)
+          while tmpString.cmk_hasSuffixCharacter(
+            from: NSCharacterSet.cmk_ignorableWhitespaceCharacterSet)
           {
             tmpString.deleteCharacters(in: NSRange(location: tmpString.length - 1, length: 1))
           }
@@ -403,8 +403,8 @@ open class HTMLElement: HTMLParserNode {
         if var ns = nodeString {
           if !oneChild._containsAppleConvertedSpace {
             // we already have a white space in the string so far
-            if tmpString.dt_hasSuffixCharacter(
-              from: NSCharacterSet.dt_ignorableWhitespaceCharacterSet)
+            if tmpString.cmk_hasSuffixCharacter(
+              from: NSCharacterSet.cmk_ignorableWhitespaceCharacterSet)
             {
               let charactersToIgnore = CharacterSet(charactersIn: " \n\t")
               let mutableNS = ns.mutableCopy() as! NSMutableAttributedString
@@ -412,17 +412,17 @@ open class HTMLElement: HTMLParserNode {
               // Strip leading whitespace in place rather than rebuilding the
               // attributed string on every iteration (which is O(N) per char).
               while mutableNS.length > 0
-                && mutableNS.dt_hasPrefixCharacter(from: charactersToIgnore)
+                && mutableNS.cmk_hasPrefixCharacter(from: charactersToIgnore)
               {
                 let field =
                   mutableNS.attribute(
-                    NSAttributedString.Key(rawValue: DTFieldAttribute), at: 0, effectiveRange: nil)
+                    NSAttributedString.Key(rawValue: CMKFieldAttribute), at: 0, effectiveRange: nil)
                   as? String
-                if field == DTListPrefixField { break }
+                if field == CMKListPrefixField { break }
 
                 let isHR =
                   (mutableNS.attribute(
-                    NSAttributedString.Key(rawValue: DTHorizontalRuleStyleAttribute), at: 0,
+                    NSAttributedString.Key(rawValue: CMKHorizontalRuleStyleAttribute), at: 0,
                     effectiveRange: nil) as? NSNumber)?.boolValue ?? false
                 if isHR { break }
 
@@ -460,7 +460,7 @@ open class HTMLElement: HTMLParserNode {
       if self.name != "html" && self.name != "body" {
         if !tmpString.string.hasSuffix("\n") {
           if tmpString.length > 0 {
-            tmpString.dtct_appendEndOfParagraph()
+            tmpString.cmk_appendEndOfParagraph()
           } else {
             let attributedString = NSAttributedString(string: "\n", attributes: attributes)
             tmpString.append(attributedString)
@@ -500,17 +500,17 @@ open class HTMLElement: HTMLParserNode {
     // floated block) keep their own value
     if _textAttachment == nil && _floatStyle != .none && tmpString.length > 0 {
       _addAttributeToUnmarkedRanges(
-        DTFloatStyleAttribute, value: NSNumber(value: _floatStyle.rawValue), of: tmpString)
+        CMKFloatStyleAttribute, value: NSNumber(value: _floatStyle.rawValue), of: tmpString)
 
       if _size.width > 0 {
         _addAttributeToUnmarkedRanges(
-          DTFloatWidthAttribute, value: NSNumber(value: Double(_size.width)), of: tmpString)
+          CMKFloatWidthAttribute, value: NSNumber(value: Double(_size.width)), of: tmpString)
       }
     }
 
     if _clearStyle != .none && tmpString.length > 0 {
       _addAttributeToUnmarkedRanges(
-        DTClearFloatsAttribute, value: NSNumber(value: _clearStyle.rawValue), of: tmpString)
+        CMKClearFloatsAttribute, value: NSNumber(value: _clearStyle.rawValue), of: tmpString)
     }
 
     return tmpString
@@ -592,7 +592,7 @@ open class HTMLElement: HTMLParserNode {
   }
 
   /// Applies the style information contained in a styles dictionary to the receiver.
-  open func applyStyles(_ styles: [String: Any]) {
+  func applyStyles(_ styles: [String: Any]) {
     guard !styles.isEmpty else { return }
     _styles = styles
 
@@ -645,12 +645,12 @@ open class HTMLElement: HTMLParserNode {
 
     // color
     if let color = styles["color"] as? String {
-      self.textColor = DTColorCreateWithHTMLName(color)
+      self.textColor = CMKColorCreateWithHTMLName(color)
     }
 
     // background-color
     if let bgColor = styles["background-color"] as? String {
-      self.backgroundColor = DTColorCreateWithHTMLName(bgColor)
+      self.backgroundColor = CMKColorCreateWithHTMLName(bgColor)
     }
 
     // float
@@ -765,7 +765,7 @@ open class HTMLElement: HTMLParserNode {
     }
 
     if let decorationColor = styles["text-decoration-color"] as? String {
-      self.underlineColor = DTColorCreateWithHTMLName(decorationColor.lowercased())
+      self.underlineColor = CMKColorCreateWithHTMLName(decorationColor.lowercased())
     }
 
     // text-align
@@ -876,7 +876,7 @@ open class HTMLElement: HTMLParserNode {
 
     // border
     if let borderColor = styles["border-color"] as? String {
-      self.backgroundStrokeColor = DTColorCreateWithHTMLName(borderColor)
+      self.backgroundStrokeColor = CMKColorCreateWithHTMLName(borderColor)
     }
     if let bw = (styles["border-width"] as? String)?.lowercased() as NSString? {
       _backgroundStrokeWidth = CGFloat(bw.floatValue)
@@ -977,9 +977,9 @@ open class HTMLElement: HTMLParserNode {
     }
   }
 
-  /// Creates a `DTTextList` to match the CSS styles.
-  open func listStyle() -> DTTextList {
-    let style = DTTextList(styles: _styles ?? [:])
+  /// Creates a `CMKTextList` to match the CSS styles.
+  func listStyle() -> CMKTextList {
+    let style = CMKTextList(styles: _styles ?? [:])
 
     if let startingIndex = self.attributes?["start"], let value = Int(startingIndex) {
       style.startingItemNumber = value
@@ -991,12 +991,12 @@ open class HTMLElement: HTMLParserNode {
   // MARK: - Working with HTML Attributes
 
   /// Retrieves an attribute with a given key.
-  open func attributeForKey(_ key: String) -> String? {
+  func attributeForKey(_ key: String) -> String? {
     return self.attributes?[key]
   }
 
   /// HTML attributes to ignore for custom attributes.
-  open class var attributesToIgnoreForCustomAttributesAttribute: Set<String> {
+  class var attributesToIgnoreForCustomAttributesAttribute: Set<String> {
     return [
       "style", "dir", "align", "src", "href", "color", "face", "size", "name", "height", "width",
       "colspan", "rowspan", "valign", "bgcolor", "cellpadding", "cellspacing", "border",
@@ -1009,19 +1009,19 @@ open class HTMLElement: HTMLParserNode {
   }
 
   /// CSS class names that should not be serialized as custom HTML attributes.
-  open var CSSClassNamesToIgnoreForCustomAttributes: Set<String>? {
+  var CSSClassNamesToIgnoreForCustomAttributes: Set<String>? {
     get { return _CSSClassNamesToIgnoreForCustomAttributes }
     set { _CSSClassNamesToIgnoreForCustomAttributes = newValue }
   }
 
   /// Swift-native setter for the CSS class names that should not be serialized as
   /// custom HTML attributes.
-  public func setCSSClassNamesToIgnoreForCustomAttributes(_ names: Set<String>) {
+  func setCSSClassNamesToIgnoreForCustomAttributes(_ names: Set<String>) {
     _CSSClassNamesToIgnoreForCustomAttributes = names
   }
 
   /// Copies and inherits relevant attributes from the given parent element.
-  open func inheritAttributes(from element: HTMLElement) {
+  func inheritAttributes(from element: HTMLElement) {
     _fontDescriptor = element.fontDescriptor.copy() as? CoreTextFontDescriptor
     _paragraphStyle = element.paragraphStyle.copy() as? CoreTextParagraphStyle
 
@@ -1059,7 +1059,7 @@ open class HTMLElement: HTMLParserNode {
   }
 
   /// Interprets the tag attributes for e.g. writing direction.
-  open func interpretAttributes() {
+  func interpretAttributes() {
     guard self.attributes != nil else { return }
 
     // transfer Apple Converted Space tag
@@ -1091,17 +1091,17 @@ open class HTMLElement: HTMLParserNode {
 
   // MARK: - Properties
 
-  open var fontDescriptor: CoreTextFontDescriptor {
+  var fontDescriptor: CoreTextFontDescriptor {
     get { return _fontDescriptor ?? CoreTextFontDescriptor() }
     set { _fontDescriptor = newValue }
   }
 
-  open var paragraphStyle: CoreTextParagraphStyle {
+  var paragraphStyle: CoreTextParagraphStyle {
     get { return _paragraphStyle ?? CoreTextParagraphStyle() }
     set { _paragraphStyle = newValue }
   }
 
-  open var textAttachment: TextAttachment? {
+  var textAttachment: TextAttachment? {
     get { return _textAttachment }
     set {
       newValue?.verticalAlignment = _textAttachmentAlignment
@@ -1110,7 +1110,7 @@ open class HTMLElement: HTMLParserNode {
     }
   }
 
-  open var link: URL? {
+  var link: URL? {
     get { return _link }
     set {
       _linkGUID = UUID().uuidString
@@ -1119,12 +1119,12 @@ open class HTMLElement: HTMLParserNode {
     }
   }
 
-  open var anchorName: String? {
+  var anchorName: String? {
     get { return _anchorName }
     set { _anchorName = newValue }
   }
 
-  open var textColor: DTColor? {
+  var textColor: UIColor? {
     get { return _textColor }
     set {
       _textColor = newValue
@@ -1132,95 +1132,95 @@ open class HTMLElement: HTMLParserNode {
     }
   }
 
-  open var backgroundColor: DTColor? {
+  var backgroundColor: UIColor? {
     get { return _backgroundColor }
     set { _backgroundColor = newValue }
   }
 
-  open var backgroundStrokeColor: DTColor? {
+  var backgroundStrokeColor: UIColor? {
     get { return _backgroundStrokeColor }
     set { _backgroundStrokeColor = newValue }
   }
 
-  open var backgroundStrokeWidth: CGFloat {
+  var backgroundStrokeWidth: CGFloat {
     get { return _backgroundStrokeWidth }
     set { _backgroundStrokeWidth = newValue }
   }
 
-  open var backgroundCornerRadius: CGFloat {
+  var backgroundCornerRadius: CGFloat {
     get { return _backgroundCornerRadius }
     set { _backgroundCornerRadius = newValue }
   }
 
-  open var pTextIndent: CGFloat {
+  var pTextIndent: CGFloat {
     get { return _pTextIndent }
     set { _pTextIndent = newValue }
   }
 
-  open var letterSpacing: CGFloat {
+  var letterSpacing: CGFloat {
     get { return _letterSpacing }
     set { _letterSpacing = newValue }
   }
 
-  open var beforeContent: String? {
+  var beforeContent: String? {
     get { return _beforeContent }
     set { _beforeContent = newValue }
   }
 
-  open var shadows: [Any]? {
+  var shadows: [Any]? {
     get { return _shadows }
     set { _shadows = newValue }
   }
 
-  open var underlineStyle: CTUnderlineStyle {
+  var underlineStyle: CTUnderlineStyle {
     get { return _underlineStyle }
     set { _underlineStyle = newValue }
   }
 
-  open var underlineColor: DTColor? {
+  var underlineColor: UIColor? {
     get { return _underlineColor }
     set { _underlineColor = newValue }
   }
 
-  open var strikeOut: Bool {
+  var strikeOut: Bool {
     get { return _strikeOut }
     set { _strikeOut = newValue }
   }
 
-  open var superscriptStyle: Int {
+  var superscriptStyle: Int {
     get { return _superscriptStyle }
     set { _superscriptStyle = newValue }
   }
 
-  open var headerLevel: Int {
+  var headerLevel: Int {
     get { return _headerLevel }
     set { _headerLevel = newValue }
   }
 
-  open var displayStyle: DTHTMLElementDisplayStyle {
+  var displayStyle: CMKHTMLElementDisplayStyle {
     get { return _displayStyle }
     set { _displayStyle = newValue }
   }
 
-  open var floatStyle: DTHTMLElementFloatStyle {
+  var floatStyle: CMKHTMLElementFloatStyle {
     return _floatStyle
   }
 
-  open var clearStyle: DTHTMLElementClearStyle {
+  var clearStyle: CMKHTMLElementClearStyle {
     return _clearStyle
   }
 
-  open var isColorInherited: Bool {
+  var isColorInherited: Bool {
     get { return _isColorInherited }
     set { _isColorInherited = newValue }
   }
 
-  open var preserveNewlines: Bool {
+  var preserveNewlines: Bool {
     get { return _preserveNewlines }
     set { _preserveNewlines = newValue }
   }
 
-  open var fontVariant: DTHTMLElementFontVariant {
+  var fontVariant: CMKHTMLElementFontVariant {
     get {
       if _fontVariant == .inherit {
         return self.parentElement()?.fontVariant ?? .normal
@@ -1230,7 +1230,7 @@ open class HTMLElement: HTMLParserNode {
     set { _fontVariant = newValue }
   }
 
-  open var currentTextSize: CGFloat {
+  var currentTextSize: CGFloat {
     get {
       if _currentTextSize == 0, let parent = self.parentElement() {
         return parent.currentTextSize
@@ -1240,37 +1240,37 @@ open class HTMLElement: HTMLParserNode {
     set { _currentTextSize = newValue }
   }
 
-  open var textScale: CGFloat {
+  var textScale: CGFloat {
     get { return _textScale }
     set { _textScale = newValue }
   }
 
-  open var size: CGSize {
+  var size: CGSize {
     get { return _size }
     set { _size = newValue }
   }
 
-  open var margins: UIEdgeInsets {
+  var margins: UIEdgeInsets {
     get { return _margins }
     set { _margins = newValue }
   }
 
-  open var padding: UIEdgeInsets {
+  var padding: UIEdgeInsets {
     get { return _padding }
     set { _padding = newValue }
   }
 
-  open var containsAppleConvertedSpace: Bool {
+  var containsAppleConvertedSpace: Bool {
     get { return _containsAppleConvertedSpace }
     set { _containsAppleConvertedSpace = newValue }
   }
 
-  open var shouldProcessCustomHTMLAttributes: Bool {
+  var shouldProcessCustomHTMLAttributes: Bool {
     get { return _shouldProcessCustomHTMLAttributes }
     set { _shouldProcessCustomHTMLAttributes = newValue }
   }
 
-  open var didOutput: Bool {
+  var didOutput: Bool {
     get {
       _outputLock.lock()
       defer { _outputLock.unlock() }
@@ -1283,7 +1283,7 @@ open class HTMLElement: HTMLParserNode {
     }
   }
 
-  override open var attributes: [String: String]? {
+  override var attributes: [String: String]? {
     didSet {
       _updateSizeFromAttributes()
     }
@@ -1297,11 +1297,11 @@ open class HTMLElement: HTMLParserNode {
   }
 
   /// Returns the parent element.
-  open func parentElement() -> HTMLElement? {
+  func parentElement() -> HTMLElement? {
     return self.parentNode as? HTMLElement
   }
 }
 
-// UIEdgeInsets typealias for macOS is defined in NSCoder+DTCompatibility.swift
+// UIEdgeInsets typealias for macOS is defined in NSCoder+CMKCompatibility.swift
 
 #endif

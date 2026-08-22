@@ -8,7 +8,7 @@ import Foundation
   /// Creates a CTFont from a UIFont
   /// - Parameter font: The UIFont
   /// - Returns: The matching CTFont
-  public func DTCTFontCreateWithUIFont(_ font: UIFont) -> CTFont {
+  func CMKCTFontCreateWithUIFont(_ font: UIFont) -> CTFont {
     return CTFontCreateWithName(font.fontName as CFString, font.pointSize, nil)
   }
 #elseif canImport(AppKit)
@@ -16,7 +16,7 @@ import Foundation
 #endif
 
 /// Converts an NSLineBreakMode into CoreText line truncation type
-public func DTCTLineTruncationTypeFromNSLineBreakMode(_ lineBreakMode: NSLineBreakMode)
+func CMKCTLineTruncationTypeFromNSLineBreakMode(_ lineBreakMode: NSLineBreakMode)
   -> CTLineTruncationType
 {
   switch lineBreakMode {
@@ -32,28 +32,28 @@ public func DTCTLineTruncationTypeFromNSLineBreakMode(_ lineBreakMode: NSLineBre
 /// Rounds the passed value according to the specified content scale.
 ///
 /// With contentScale 1 the results are identical to roundf, with Retina content scale 2 the results are multiples of 0.5.
-public func DTRoundWithContentScale(_ value: CGFloat, _ contentScale: CGFloat) -> CGFloat {
+func CMKRoundWithContentScale(_ value: CGFloat, _ contentScale: CGFloat) -> CGFloat {
   return (value * contentScale).rounded() / contentScale
 }
 
 /// Rounds up the passed value according to the specified content scale.
 ///
 /// With contentScale 1 the results are identical to ceilf, with Retina content scale 2 the results are multiples of 0.5.
-public func DTCeilWithContentScale(_ value: CGFloat, _ contentScale: CGFloat) -> CGFloat {
+func CMKCeilWithContentScale(_ value: CGFloat, _ contentScale: CGFloat) -> CGFloat {
   return ceil(value * contentScale) / contentScale
 }
 
 /// Rounds down the passed value according to the specified content scale.
 ///
 /// With contentScale 1 the results are identical to floorf, with Retina content scale 2 the results are multiples of 0.5.
-public func DTFloorWithContentScale(_ value: CGFloat, _ contentScale: CGFloat) -> CGFloat {
+func CMKFloorWithContentScale(_ value: CGFloat, _ contentScale: CGFloat) -> CGFloat {
   return floor(value * contentScale) / contentScale
 }
 
 // MARK: - Alignment Conversion
 
 /// Converts from NSTextAlignment to CTTextAlignment
-public func DTNSTextAlignmentToCTTextAlignment(_ nsTextAlignment: NSTextAlignment)
+func CMKNSTextAlignmentToCTTextAlignment(_ nsTextAlignment: NSTextAlignment)
   -> CTTextAlignment
 {
   switch nsTextAlignment {
@@ -73,7 +73,7 @@ public func DTNSTextAlignmentToCTTextAlignment(_ nsTextAlignment: NSTextAlignmen
 }
 
 /// Converts from CTTextAlignment to NSTextAlignment
-public func DTNSTextAlignmentFromCTTextAlignment(_ ctTextAlignment: CTTextAlignment)
+func CMKNSTextAlignmentFromCTTextAlignment(_ ctTextAlignment: CTTextAlignment)
   -> NSTextAlignment
 {
   switch ctTextAlignment {

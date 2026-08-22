@@ -1,7 +1,7 @@
 import UIKit
 import CommonMark
 
-/// DTCoreText HTML 示例详情页:全屏 MarkdownView 渲染完整 HTML 文件。
+/// CMKCoreText HTML 示例详情页:全屏 MarkdownView 渲染完整 HTML 文件。
 final class HtmlSnippetDetailViewController: UIViewController {
 
     private let file: String

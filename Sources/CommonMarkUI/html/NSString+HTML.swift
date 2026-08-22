@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 //
 //  NSString+HTML.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 1/9/11.
 //  Copyright 2011 Drobnik.com. All rights reserved.
@@ -166,12 +166,12 @@ private func isWhitespace(_ c: unichar) -> Bool {
 extension String {
 
   /// True when the receiver is empty or contains only whitespace characters.
-  public var isIgnorableWhitespace: Bool {
-    return trimmingCharacters(in: NSCharacterSet.dt_ignorableWhitespaceCharacterSet).isEmpty
+  var isIgnorableWhitespace: Bool {
+    return trimmingCharacters(in: NSCharacterSet.cmk_ignorableWhitespaceCharacterSet).isEmpty
   }
 
   /// True when the receiver contains only digits and the `.` character.
-  public var isNumericOnly: Bool {
+  var isNumericOnly: Bool {
     for byte in utf8 {
       if (byte < UInt8(ascii: "0") || byte > UInt8(ascii: "9")) && byte != UInt8(ascii: ".") {
         return false
@@ -182,7 +182,7 @@ extension String {
 
   /// Returns a copy of the receiver with all runs of whitespace collapsed to a single
   /// space character (U+0020).
-  public func normalizingWhitespace() -> String {
+  func normalizingWhitespace() -> String {
     let stringLength = utf16.count
     guard stringLength > 0 else { return "" }
 
@@ -210,7 +210,7 @@ extension String {
 
   /// Returns a copy of the receiver with non-ASCII characters replaced by their HTML
   /// entity references (named entities where available, numeric references otherwise).
-  public func addingHTMLEntities() -> String {
+  func addingHTMLEntities() -> String {
     var tmpString = ""
     let codeUnits = utf16
 
@@ -243,7 +243,7 @@ extension String {
 
   /// Returns a copy of the receiver with HTML entity references replaced by their
   /// Unicode character equivalents.
-  public func replacingHTMLEntities() -> String {
+  func replacingHTMLEntities() -> String {
     let scanner = Foundation.Scanner(string: self)
     scanner.charactersToBeSkipped = nil
 
@@ -297,7 +297,7 @@ extension String {
   /// Replaces runs of two or more spaces with alternating non-breaking and regular
   /// spaces wrapped in an `Apple-converted-space` span (matching Web-Kit's clipboard
   /// serialization).
-  public func addingAppleConvertedSpace() -> String {
+  func addingAppleConvertedSpace() -> String {
     var output = ""
     let scanner = Foundation.Scanner(string: self)
     scanner.charactersToBeSkipped = nil
@@ -336,8 +336,8 @@ extension String {
   }
 
   /// Returns a copy of the receiver with non-ASCII characters percent-encoded.
-  public func encodingNonASCIICharacters() -> String {
-    return addingPercentEncoding(withAllowedCharacters: NSCharacterSet.dt_ASCIICharacterSet)
+  func encodingNonASCIICharacters() -> String {
+    return addingPercentEncoding(withAllowedCharacters: NSCharacterSet.cmk_ASCIICharacterSet)
       ?? self
   }
 }

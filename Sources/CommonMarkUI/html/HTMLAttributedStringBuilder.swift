@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 //
 //  HTMLAttributedStringBuilder.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 21.01.12.
 //  Copyright (c) 2012 Drobnik.com. All rights reserved.
@@ -11,7 +11,9 @@
 
 import CoreGraphics
 import Foundation
+#if !COCOAPODS
 import CommonMark
+#endif
 import os.log
 
 #if canImport(CoreText)
@@ -25,19 +27,19 @@ import os.log
 #endif
 
 private let logger = Logger(
-  subsystem: "com.cocoanetics.DTCoreText", category: "HTMLAttributedStringBuilder")
+  subsystem: "com.commonmarkswift.CommonMarkUI", category: "HTMLAttributedStringBuilder")
 
 
 /// Callback invoked just before an ``HTMLElement`` is flushed (converted to
 /// an attributed string and appended to the output). The callback receives the
 /// element and may modify it before it is written, e.g. to adjust attributes
 /// or suppress output.
-public typealias HTMLAttributedStringBuilderWillFlushCallback = @Sendable (HTMLElement) -> Void
+typealias HTMLAttributedStringBuilderWillFlushCallback = @Sendable (HTMLElement) -> Void
 
 // MARK: - Builder
 
 /// Builds an `NSAttributedString` from an HTML document.
-public final class HTMLAttributedStringBuilder: @unchecked Sendable {
+final class HTMLAttributedStringBuilder: @unchecked Sendable {
 
   private final class SyncResultBox: @unchecked Sendable {
     var result: NSAttributedString?
@@ -54,18 +56,18 @@ public final class HTMLAttributedStringBuilder: @unchecked Sendable {
   // MARK: - Public Properties
 
   /// Whether to preserve the document node tree after generation.
-  public var shouldKeepDocumentNodeTree = false
+  var shouldKeepDocumentNodeTree = false
 
   /// A callback executed whenever content is about to be flushed to the
   /// output string. The callback receives the ``HTMLElement`` that is about
   /// to be converted to an attributed string and may modify it before it is
   /// written.
-  public var willFlushCallback: HTMLAttributedStringBuilderWillFlushCallback?
+  var willFlushCallback: HTMLAttributedStringBuilderWillFlushCallback?
 
   // MARK: - Init
 
   /// Creates a builder from HTML data.
-  public init?(html data: Data, options: [String: Any]?) {
+  init?(html data: Data, options: [String: Any]?) {
     self.data = data
     self.options = options ?? [:]
 
@@ -83,7 +85,7 @@ public final class HTMLAttributedStringBuilder: @unchecked Sendable {
   // MARK: - Async API (preferred)
 
   /// Generates the attributed string asynchronously.
-  public func generatedAttributedString() async -> NSAttributedString? {
+  func generatedAttributedString() async -> NSAttributedString? {
     if let cachedResult { return cachedResult }
     guard !data.isEmpty else { return nil }
 
@@ -109,7 +111,7 @@ public final class HTMLAttributedStringBuilder: @unchecked Sendable {
 
   /// Generates and returns the attributed string from the HTML.
   /// Blocks the calling thread. Prefer the async version for Swift callers.
-  public func generatedAttributedString() -> NSAttributedString? {
+  func generatedAttributedString() -> NSAttributedString? {
     if let cachedResult { return cachedResult }
 
     let semaphore = DispatchSemaphore(value: 0)
@@ -132,7 +134,7 @@ public final class HTMLAttributedStringBuilder: @unchecked Sendable {
   }
 
   /// Aborts the current parsing operation.
-  public func abortParsing() {
+  func abortParsing() {
     parser.abortParsing()
   }
 }

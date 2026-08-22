@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 //
 //  NSMutableString+HTML.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 2011.
 //  Copyright 2011 Drobnik.com. All rights reserved.
@@ -15,7 +15,7 @@ extension NSMutableString {
 
   /// Removes trailing whitespace characters (space, tab, newlines, vertical tab, form feed, NEL) from the receiver.
   @objc
-  public func removeTrailingWhitespace() {
+  func removeTrailingWhitespace() {
     let len = length
     guard len > 0 else { return }
 

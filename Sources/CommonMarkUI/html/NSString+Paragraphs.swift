@@ -13,7 +13,7 @@ extension NSString {
   ///   - parBegIndex: An optional output parameter that is filled with the beginning index of the extended range
   ///   - parEndIndex: An optional output parameter that is filled with the ending index of the extended range
   /// - Returns: The extended string range
-  @objc public func rangeOfParagraphsContaining(
+  @objc func rangeOfParagraphsContaining(
     _ range: NSRange, parBegIndex: UnsafeMutablePointer<UInt>?,
     parEndIndex: UnsafeMutablePointer<UInt>?
   ) -> NSRange {
@@ -35,7 +35,7 @@ extension NSString {
   /// to be a first character of a new paragraph.
   /// - Parameter index: The index to examine
   /// - Returns: true if the given index is the first character of a new paragraph
-  @objc public func indexIsAtBeginningOfParagraph(_ index: UInt) -> Bool {
+  @objc func indexIsAtBeginningOfParagraph(_ index: UInt) -> Bool {
     // index zero is beginning of first paragraph
     if index == 0 {
       return true
@@ -52,14 +52,14 @@ extension NSString {
   /// Returns the string range of the paragraph at the given index.
   /// - Parameter index: The index to inspect
   /// - Returns: The string range of the paragraph
-  @objc public func rangeOfParagraph(at index: UInt) -> NSRange {
+  @objc func rangeOfParagraph(at index: UInt) -> NSRange {
     return rangeOfParagraphsContaining(
       NSRange(location: Int(index), length: 1), parBegIndex: nil, parEndIndex: nil)
   }
 
   /// Counts the number of paragraphs in the receiver.
   /// - Returns: The number of newline characters in the receiver
-  @objc public func numberOfParagraphs() -> UInt {
+  @objc func numberOfParagraphs() -> UInt {
     var count: UInt = 0
 
     for i in 0..<length {

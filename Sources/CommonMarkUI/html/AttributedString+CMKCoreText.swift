@@ -13,58 +13,58 @@ import Foundation
 
 // MARK: - Attribute Keys
 
-/// Attribute keys for DTCoreText custom attributes, bridging them into Swift's
+/// Attribute keys for CMKCoreText custom attributes, bridging them into Swift's
 /// `AttributedString` system so they survive an `NSAttributedString` → `AttributedString`
 /// conversion.
 
-public enum DTAttachmentParagraphSpacingKey: AttributedStringKey {
-  public typealias Value = Double
-  public static let name = DTAttachmentParagraphSpacingAttribute
+enum CMKAttachmentParagraphSpacingKey: AttributedStringKey {
+  typealias Value = Double
+  static let name = CMKAttachmentParagraphSpacingAttribute
 }
 
-public enum DTLinkHighlightColorKey: AttributedStringKey {
-  public typealias Value = DTColor
-  public static let name = DTLinkHighlightColorAttribute
+enum CMKLinkHighlightColorKey: AttributedStringKey {
+  typealias Value = UIColor
+  static let name = CMKLinkHighlightColorAttribute
 }
 
-public enum DTAnchorKey: AttributedStringKey {
-  public typealias Value = String
-  public static let name = DTAnchorAttribute
+enum CMKAnchorKey: AttributedStringKey {
+  typealias Value = String
+  static let name = CMKAnchorAttribute
 }
 
-public enum DTGUIDKey: AttributedStringKey {
-  public typealias Value = String
-  public static let name = DTGUIDAttribute
+enum CMKGUIDKey: AttributedStringKey {
+  typealias Value = String
+  static let name = CMKGUIDAttribute
 }
 
-public enum DTHeaderLevelKey: AttributedStringKey {
-  public typealias Value = Int
-  public static let name = DTHeaderLevelAttribute
+enum CMKHeaderLevelKey: AttributedStringKey {
+  typealias Value = Int
+  static let name = CMKHeaderLevelAttribute
 }
 
-public enum DTShadowsKey: AttributedStringKey {
-  public typealias Value = NSArray
-  public static let name = DTShadowsAttribute
+enum CMKShadowsKey: AttributedStringKey {
+  typealias Value = NSArray
+  static let name = CMKShadowsAttribute
 }
 
-public enum DTHorizontalRuleStyleKey: AttributedStringKey {
-  public typealias Value = Bool
-  public static let name = DTHorizontalRuleStyleAttribute
+enum CMKHorizontalRuleStyleKey: AttributedStringKey {
+  typealias Value = Bool
+  static let name = CMKHorizontalRuleStyleAttribute
 }
 
 /// The text blocks containing a run, outermost first — plain ``TextBlock`` for padded
 /// or backgrounded blocks, ``TextTableBlock`` for table cells.
-public enum DTTextBlocksKey: ObjectiveCConvertibleAttributedStringKey {
-  public typealias Value = [TextBlock]
-  public typealias ObjectiveCValue = NSArray
+enum CMKTextBlocksKey: ObjectiveCConvertibleAttributedStringKey {
+  typealias Value = [TextBlock]
+  typealias ObjectiveCValue = NSArray
 
-  public static let name = DTTextBlocksAttribute
+  static let name = CMKTextBlocksAttribute
 
-  public static func objectiveCValue(for value: [TextBlock]) throws -> NSArray {
+  static func objectiveCValue(for value: [TextBlock]) throws -> NSArray {
     return value as NSArray
   }
 
-  public static func value(for object: NSArray) throws -> [TextBlock] {
+  static func value(for object: NSArray) throws -> [TextBlock] {
     guard let blocks = object as? [TextBlock] else {
       throw CocoaError(.coderInvalidValue)
     }
@@ -72,75 +72,75 @@ public enum DTTextBlocksKey: ObjectiveCConvertibleAttributedStringKey {
   }
 }
 
-public enum DTFieldKey: AttributedStringKey {
-  public typealias Value = String
-  public static let name = DTFieldAttribute
+enum CMKFieldKey: AttributedStringKey {
+  typealias Value = String
+  static let name = CMKFieldAttribute
 }
 
-public enum DTCustomAttributesKey: AttributedStringKey {
-  public typealias Value = NSDictionary
-  public static let name = DTCustomAttributesAttribute
+enum CMKCustomAttributesKey: AttributedStringKey {
+  typealias Value = NSDictionary
+  static let name = CMKCustomAttributesAttribute
 }
 
-public enum DTAscentMultiplierKey: AttributedStringKey {
-  public typealias Value = Double
-  public static let name = DTAscentMultiplierAttribute
+enum CMKAscentMultiplierKey: AttributedStringKey {
+  typealias Value = Double
+  static let name = CMKAscentMultiplierAttribute
 }
 
-public enum DTBackgroundStrokeColorKey: AttributedStringKey {
-  public typealias Value = DTColor
-  public static let name = DTBackgroundStrokeColorAttribute
+enum CMKBackgroundStrokeColorKey: AttributedStringKey {
+  typealias Value = UIColor
+  static let name = CMKBackgroundStrokeColorAttribute
 }
 
-public enum DTBackgroundStrokeWidthKey: AttributedStringKey {
-  public typealias Value = Double
-  public static let name = DTBackgroundStrokeWidthAttribute
+enum CMKBackgroundStrokeWidthKey: AttributedStringKey {
+  typealias Value = Double
+  static let name = CMKBackgroundStrokeWidthAttribute
 }
 
-public enum DTBackgroundCornerRadiusKey: AttributedStringKey {
-  public typealias Value = Double
-  public static let name = DTBackgroundCornerRadiusAttribute
+enum CMKBackgroundCornerRadiusKey: AttributedStringKey {
+  typealias Value = Double
+  static let name = CMKBackgroundCornerRadiusAttribute
 }
 
 // MARK: - Attribute Scope
 
-/// The DTCoreText attribute scope, containing all custom attributes plus the
+/// The CMKCoreText attribute scope, containing all custom attributes plus the
 /// standard UIKit (or AppKit) and SwiftUI scopes.
-public struct DTCoreTextAttributes: AttributeScope {
-  public let attachmentParagraphSpacing: DTAttachmentParagraphSpacingKey
-  public let linkHighlightColor: DTLinkHighlightColorKey
-  public let anchor: DTAnchorKey
-  public let guid: DTGUIDKey
-  public let headerLevel: DTHeaderLevelKey
-  public let shadows: DTShadowsKey
-  public let horizontalRuleStyle: DTHorizontalRuleStyleKey
-  public let textBlocks: DTTextBlocksKey
-  public let field: DTFieldKey
-  public let customAttributes: DTCustomAttributesKey
-  public let ascentMultiplier: DTAscentMultiplierKey
-  public let backgroundStrokeColor: DTBackgroundStrokeColorKey
-  public let backgroundStrokeWidth: DTBackgroundStrokeWidthKey
-  public let backgroundCornerRadius: DTBackgroundCornerRadiusKey
+struct CMKCoreTextAttributes: AttributeScope {
+  let attachmentParagraphSpacing: CMKAttachmentParagraphSpacingKey
+  let linkHighlightColor: CMKLinkHighlightColorKey
+  let anchor: CMKAnchorKey
+  let guid: CMKGUIDKey
+  let headerLevel: CMKHeaderLevelKey
+  let shadows: CMKShadowsKey
+  let horizontalRuleStyle: CMKHorizontalRuleStyleKey
+  let textBlocks: CMKTextBlocksKey
+  let field: CMKFieldKey
+  let customAttributes: CMKCustomAttributesKey
+  let ascentMultiplier: CMKAscentMultiplierKey
+  let backgroundStrokeColor: CMKBackgroundStrokeColorKey
+  let backgroundStrokeWidth: CMKBackgroundStrokeWidthKey
+  let backgroundCornerRadius: CMKBackgroundCornerRadiusKey
 
   #if canImport(UIKit)
-    public let uiKit: AttributeScopes.UIKitAttributes
+    let uiKit: AttributeScopes.UIKitAttributes
   #elseif canImport(AppKit)
-    public let appKit: AttributeScopes.AppKitAttributes
+    let appKit: AttributeScopes.AppKitAttributes
   #endif
 
   #if canImport(SwiftUI)
-    public let swiftUI: AttributeScopes.SwiftUIAttributes
+    let swiftUI: AttributeScopes.SwiftUIAttributes
   #endif
 }
 
-public extension AttributeScopes {
-  /// DTCoreText custom attributes, including standard UIKit/AppKit and SwiftUI scopes.
-  var dtCoreText: DTCoreTextAttributes.Type { DTCoreTextAttributes.self }
+extension AttributeScopes {
+  /// CMKCoreText custom attributes, including standard UIKit/AppKit and SwiftUI scopes.
+  var cmkCoreText: CMKCoreTextAttributes.Type { CMKCoreTextAttributes.self }
 }
 
-public extension AttributeDynamicLookup {
+extension AttributeDynamicLookup {
   subscript<T: AttributedStringKey>(
-    dynamicMember keyPath: KeyPath<DTCoreTextAttributes, T>
+    dynamicMember keyPath: KeyPath<CMKCoreTextAttributes, T>
   ) -> T {
     self[T.self]
   }
@@ -148,17 +148,17 @@ public extension AttributeDynamicLookup {
 
 // MARK: - Convenience Initializers
 
-public extension AttributedString {
+extension AttributedString {
 
-  /// Creates an `AttributedString` from HTML data, preserving all DTCoreText custom attributes.
+  /// Creates an `AttributedString` from HTML data, preserving all CMKCoreText custom attributes.
   ///
   /// Basic text styling (fonts, colors, links) renders natively in SwiftUI `Text`.
-  /// DTCoreText-specific attributes (text blocks, header levels, anchors, etc.) are preserved
+  /// CMKCoreText-specific attributes (text blocks, header levels, anchors, etc.) are preserved
   /// in the attribute runs for custom view implementations.
   ///
   /// - Parameters:
   ///   - htmlData: The HTML content as `Data`.
-  ///   - options: DTCoreText builder options (e.g. base URL, default font, stylesheet).
+  ///   - options: CMKCoreText builder options (e.g. base URL, default font, stylesheet).
   /// - Throws: `CocoaError(.fileReadCorruptFile)` if parsing fails.
   init(htmlData data: Data, options: [String: Any] = [:]) throws {
     guard let nsAttributedString = NSAttributedString(
@@ -167,14 +167,14 @@ public extension AttributedString {
       throw CocoaError(.fileReadCorruptFile)
     }
 
-    self = try AttributedString(nsAttributedString, including: \.dtCoreText)
+    self = try AttributedString(nsAttributedString, including: \.cmkCoreText)
   }
 
   /// Creates an `AttributedString` from HTML data asynchronously, with cancellation support.
   ///
   /// - Parameters:
   ///   - htmlData: The HTML content as `Data`.
-  ///   - options: DTCoreText builder options.
+  ///   - options: CMKCoreText builder options.
   /// - Throws: `CocoaError(.fileReadCorruptFile)` if parsing fails, `CancellationError` if cancelled.
   init(htmlData data: Data, options: [String: Any] = [:]) async throws {
     guard let builder = HTMLAttributedStringBuilder(html: data, options: options) else {
@@ -185,7 +185,7 @@ public extension AttributedString {
       throw CocoaError(.fileReadCorruptFile)
     }
 
-    self = try AttributedString(nsAttributedString, including: \.dtCoreText)
+    self = try AttributedString(nsAttributedString, including: \.cmkCoreText)
   }
 }
 

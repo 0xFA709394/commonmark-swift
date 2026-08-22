@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 import Foundation
 
-public enum DTHTMLElementFloatStyle: UInt, Sendable {
+enum CMKHTMLElementFloatStyle: UInt, Sendable {
   /// The element does not float
   case none = 0
   /// The element should float left-aligned

@@ -3,10 +3,8 @@ import Foundation
 
 #if canImport(UIKit)
   import UIKit
-  public typealias DTColor = UIColor
 #elseif canImport(AppKit)
   import AppKit
-  public typealias DTColor = NSColor
 #endif
 
 // MARK: - Private Helpers
@@ -22,7 +20,7 @@ private func _integerValueFromHexString(_ hexString: String) -> UInt {
 /// Creates a color from a CSS hex string (3 or 6 characters, without '#').
 /// - Parameter hexString: A CSS hexadecimal color string of length 6 or 3.
 /// - Returns: A color generated from the hexadecimal string with alpha 1.0, or nil if invalid.
-public func DTColorCreateWithHexString(_ hexString: String) -> DTColor? {
+func CMKColorCreateWithHexString(_ hexString: String) -> UIColor? {
   guard hexString.count == 6 || hexString.count == 3 else {
     return nil
   }
@@ -43,7 +41,7 @@ public func DTColorCreateWithHexString(_ hexString: String) -> DTColor? {
   let blue = CGFloat(blueValue) / maxValue
 
   #if canImport(UIKit)
-    return DTColor(red: red, green: green, blue: blue, alpha: 1.0)
+    return UIColor(red: red, green: green, blue: blue, alpha: 1.0)
   #else
     return NSColor(deviceRed: red, green: green, blue: blue, alpha: 1.0)
   #endif
@@ -53,9 +51,9 @@ public func DTColorCreateWithHexString(_ hexString: String) -> DTColor? {
 /// Also accepts CSS '#' hexadecimal colors, 'rgba()', and 'rgb()'.
 /// - Parameter name: The CSS color string.
 /// - Returns: A color representing the name, or nil if unrecognized.
-public func DTColorCreateWithHTMLName(_ name: String) -> DTColor? {
+func CMKColorCreateWithHTMLName(_ name: String) -> UIColor? {
   if name.hasPrefix("#") {
-    return DTColorCreateWithHexString(String(name.dropFirst()))
+    return CMKColorCreateWithHexString(String(name.dropFirst()))
   }
 
   if name.hasPrefix("rgba") {
@@ -72,7 +70,7 @@ public func DTColorCreateWithHTMLName(_ name: String) -> DTColor? {
     let alpha = CGFloat((components[3].trimmingCharacters(in: .whitespaces) as NSString).floatValue)
 
     #if canImport(UIKit)
-      return DTColor(red: red, green: green, blue: blue, alpha: alpha)
+      return UIColor(red: red, green: green, blue: blue, alpha: alpha)
     #else
       return NSColor(deviceRed: red, green: green, blue: blue, alpha: alpha)
     #endif
@@ -91,7 +89,7 @@ public func DTColorCreateWithHTMLName(_ name: String) -> DTColor? {
       CGFloat((components[2].trimmingCharacters(in: .whitespaces) as NSString).floatValue) / 255.0
 
     #if canImport(UIKit)
-      return DTColor(red: red, green: green, blue: blue, alpha: 1.0)
+      return UIColor(red: red, green: green, blue: blue, alpha: 1.0)
     #else
       return NSColor(deviceRed: red, green: green, blue: blue, alpha: 1.0)
     #endif
@@ -101,13 +99,13 @@ public func DTColorCreateWithHTMLName(_ name: String) -> DTColor? {
     return nil
   }
 
-  return DTColorCreateWithHexString(hexString)
+  return CMKColorCreateWithHexString(hexString)
 }
 
 /// Returns a hexadecimal string representation of a color.
 /// - Parameter color: The color to convert.
 /// - Returns: A CSS hexadecimal string (e.g. "ff0000"), or nil for unsupported color spaces.
-public func DTHexStringFromDTColor(_ color: DTColor) -> String? {
+func CMKHexStringFromUIColor(_ color: UIColor) -> String? {
   let cgColor = color.cgColor
 
   let count = cgColor.numberOfComponents

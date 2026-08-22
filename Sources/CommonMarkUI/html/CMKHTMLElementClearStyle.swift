@@ -3,7 +3,7 @@ import Foundation
 
 /// The sides on which an element does not allow earlier floated content,
 /// from the CSS `clear` property.
-public enum DTHTMLElementClearStyle: UInt, Sendable {
+enum CMKHTMLElementClearStyle: UInt, Sendable {
   /// The element is not moved below floated content
   case none = 0
   /// The element begins below left-floated content

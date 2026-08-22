@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 //
 //  NSAttributedString+HTML.swift
-//  DTCoreText
+//  CMKCoreText
 //
 //  Created by Oliver Drobnik on 1/9/11.
 //  Copyright 2011 Drobnik.com. All rights reserved.
@@ -15,7 +15,7 @@ extension NSAttributedString {
 
   /// Creates an attributed string from HTML data.
   @objc(initWithHTMLData:documentAttributes:)
-  public convenience init?(
+  convenience init?(
     htmlData data: Data, documentAttributes: AutoreleasingUnsafeMutablePointer<NSDictionary?>?
   ) {
     self.init(htmlData: data, options: [:], documentAttributes: documentAttributes)
@@ -23,7 +23,7 @@ extension NSAttributedString {
 
   /// Creates an attributed string from HTML data with a base URL.
   @objc(initWithHTMLData:baseURL:documentAttributes:)
-  public convenience init?(
+  convenience init?(
     htmlData data: Data, baseURL: URL?,
     documentAttributes: AutoreleasingUnsafeMutablePointer<NSDictionary?>?
   ) {
@@ -36,7 +36,7 @@ extension NSAttributedString {
 
   /// Creates an attributed string from HTML data with options.
   @objc(initWithHTMLData:options:documentAttributes:)
-  public convenience init?(
+  convenience init?(
     htmlData data: Data, options: [String: Any],
     documentAttributes: AutoreleasingUnsafeMutablePointer<NSDictionary?>?
   ) {

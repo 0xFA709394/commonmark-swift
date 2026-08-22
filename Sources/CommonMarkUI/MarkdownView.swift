@@ -105,6 +105,13 @@ import CommonMarkExtYAMLFrontMatter
     private let embeddedViewManager = EmbeddedViewManager()
     private var lastRenderedWidth: CGFloat = 0
 
+    /// 异步渲染开关:为 true 时,html/markdown 解析与 attributed string 构建在后台线程,
+    /// 结果回主线程应用,不阻塞主线程。默认 false(同步,设置后 attributedText 立即可用)。
+    @objc public var rendersAsynchronously: Bool = false
+
+    /// 代际守卫:异步渲染完成时若已有更新渲染则丢弃。
+    private var renderGeneration = 0
+
     public override init(frame: CGRect, textContainer: NSTextContainer?) {
         super.init(frame: frame, textContainer: textContainer)
         commonInit()
@@ -208,6 +215,31 @@ import CommonMarkExtYAMLFrontMatter
     }
 
     private func renderMarkdown() {
+        if rendersAsynchronously {
+            renderGeneration += 1
+            let generation = renderGeneration
+            let markdownSnapshot = markdown
+            let styleSnapshot = style
+            let width = effectiveContentWidth()
+            Task.detached(priority: .userInitiated) { [weak self] in
+                let document = Self.parser.parse(markdownSnapshot)
+                let result = AttributedStringRenderer(style: styleSnapshot, contentWidth: width)
+                    .renderResult(document)
+                await MainActor.run {
+                    guard let self, generation == self.renderGeneration else { return }
+                    self.lastRenderedWidth = width
+                    self.attributedText = result.string
+                    self.embeddedContents = result.embeddedContents
+                    self.embeddedViewManager.install(contents: result.embeddedContents, in: self) { [weak self] content in
+                        guard let self else { return UIView() }
+                        return self.makeEmbeddedView(for: content)
+                    }
+                    HTMLRemoteImageLoader.loadRemoteImages(in: self, loader: self.imageLoader)
+                }
+            }
+            return
+        }
+
         let document = Self.parser.parse(markdown)
         lastRenderedWidth = effectiveContentWidth()
         let result = AttributedStringRenderer(style: style, contentWidth: lastRenderedWidth)
@@ -237,6 +269,36 @@ import CommonMarkExtYAMLFrontMatter
         // 约束图片等附件不超过文本宽度(行为对齐 CMKCoreText demo)
         options[CMKMaxImageSize] = NSValue(
             cgSize: CGSize(width: effectiveContentWidth(), height: 100_000))
+
+        if rendersAsynchronously {
+            renderGeneration += 1
+            let generation = renderGeneration
+            let htmlSnapshot = html
+            Task.detached(priority: .userInitiated) { [weak self] in
+                var produced: NSAttributedString?
+                if let data = htmlSnapshot.data(using: .utf8),
+                    let builder = HTMLAttributedStringBuilder(html: data, options: options),
+                    let rendered = await builder.generatedAttributedString()
+                {
+                    let final = NSMutableAttributedString(attributedString: rendered)
+                    HTMLAttachmentLinkInjector.inject(into: final)
+                    produced = final
+                }
+                await MainActor.run {
+                    guard let self, generation == self.renderGeneration else { return }
+                    if let produced {
+                        self.attributedText = produced
+                    } else {
+                        self.attributedText = NSAttributedString(
+                            string: self.html,
+                            attributes: [.font: self.style.bodyFont, .foregroundColor: self.style.textColor])
+                    }
+                    HTMLRemoteImageLoader.loadRemoteImages(in: self, loader: self.imageLoader)
+                }
+            }
+            return
+        }
+
         guard let data = html.data(using: .utf8),
             let builder = HTMLAttributedStringBuilder(html: data, options: options),
             let rendered = builder.generatedAttributedString()

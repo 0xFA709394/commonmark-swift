@@ -136,7 +136,7 @@ final class AttributedStringRenderer: AbstractVisitor {
 
     /// 行内容含 HTML 的段落/标题:序列化为 HTML 后由 builder 构建;失败回退原生路径。
     private func renderInlineContentAsHtml(_ parent: Node) {
-        let html = HtmlInlineSerializer.serialize(childrenOf: parent)
+        let html = HtmlInlineSerializer.serialize(childrenOf: parent, footnoteNumbers: footnoteNumbers)
         guard let data = html.data(using: .utf8),
             let builder = HTMLAttributedStringBuilder(html: data, options: htmlOptions()),
             let rendered = builder.generatedAttributedString()

@@ -70,7 +70,7 @@ import Foundation
 #endif
 
 /// Thread-safe image cache shared across all `ImageTextAttachment` instances.
-private let imageCache: SendableCache<NSString, DTImage> = .init()
+private let imageCache: SendableCache<NSString, UIImage> = .init()
 
 /// Sendable wrapper around NSCache, which is thread-safe but lacks Sendable conformance.
 private final class SendableCache<Key: AnyObject, Value: AnyObject>: @unchecked Sendable {
@@ -80,34 +80,34 @@ private final class SendableCache<Key: AnyObject, Value: AnyObject>: @unchecked 
 }
 
 /// A specialized subclass in the TextAttachment class cluster to represent an embedded image.
-@objc(DTImageTextAttachment)
-open class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttachmentHTMLPersistence
+@objc(CMKImageTextAttachment)
+class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttachmentHTMLPersistence
 {
 
-  private var _image: DTImage?
+  private var _image: UIImage?
 
   // MARK: - NSCoding
 
-  public required init?(coder aDecoder: NSCoder) {
+  required init?(coder aDecoder: NSCoder) {
     super.init(coder: aDecoder)
-    _image = aDecoder.decodeObject(forKey: "image") as? DTImage
+    _image = aDecoder.decodeObject(forKey: "image") as? UIImage
   }
 
-  open override func encode(with aCoder: NSCoder) {
+  override func encode(with aCoder: NSCoder) {
     super.encode(with: aCoder)
     aCoder.encode(_image, forKey: "image")
   }
 
-  public override init(data contentData: Data?, ofType uti: String?) {
+  override init(data contentData: Data?, ofType uti: String?) {
     super.init(data: contentData, ofType: uti)
   }
 
-  @objc public init(image: DTImage) {
+  @objc init(image: UIImage) {
     super.init(data: nil, ofType: nil)
     self.image = image
   }
 
-  open override func configured(with element: HTMLElement, options: [String: Any]?) -> Self {
+  override func configured(with element: HTMLElement, options: [String: Any]?) -> Self {
     let result = super.configured(with: element, options: options)
     result._decodeImage(from: element, options: options)
     return result
@@ -145,7 +145,7 @@ open class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttac
 
         // if we have image data, get the default display size
         if let decodedData = decodedData {
-          var decodedImage = DTImage(data: decodedData)
+          var decodedImage = UIImage(data: decodedData)
 
           // we don't know the content scale from such images, need to infer it from size in style
           if let stylesStr = element.attributes?["style"] {
@@ -173,7 +173,7 @@ open class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttac
 
                 if scale >= 2.0 && scale <= 5.0 {
                   #if canImport(UIKit)
-                    decodedImage = DTImage(
+                    decodedImage = UIImage(
                       cgImage: currentImage.cgImage!, scale: scale,
                       orientation: currentImage.imageOrientation)
                   #else
@@ -255,7 +255,7 @@ open class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttac
             }
           #endif
           if checkImage == nil {
-            checkImage = DTImage(contentsOfFile: contentURL.path)
+            checkImage = UIImage(contentsOfFile: contentURL.path)
           }
         }
 
@@ -291,7 +291,7 @@ open class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttac
     return nil
   }
 
-  private func _updateSizes(from image: DTImage) {
+  private func _updateSizes(from image: UIImage) {
     // set original size if there is none set yet
     if _originalSize.equalTo(.zero) {
       _originalSize = image.size
@@ -326,7 +326,7 @@ open class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttac
   // MARK: - Alternative Representations
 
   /// Returns a data URL representation (base64 PNG) of the image.
-  @objc open func dataURLRepresentation() -> String? {
+  @objc func dataURLRepresentation() -> String? {
     guard let image = self.image else { return nil }
 
     guard let data = image.dataForPNGRepresentation() else { return nil }
@@ -337,13 +337,13 @@ open class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttac
 
   // MARK: - TextAttachmentDrawing
 
-  @objc open func draw(in rect: CGRect, context: CGContext) {
+  @objc func draw(in rect: CGRect, context: CGContext) {
     self.image?.draw(in: rect)
   }
 
   // MARK: - TextAttachmentHTMLPersistence
 
-  @objc open func stringByEncodingAsHTML() -> String {
+  @objc func stringByEncodingAsHTML() -> String {
     var retString = ""
     var urlString: String?
 
@@ -421,7 +421,7 @@ open class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttac
 
   // MARK: - Properties
 
-  @objc open override var image: DTImage? {
+  @objc override var image: UIImage? {
     get {
       if _image == nil {
         if let contentURL = contentURL {
@@ -429,11 +429,18 @@ open class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttac
 
           // only local files can be loaded into cache
           if cachedImage == nil && contentURL.isFileURL {
-            cachedImage = DTImage(contentsOfFile: contentURL.path)
+            cachedImage = UIImage(contentsOfFile: contentURL.path)
 
             if let cachedImage = cachedImage {
               imageCache.setObject(cachedImage, forKey: contentURL.absoluteString as NSString)
             }
+          }
+
+          if cachedImage == nil && !contentURL.isFileURL {
+            // 远程图:本期不接 loader,返回加载前占位(#2 接入后替换)
+            let size = (displaySize.width > 0 && displaySize.height > 0) ? displaySize : _originalSize
+            return AttachmentPlaceholder.image(
+              size: size, icon: "photo", tint: .secondaryLabel, label: nil)
           }
 
           return cachedImage
@@ -451,7 +458,7 @@ open class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttac
     }
   }
 
-  @objc open override var displaySize: CGSize {
+  @objc override var displaySize: CGSize {
     get { return super.displaySize }
     set { super.displaySize = newValue }
   }

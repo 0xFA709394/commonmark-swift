@@ -66,5 +66,12 @@ final class AttachmentPlaceholderTests: XCTestCase {
         XCTAssertNotNil(att)
         XCTAssertNotNil(att?.image, "object attachment has no placeholder image")
     }
+
+    func testRemoteImageShowsPlaceholderBeforeLoad() {
+        let att = attachment(in: #"<img width="80" height="60" src="https://example.com/remote.png">"#)
+        XCTAssertNotNil(att)
+        // 远程图片本期不加载,但应有占位图(非 nil),尺寸跟随 displaySize
+        XCTAssertNotNil(att?.image, "remote image has no placeholder before load")
+    }
 }
 #endif

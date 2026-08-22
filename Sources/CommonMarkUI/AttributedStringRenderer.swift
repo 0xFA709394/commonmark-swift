@@ -382,7 +382,12 @@ final class AttributedStringRenderer: AbstractVisitor {
         attributeStack = []
         pendingMarkerStart = nil
         isRenderingFragment = true
-        visitChildren(parent)
+        if containsHtmlInline(parent) {
+            // 表格 cell 等行内片段含 HtmlInline 时走 HTML 路径,否则字面显示标签
+            renderInlineContentAsHtml(parent)
+        } else {
+            visitChildren(parent)
+        }
         isRenderingFragment = false
         let fragment = output
         output = savedOutput

@@ -102,6 +102,15 @@ import CommonMarkExtYAMLFrontMatter
 
     /// 当前渲染结果中的嵌入内容(内部;测试可访问)。
     private(set) var embeddedContents: [EmbeddedContent] = []
+
+    /// 渲染结果中的表格模型(按文档顺序;只读,供检查与测试)。
+    @objc public var renderedTableModels: [MarkdownTableModel] {
+        embeddedContents.compactMap {
+            if case .table(let model) = $0.kind { return model }
+            return nil
+        }
+    }
+
     private let embeddedViewManager = EmbeddedViewManager()
     private var lastRenderedWidth: CGFloat = 0
 

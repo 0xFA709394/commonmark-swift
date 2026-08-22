@@ -197,6 +197,7 @@ import CommonMarkExtYAMLFrontMatter
             CMKDefaultFontSize: Double(style.bodyFont.pointSize),
             CMKDefaultTextColor: style.textColor,
             CMKDefaultLinkColor: style.linkColor,
+            CMKDefaultLinkHighlightColor: style.linkHighlightColor,
             NSBaseURLDocumentOption: Bundle.main.resourceURL as Any,
             CMKWillFlushBlockCallBack: flushTallAttachments as HTMLAttributedStringBuilderWillFlushCallback,
         ]

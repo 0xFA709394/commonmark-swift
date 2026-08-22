@@ -104,6 +104,7 @@ final class AttributedStringRenderer: AbstractVisitor {
             CMKDefaultFontSize: Double(currentFont.pointSize),
             CMKDefaultTextColor: currentAttributes[.foregroundColor] ?? style.textColor,
             CMKDefaultLinkColor: style.linkColor,
+            CMKDefaultLinkHighlightColor: style.linkHighlightColor,
             NSBaseURLDocumentOption: Bundle.main.resourceURL as Any,
             // 约束图片等附件不超过文本宽度(行为对齐 MarkdownView.html 路径)
             CMKMaxImageSize: NSValue(cgSize: CGSize(width: max(contentWidth, 1), height: 100_000)),

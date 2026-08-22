@@ -1,11 +1,12 @@
 #if canImport(UIKit)
 import Foundation
+import UIKit
 
 /// A specialized subclass in the TextAttachment class cluster to represent an embedded video.
-@objc(DTVideoTextAttachment)
-open class VideoTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
+@objc(CMKVideoTextAttachment)
+class VideoTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
 
-  open override func configured(with element: HTMLElement, options: [String: Any]?) -> Self {
+  override func configured(with element: HTMLElement, options: [String: Any]?) -> Self {
     let result = super.configured(with: element, options: options)
 
     // get base URL
@@ -20,9 +21,25 @@ open class VideoTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
     return result
   }
 
+  // MARK: - 占位图(UITextView 路径)
+
+  private var _placeholderImage: UIImage?
+
+  override var image: UIImage? {
+    get {
+      if let img = _placeholderImage { return img }
+      let img = AttachmentPlaceholder.image(
+        size: (displaySize.width > 0 && displaySize.height > 0) ? displaySize : _originalSize,
+        icon: "play.fill", tint: .secondaryLabel, label: "VIDEO")
+      _placeholderImage = img
+      return img
+    }
+    set { super.image = newValue }
+  }
+
   // MARK: - TextAttachmentHTMLPersistence
 
-  @objc open func stringByEncodingAsHTML() -> String {
+  @objc func stringByEncodingAsHTML() -> String {
     var retString = "<video"
 
     if let contentURL = contentURL {

@@ -29,5 +29,42 @@ final class AttachmentPlaceholderTests: XCTestCase {
         XCTAssertNotNil(img)
         XCTAssertGreaterThan(img!.size.width, 0)
     }
+
+    // MARK: - 子类占位图
+
+    private func attachment(in html: String) -> NSTextAttachment? {
+        let view = MarkdownView(frame: CGRect(x: 0, y: 0, width: 390, height: 800), textContainer: nil)
+        view.html = html
+        guard let text = view.attributedText else { return nil }
+        var found: NSTextAttachment?
+        text.enumerateAttribute(.attachment, in: NSRange(location: 0, length: text.length)) { value, _, stop in
+            if let att = value as? NSTextAttachment {
+                found = att
+                stop.pointee = true
+            }
+        }
+        return found
+    }
+
+    func testVideoAttachmentHasPlaceholderImage() {
+        let att = attachment(in: #"<video width="320" height="240" src="https://example.com/v.mp4"></video>"#)
+        XCTAssertNotNil(att)
+        XCTAssertNotNil(att?.image, "video attachment has no placeholder image")
+        let bounds = att?.attachmentBounds(
+            for: nil, proposedLineFragment: .zero, glyphPosition: .zero, characterIndex: 0) ?? .zero
+        XCTAssertEqual(bounds.size, CGSize(width: 320, height: 240))
+    }
+
+    func testIframeAttachmentHasPlaceholderImage() {
+        let att = attachment(in: #"<iframe width="640" height="360" src="https://youtube.com/embed/x"></iframe>"#)
+        XCTAssertNotNil(att)
+        XCTAssertNotNil(att?.image, "iframe attachment has no placeholder image")
+    }
+
+    func testObjectAttachmentHasPlaceholderImage() {
+        let att = attachment(in: #"<object width="100" height="50" src="https://example.com/o.swf"></object>"#)
+        XCTAssertNotNil(att)
+        XCTAssertNotNil(att?.image, "object attachment has no placeholder image")
+    }
 }
 #endif

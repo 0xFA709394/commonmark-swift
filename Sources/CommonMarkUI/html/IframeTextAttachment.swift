@@ -1,11 +1,12 @@
 #if canImport(UIKit)
 import Foundation
+import UIKit
 
 /// A specialized subclass in the TextAttachment class cluster to represent an IFRAME.
-@objc(DTIframeTextAttachment)
-open class IframeTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
+@objc(CMKIframeTextAttachment)
+class IframeTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
 
-  open override func configured(with element: HTMLElement, options: [String: Any]?) -> Self {
+  override func configured(with element: HTMLElement, options: [String: Any]?) -> Self {
     let result = super.configured(with: element, options: options)
 
     // get base URL
@@ -31,9 +32,25 @@ open class IframeTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
     return result
   }
 
+  // MARK: - 占位图(UITextView 路径)
+
+  private var _placeholderImage: UIImage?
+
+  override var image: UIImage? {
+    get {
+      if let img = _placeholderImage { return img }
+      let img = AttachmentPlaceholder.image(
+        size: (displaySize.width > 0 && displaySize.height > 0) ? displaySize : _originalSize,
+        icon: "link", tint: .secondaryLabel, label: "IFRAME")
+      _placeholderImage = img
+      return img
+    }
+    set { super.image = newValue }
+  }
+
   // MARK: - TextAttachmentHTMLPersistence
 
-  @objc open func stringByEncodingAsHTML() -> String {
+  @objc func stringByEncodingAsHTML() -> String {
     var retString = "<iframe"
 
     if let contentURL = contentURL {

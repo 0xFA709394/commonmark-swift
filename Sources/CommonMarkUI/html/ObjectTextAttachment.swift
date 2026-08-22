@@ -1,30 +1,31 @@
 #if canImport(UIKit)
 import Foundation
+import UIKit
 
 /// A specialized subclass in the TextAttachment class cluster to represent a generic object.
-@objc(DTObjectTextAttachment)
-open class ObjectTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
+@objc(CMKObjectTextAttachment)
+class ObjectTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
 
   /// The HTMLElement child nodes of the receiver. This array is only used for object tags at the moment.
-  @objc public var childNodes: [HTMLElement]?
+  @objc var childNodes: [HTMLElement]?
 
   // MARK: - NSCoding
 
-  public required init?(coder aDecoder: NSCoder) {
+  required init?(coder aDecoder: NSCoder) {
     super.init(coder: aDecoder)
     // childNodes are transient; they are not restored from an archive.
   }
 
-  open override func encode(with aCoder: NSCoder) {
+  override func encode(with aCoder: NSCoder) {
     super.encode(with: aCoder)
     // childNodes are transient; they are not written to an archive.
   }
 
-  public override init(data contentData: Data?, ofType uti: String?) {
+  override init(data contentData: Data?, ofType uti: String?) {
     super.init(data: contentData, ofType: uti)
   }
 
-  open override func configured(with element: HTMLElement, options: [String: Any]?) -> Self {
+  override func configured(with element: HTMLElement, options: [String: Any]?) -> Self {
     let result = super.configured(with: element, options: options)
 
     // get base URL
@@ -39,9 +40,25 @@ open class ObjectTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
     return result
   }
 
+  // MARK: - 占位图(UITextView 路径)
+
+  private var _placeholderImage: UIImage?
+
+  override var image: UIImage? {
+    get {
+      if let img = _placeholderImage { return img }
+      let img = AttachmentPlaceholder.image(
+        size: (displaySize.width > 0 && displaySize.height > 0) ? displaySize : _originalSize,
+        icon: "square.dashed", tint: .secondaryLabel, label: "OBJECT")
+      _placeholderImage = img
+      return img
+    }
+    set { super.image = newValue }
+  }
+
   // MARK: - TextAttachmentHTMLPersistence
 
-  @objc open func stringByEncodingAsHTML() -> String {
+  @objc func stringByEncodingAsHTML() -> String {
     var retString = "<object"
 
     if let contentURL = contentURL {

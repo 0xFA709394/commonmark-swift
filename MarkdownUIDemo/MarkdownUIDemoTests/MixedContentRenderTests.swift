@@ -107,4 +107,47 @@ final class MixedContentRenderTests: XCTestCase {
         let bg = s.attribute(.backgroundColor, at: range.location, effectiveRange: nil) as? UIColor
         XCTAssertNotNil(bg, "裸 <mark> 应有默认高亮背景")
     }
+    /// HTML 列表符号与内容间隔应紧凑(回归:textLists 元数据曾致 TextKit 把内容推到 ~250pt)。
+    func testHtmlListMarkerContentGapIsTight() {
+        let gap = Self.measureFirstListItemGap("<ol><li>first item</li></ol>")
+        XCTAssertNotNil(gap)
+        XCTAssertLessThan(gap!, 60, "有序列表符号-内容间隔应 < 60pt")
+    }
+
+    /// 入窗渲染 + 像素聚类,返回首个列表项的符号右缘到内容左缘的间隔(pt)。
+    private static func measureFirstListItemGap(_ html: String) -> CGFloat? {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 200))
+        let view = MarkdownView(frame: window.bounds)
+        window.addSubview(view)
+        window.makeKeyAndVisible()
+        view.html = html
+        view.setNeedsLayout()
+        let deadline = Date().addingTimeInterval(0.6)
+        while Date() < deadline { RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.02)) }
+        UIGraphicsBeginImageContextWithOptions(view.bounds.size, true, 1.0)
+        view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
+        let img = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+        guard let cg = img?.cgImage, let prov = cg.dataProvider, let raw = prov.data else { return nil }
+        let ptr = CFDataGetBytePtr(raw)!; let w = cg.width; let h = cg.height; let bpp = 4
+        func dark(_ x: Int, _ y: Int) -> Bool {
+            let off = y*w*bpp+x*bpp
+            return Int(ptr[off])+Int(ptr[off+1])+Int(ptr[off+2]) < 350
+        }
+        for y in 0..<h {
+            var xs: [Int] = []
+            for x in 0..<w where dark(x, y) { xs.append(x) }
+            guard xs.count > 3 else { continue }
+            var clusters: [[Int]] = []
+            for x in xs.sorted() {
+                if let last = clusters.last, let l = last.last, x - l <= 8 { clusters[clusters.count-1].append(x) }
+                else { clusters.append([x]) }
+            }
+            if clusters.count >= 2, let m = clusters.first, let c = clusters.dropFirst().first {
+                return CGFloat(c.first! - m.last!)
+            }
+            return nil
+        }
+        return nil
+    }
 }

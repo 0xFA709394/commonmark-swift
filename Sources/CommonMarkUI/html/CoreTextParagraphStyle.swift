@@ -318,12 +318,8 @@ class CoreTextParagraphStyle: NSObject, NSCopying {
       mps.defaultTabInterval = defaultTabInterval
     }
 
-    // Text lists — forward onto the native NSParagraphStyle so consumers see them
-    // where TextKit and Apple's own importer place them (the baked-in marker run
-    // is still the rendering mechanism, but the list metadata lives here).
-    if let textLists = textLists, !textLists.isEmpty {
-      mps.textLists = textLists
-    }
+    // Text lists — 不转发到输出 NSParagraphStyle:列表标记已由 tab 前缀自绘,TextKit 若再
+    // 读到 textLists 会叠加系统自己的列表缩进,把内容推到远超 tab 位的位置(巨隙 bug)。
 
     return mps
   }

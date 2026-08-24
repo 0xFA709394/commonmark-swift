@@ -9,6 +9,12 @@ public final class IdGenerator {
     /// Java: "[\\w\\-_]+" + UNICODE_CHARACTER_CLASS(NSRegularExpression/ICU 默认 Unicode 感知)
     private let allowedCharacters = try! NSRegularExpression(pattern: "[\\w\\-_]+")
     private var identityMap: [String: Int] = [:]
+    /// 已分配(已返回)的完整 id 集合,用于冲突重试。
+    ///
+    /// 偏差说明:Java 版只按规范化文本计数,`-N` 后缀结果不回填,导致
+    /// `# Header` / `# Header` / `# Header-1` 中后两个 id 都是 `header-1`;
+    /// Swift 版记录所有已分配 id,冲突时递增后缀重试,保证同一实例内 id 唯一。
+    private var assignedIds: Set<String> = []
     private let prefix: String
     private let suffix: String
     private let defaultIdentifier: String
@@ -41,13 +47,19 @@ public final class IdGenerator {
             normalizedIdentity = defaultIdentifier
         }
 
-        if let currentCount = identityMap[normalizedIdentity] {
-            identityMap[normalizedIdentity] = currentCount + 1
-            return prefix + normalizedIdentity + "-" + "\(currentCount)" + suffix
-        } else {
-            identityMap[normalizedIdentity] = 1
-            return prefix + normalizedIdentity + suffix
+        var count = identityMap[normalizedIdentity] ?? 0
+        var id =
+            count == 0
+            ? prefix + normalizedIdentity + suffix
+            : prefix + normalizedIdentity + "-" + "\(count)" + suffix
+        // 生成的 id 可能已被占用(例如后缀结果与显式标题文本冲突),递增后缀重试
+        while assignedIds.contains(id) {
+            count += 1
+            id = prefix + normalizedIdentity + "-" + "\(count)" + suffix
         }
+        identityMap[normalizedIdentity] = count + 1
+        assignedIds.insert(id)
+        return id
     }
 
     /// Assume we've been given a space separated text.

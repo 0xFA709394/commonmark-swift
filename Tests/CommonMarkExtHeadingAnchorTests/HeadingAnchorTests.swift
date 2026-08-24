@@ -35,12 +35,26 @@ final class HeadingAnchorTests: XCTestCase, RenderingTestCase {
     }
 
     func testExplicitHeaderCollision() {
+        // 偏差修复:第三个标题在 Java 中会生成与第二个重复的 "header-1";
+        // Swift 版保证同一次渲染内 id 唯一,冲突时递增后缀重试。
         assertRendering(
             "# Header\n# Header\n# Header-1\n",
             """
             <h1 id="header">Header</h1>
             <h1 id="header-1">Header</h1>
+            <h1 id="header-1-1">Header-1</h1>
+
+            """)
+    }
+
+    func testExplicitHeaderCollisionReverseOrder() {
+        // 显式标题先占用 "header-1" 时,后续重复标题的去重后缀必须跳过它
+        assertRendering(
+            "# Header-1\n# Header\n# Header\n",
+            """
             <h1 id="header-1">Header-1</h1>
+            <h1 id="header">Header</h1>
+            <h1 id="header-2">Header</h1>
 
             """)
     }

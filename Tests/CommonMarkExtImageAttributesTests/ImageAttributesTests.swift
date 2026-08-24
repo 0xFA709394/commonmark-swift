@@ -133,6 +133,50 @@ final class ImageAttributesTests: XCTestCase, RenderingTestCase {
         XCTAssertEqual(text.sourceSpans, [SourceSpan.of(0, 0, 0, 19)])
     }
 
+    func testRenderingTwiceDoesNotConsumeAst() {
+        // HTML 渲染不得修改 AST(不 unlink ImageAttributes 节点):
+        // 同一 AST 连续渲染两次,输出一致且都包含属性。
+        let document = Self.parser.parse("![text](/url.png){width=100 height=5}\n")
+        let expected = "<p><img src=\"/url.png\" alt=\"text\" width=\"100\" height=\"5\" /></p>\n"
+        XCTAssertEqual(Self.renderer.render(document), expected)
+        XCTAssertEqual(Self.renderer.render(document), expected)
+    }
+
+    func testImageAttributesNodeSurvivesHtmlRendering() {
+        let document = Self.parser.parse("![text](/url.png){width=100}\n")
+        _ = Self.renderer.render(document)
+        let paragraph = document.firstChild as! Paragraph
+        let image = paragraph.firstChild as! Image
+        XCTAssertTrue(image.lastChild is ImageAttributes)
+        XCTAssertEqual((image.lastChild as! ImageAttributes).attributes.get("width"), "100")
+    }
+
+    // MARK: - 其他渲染后端对 ImageAttributes 节点的行为(去掉 unlink 后节点留在 AST 中)
+    //
+    // ImageAttributes 是 CustomNode 子类,未在 Markdown/TextContent 渲染器注册
+    // (NodeRendererMap 按精确类型匹配),因此被静默跳过;节点本身没有子节点,
+    // 属性原文不会出现在输出中。以下测试记录该行为。
+
+    func testMarkdownRendererSkipsImageAttributesNode() {
+        let markdownRenderer = MarkdownRenderer.builder().build()
+        let document = Self.parser.parse("![text](/url.png){width=100 height=5}\n")
+        XCTAssertEqual(markdownRenderer.render(document), "![text](/url.png)\n")
+    }
+
+    func testTextContentRendererSkipsImageAttributesNode() {
+        let textRenderer = TextContentRenderer.builder().build()
+        let document = Self.parser.parse("![text](/url.png){width=100 height=5}\n")
+        XCTAssertEqual(textRenderer.render(document), "\"text\" (/url.png)")
+    }
+
+    func testHtmlThenMarkdownRenderingIsStable() {
+        // HTML 渲染(不再 unlink)之后再渲染 Markdown,行为与直接渲染 Markdown 一致
+        let markdownRenderer = MarkdownRenderer.builder().build()
+        let document = Self.parser.parse("![text](/url.png){width=100}\n")
+        _ = Self.renderer.render(document)
+        XCTAssertEqual(markdownRenderer.render(document), "![text](/url.png)\n")
+    }
+
     func render(_ source: String) -> String {
         Self.renderer.render(Self.parser.parse(source))
     }

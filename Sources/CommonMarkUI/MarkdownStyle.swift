@@ -2,7 +2,8 @@
 import UIKit
 
 /// MarkdownView 的渲染样式。成员均为 UIKit 值类型,Objective-C 可直接读写。
-@objc public final class MarkdownStyle: NSObject {
+/// 非线程安全:渲染期间请勿从其他线程修改;异步渲染通过 copy() 快照与主线程隔离。
+@objc public final class MarkdownStyle: NSObject, NSCopying {
 
     /// 正文字体。
     @objc public var bodyFont: UIFont
@@ -88,6 +89,36 @@ import UIKit
         checkboxCheckedImage = nil
         checkboxUncheckedImage = nil
         super.init()
+    }
+
+    /// 全部属性的值拷贝(渲染快照);异步渲染在后台线程只读快照,避免跨线程读写竞争。
+    /// 注:NSObject 的 copy(with:) 对 Swift 不可见,须由本类显式声明 NSCopying 才能成为 witness。
+    @objc public func copy(with zone: NSZone? = nil) -> Any {
+        let clone = MarkdownStyle()
+        clone.bodyFont = bodyFont
+        clone.headingFonts = headingFonts
+        clone.textColor = textColor
+        clone.secondaryTextColor = secondaryTextColor
+        clone.linkColor = linkColor
+        clone.linkHighlightColor = linkHighlightColor
+        clone.codeFont = codeFont
+        clone.codeBackgroundColor = codeBackgroundColor
+        clone.codeBlockCornerRadius = codeBlockCornerRadius
+        clone.quoteBarColor = quoteBarColor
+        clone.quoteIndent = quoteIndent
+        clone.paragraphSpacing = paragraphSpacing
+        clone.lineSpacing = lineSpacing
+        clone.tableBorderColor = tableBorderColor
+        clone.tableBorderWidth = tableBorderWidth
+        clone.tableCellPadding = tableCellPadding
+        clone.tableHeaderBackgroundColor = tableHeaderBackgroundColor
+        clone.imagePlaceholderColor = imagePlaceholderColor
+        clone.imageCornerRadius = imageCornerRadius
+        clone.imagePlaceholderHeight = imagePlaceholderHeight
+        clone.maxImageHeight = maxImageHeight
+        clone.checkboxCheckedImage = checkboxCheckedImage
+        clone.checkboxUncheckedImage = checkboxUncheckedImage
+        return clone
     }
 }
 #endif

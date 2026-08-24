@@ -7,6 +7,9 @@ public enum Characters {
 
     public static func find<S: CharSequenceLike>(_ c: Character, _ s: S, _ startIndex: Int) -> Int {
         let length = s.utf16Count
+        precondition(
+            startIndex >= 0 && startIndex <= length,
+            "startIndex \(startIndex) out of range, length: \(length)")
         for i in startIndex..<length {
             if s.charAt(i) == c {
                 return i
@@ -17,6 +20,9 @@ public enum Characters {
 
     public static func findLineBreak<S: CharSequenceLike>(_ s: S, _ startIndex: Int) -> Int {
         let length = s.utf16Count
+        precondition(
+            startIndex >= 0 && startIndex <= length,
+            "startIndex \(startIndex) out of range, length: \(length)")
         for i in startIndex..<length {
             switch s.charAt(i) {
             case "\n", "\r":
@@ -103,6 +109,11 @@ public enum Characters {
     }
 
     public static func skip<S: CharSequenceLike>(_ skip: Character, _ s: S, _ startIndex: Int, _ endIndex: Int) -> Int {
+        // startIndex > endIndex 时 stdlib Range 会以无意义错误信息崩溃;此处显式契约
+        // (Java 对应实现循环不执行、正常返回)。
+        precondition(
+            startIndex >= 0 && startIndex <= endIndex && endIndex <= s.utf16Count,
+            "invalid range [\(startIndex), \(endIndex)), length: \(s.utf16Count)")
         for i in startIndex..<endIndex {
             if s.charAt(i) != skip {
                 return i
@@ -122,6 +133,9 @@ public enum Characters {
     }
 
     public static func skipSpaceTab<S: CharSequenceLike>(_ s: S, _ startIndex: Int, _ endIndex: Int) -> Int {
+        precondition(
+            startIndex >= 0 && startIndex <= endIndex && endIndex <= s.utf16Count,
+            "invalid range [\(startIndex), \(endIndex)), length: \(s.utf16Count)")
         for i in startIndex..<endIndex {
             switch s.charAt(i) {
             case " ", "\t":

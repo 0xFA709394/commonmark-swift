@@ -234,8 +234,9 @@ public class CoreMarkdownNodeRenderer: AbstractVisitor, NodeRenderer {
                 + "\(orderedListHolder.number)" + orderedListHolder.delimiter
             orderedListHolder.number += 1
         } else {
-            // Java: IllegalStateException
-            preconditionFailure("Unknown list holder type: \(String(describing: listHolder))")
+            // 偏差说明:Java 此处抛 IllegalStateException;Swift 的 precondition 不可捕获,
+            // 对手工构造的 AST(孤儿 ListItem)过于激进,回退为 bullet marker 渲染。
+            marker = String(repeating: " ", count: markerIndent) + "-"
         }
         let contentIndent = listItem.contentIndent
         let spaces =
@@ -339,9 +340,11 @@ public class CoreMarkdownNodeRenderer: AbstractVisitor, NodeRenderer {
         if writer.isAtLineStart && !literal.isEmpty {
             let c = literal.charAt(0)
             switch c {
-            case "-":
+            case "-", "+":
                 // Would be ambiguous with a bullet list marker, escape
-                writer.raw("\\-")
+                // (`+` 同样是合法 bullet marker;Java 原版漏了 `+`,此处超越上游修复,
+                // 见 MarkdownRendererTests.testEscaping)
+                writer.raw("\\" + String(c))
                 literal = literal.utf16Substring(from: 1, to: literal.utf16Count)
             case "#":
                 // Would be ambiguous with an ATX heading, escape

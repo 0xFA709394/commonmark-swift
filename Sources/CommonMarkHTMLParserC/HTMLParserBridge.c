@@ -23,6 +23,9 @@ struct swifttext_html_parser
 	htmlSAXHandler handler;
 	void *swift_context;
 	htmlparser_sax_callbacks callbacks;
+	/* 防重复 xmlStopParser。context 从创建到 htmlparser_free 全程有效,
+	   stop 不得置空,否则 abort 路径会泄漏 parser context。 */
+	int stop_requested;
 };
 
 static struct swifttext_html_parser *htmlparser_from_ctx(void *ctx)
@@ -207,22 +210,42 @@ int32_t htmlparser_parse(htmlparser_parser_t parser, int32_t options)
 		return -1;
 	}
 
-	htmlCtxtUseOptions(parser->context, options);
+	/* htmlCtxtUseOptions 的返回值语义:正数是"未能应用的选项位掩码"
+	   (例如 HTML push parser 不支持 noBlanks),属良性,libxml2 内部本就会
+	   忽略这些位,与调用方无关;只有 -1 才是硬错误(context 无效)。
+	   硬错误必须上报,不能静默继续。 */
+	if (htmlCtxtUseOptions(parser->context, options) < 0)
+	{
+		if (parser->callbacks.error != NULL)
+		{
+			parser->callbacks.error(parser->swift_context, "htmlCtxtUseOptions failed to apply HTML parser options");
+		}
+	}
+
 	return (int32_t)htmlParseDocument(parser->context);
 }
 
 void htmlparser_stop(htmlparser_parser_t parser)
 {
-	if (parser != NULL && parser->context != NULL)
+	if (parser == NULL || parser->context == NULL)
 	{
-		xmlStopParser(parser->context);
-		parser->context = NULL;
+		return;
 	}
+
+	if (parser->stop_requested)
+	{
+		return;
+	}
+	parser->stop_requested = 1;
+
+	/* 只请求停止解析。context 保持有效,统一由 htmlparser_free 释放——
+	   若在此置 NULL,abort/取消路径每次都会泄漏一个 parser context。 */
+	xmlStopParser(parser->context);
 }
 
 int32_t htmlparser_line_number(htmlparser_parser_t parser)
 {
-	if (parser == NULL)
+	if (parser == NULL || parser->context == NULL)
 	{
 		return 0;
 	}
@@ -232,7 +255,7 @@ int32_t htmlparser_line_number(htmlparser_parser_t parser)
 
 int32_t htmlparser_column_number(htmlparser_parser_t parser)
 {
-	if (parser == NULL)
+	if (parser == NULL || parser->context == NULL)
 	{
 		return 0;
 	}
@@ -242,7 +265,7 @@ int32_t htmlparser_column_number(htmlparser_parser_t parser)
 
 const char *htmlparser_system_id(htmlparser_parser_t parser)
 {
-	if (parser == NULL)
+	if (parser == NULL || parser->context == NULL)
 	{
 		return NULL;
 	}
@@ -252,7 +275,7 @@ const char *htmlparser_system_id(htmlparser_parser_t parser)
 
 const char *htmlparser_public_id(htmlparser_parser_t parser)
 {
-	if (parser == NULL)
+	if (parser == NULL || parser->context == NULL)
 	{
 		return NULL;
 	}

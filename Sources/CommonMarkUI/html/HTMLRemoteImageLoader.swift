@@ -20,16 +20,29 @@ enum HTMLRemoteImageLoader {
 
         for (attachment, url, range) in targets {
             loader.loadImage(for: url) { [weak textView, weak attachment] image in
-                guard let textView, let attachment else { return }
-                guard let image else { return }  // 失败保留占位图
-                attachment.image = image  // 触发 _updateSizes 更新 displaySize
-                // 校验 range 仍有效(re-render 可能已改变文本)
-                guard range.upperBound <= textView.textStorage.length else { return }
-                textView.textStorage.edited(.editedAttributes, range: range, changeInLength: 0)
-                textView.layoutManager.invalidateGlyphs(
-                    forCharacterRange: range, changeInLength: 0, actualCharacterRange: nil)
-                textView.layoutManager.invalidateLayout(
-                    forCharacterRange: range, actualCharacterRange: nil)
+                // 自定义 loader 可能在后台线程回调:textStorage/layoutManager 操作必须回主线程
+                let apply = {
+                    guard let textView, let attachment else { return }
+                    guard let image else { return }  // 失败保留占位图
+                    // stale 校验:该 range 上的附件仍是同一实例(re-render 可能已替换文本)
+                    guard range.location < textView.textStorage.length,
+                        range.upperBound <= textView.textStorage.length,
+                        let current = textView.textStorage.attribute(
+                            .attachment, at: range.location, effectiveRange: nil) as? ImageTextAttachment,
+                        current === attachment
+                    else { return }
+                    attachment.image = image  // 触发 _updateSizes 更新 displaySize
+                    textView.textStorage.edited(.editedAttributes, range: range, changeInLength: 0)
+                    textView.layoutManager.invalidateGlyphs(
+                        forCharacterRange: range, changeInLength: 0, actualCharacterRange: nil)
+                    textView.layoutManager.invalidateLayout(
+                        forCharacterRange: range, actualCharacterRange: nil)
+                }
+                if Thread.isMainThread {
+                    apply()
+                } else {
+                    DispatchQueue.main.async(execute: apply)
+                }
             }
         }
     }

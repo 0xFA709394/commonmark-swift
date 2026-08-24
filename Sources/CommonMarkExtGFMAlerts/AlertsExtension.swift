@@ -128,6 +128,11 @@ public final class AlertsExtension: ParserExtension, HtmlRendererExtension,
 
         static func validateTypeAndTitle(_ type: String, _ title: String) {
             precondition(!type.isEmpty, "Type must not be empty")
+            // 解析正则([a-zA-Z]+)只认 ASCII 字母;非 ASCII 字母(如 Ä)即使大写校验
+            // 通过也永远无法命中解析,必须在此拒绝。
+            precondition(
+                type.allSatisfy { $0.isASCII && $0.isLetter },
+                "Type must contain only ASCII letters: \(type)")
             precondition(type == type.uppercased(), "Type must be uppercase: \(type)")
             precondition(!title.isEmpty, "Default title must not be empty: \(type)")
         }

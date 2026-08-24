@@ -139,8 +139,11 @@ public final class MarkdownWriter {
             // Normal fast path
             buffer.value.append(s)
         } else {
-            for i in 0..<s.utf16Count {
-                appendChar(s.charAt(i), escape)
+            // 按 Unicode 标量遍历(而非逐 UTF-16 码元 charAt):charAt 对代理对后半偏移
+            // 返回完整标量,逐码元 append 会把非 BMP 字符(emoji 等)输出两次。
+            // 转义目标均为 ASCII,标量级遍历与 Java 的码元级比较语义一致。
+            for scalar in s.unicodeScalars {
+                appendChar(Character(scalar), escape)
             }
         }
 

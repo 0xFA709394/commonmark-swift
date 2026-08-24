@@ -17,9 +17,9 @@ final class AlertHtmlNodeRenderer: AlertNodeRenderer {
 
     override func renderAlert(_ alert: Alert) {
         let type = alert.type
-        guard let defaultTitle = allowedTypes[type] else {
-            preconditionFailure("Unknown alert type: \(type)")
-        }
+        // 手工构造的 Alert 可能带有未注册的 type;此时回退为 type 原名作为默认标题,
+        // 不崩溃(preconditionFailure 不可捕获)。
+        let defaultTitle = allowedTypes[type] ?? type
         let cssClass = type.lowercased()
 
         htmlWriter.line()

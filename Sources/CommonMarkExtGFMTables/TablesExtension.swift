@@ -55,8 +55,8 @@ public final class TablesExtension: ParserExtension, HtmlRendererExtension,
 
         public init() {}
 
-        /// Set the maximum number of cells that are parsed for a single table; if more cells are
-        /// present in the source, parsing will abort with a precondition failure. This is to
+        /// Set the maximum number of cells that are parsed for a single table; once the limit
+        /// is reached, further cells are silently dropped (the table is truncated). This is to
         /// guard against malicious input.
         ///
         /// The default is `TablesExtension.defaultMaxCells`; use `nil` for no limit.

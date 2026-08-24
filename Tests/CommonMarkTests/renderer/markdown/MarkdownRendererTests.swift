@@ -126,8 +126,18 @@ final class MarkdownRendererTests: XCTestCase {
         Asserts.assertRendering("", expected: "* Test\n", actual: render(doc))
     }
 
-    func testOrderedListItems() {
-        assertRoundTrip("1. foo\n")
+    /// 孤儿 ListItem(不在任何 ListBlock 之下)不得崩溃,回退为 bullet marker 渲染。
+    /// 偏差说明:Java 此处抛 IllegalStateException。
+    func testOrphanListItemFallsBackToBulletMarker() {
+        let doc = Document()
+        let item = ListItem()
+        item.appendChild(Text("orphan"))
+        doc.appendChild(item)
+
+        Asserts.assertRendering("", expected: "- orphan\n", actual: render(doc))
+    }
+
+    func testOrderedListItems() {        assertRoundTrip("1. foo\n")
         assertRoundTrip("2. foo\n\n3. bar\n")
 
         // Tight list
@@ -174,6 +184,8 @@ final class MarkdownRendererTests: XCTestCase {
         // Some characters only need to be escaped at the beginning of the line
         assertRoundTrip("\\- Test\n")
         assertRoundTrip("\\-\n")
+        assertRoundTrip("\\+ Test\n")
+        assertRoundTrip("\\+\n")
         assertRoundTrip("Test -\n")
         assertRoundTrip("Abc\n\n\\- Test\n")
         assertRoundTrip("\\# Test\n")
@@ -209,6 +221,17 @@ final class MarkdownRendererTests: XCTestCase {
         assertRoundTrip("`` `foo ``\n")
         assertRoundTrip("``  `  ``\n")
         assertRoundTrip("` `\n")
+    }
+
+    /// 非 BMP 字符(代理对,如 emoji)在文本/标题等转义路径不得重复输出
+    func testNonBMPCharacters() {
+        assertRoundTrip("a 😀 b\n")
+        // 文本中含需转义字符 + emoji
+        assertRoundTrip("\\[x\\] 😀\n")
+        // 链接标题中的 emoji
+        assertRoundTrip("[x](/uri \"t 😀\")\n")
+        // emoji 位于行首
+        assertRoundTrip("😀 start\n")
     }
 
     func testEmphasis() {

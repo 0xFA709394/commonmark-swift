@@ -46,5 +46,42 @@ final class MarkdownViewAsyncRenderTests: XCTestCase {
         XCTAssertFalse(view.attributedText?.string.contains("first content") ?? false,
                        "陈旧渲染不应被应用")
     }
+
+    /// 异步在途时切同步渲染:同步路径也必须递增代际,作废旧异步任务。
+    func testSyncMarkdownRenderInvalidatesInFlightAsync() {
+        let view = MarkdownView(frame: .zero, textContainer: nil)
+        view.rendersAsynchronously = true
+        view.markdown = "stale async content"
+        // 异步任务在途时切同步渲染
+        view.rendersAsynchronously = false
+        view.markdown = "fresh sync content"
+        XCTAssertTrue(view.attributedText.string.contains("fresh sync content"))
+        pumpFor(0.5)  // 让在途任务回切
+        XCTAssertTrue(view.attributedText.string.contains("fresh sync content"),
+                      "在途异步结果不应覆盖同步渲染的新内容")
+        XCTAssertFalse(view.attributedText.string.contains("stale async content"))
+    }
+
+    /// html 路径同样:异步在途时同步设置 html,旧任务结果必须丢弃。
+    func testSyncHtmlRenderInvalidatesInFlightAsync() {
+        let view = MarkdownView(frame: .zero, textContainer: nil)
+        view.rendersAsynchronously = true
+        view.html = "<p>stale async html</p>"
+        view.rendersAsynchronously = false
+        view.html = "<p>fresh sync html</p>"
+        XCTAssertTrue(view.attributedText.string.contains("fresh sync html"))
+        pumpFor(0.5)
+        XCTAssertTrue(view.attributedText.string.contains("fresh sync html"),
+                      "在途异步结果不应覆盖同步渲染的新内容")
+        XCTAssertFalse(view.attributedText.string.contains("stale async html"))
+    }
+
+    /// 泵主 runloop 固定时长(不等条件)。
+    private func pumpFor(_ interval: TimeInterval) {
+        let deadline = Date().addingTimeInterval(interval)
+        while Date() < deadline {
+            RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.01))
+        }
+    }
 }
 #endif

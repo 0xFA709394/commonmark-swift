@@ -63,5 +63,35 @@ final class HTMLLinkHighlightTests: XCTestCase {
             .foregroundColor, at: 0, effectiveRange: nil) as? UIColor
         XCTAssertNotEqual(color, view.style.linkHighlightColor, "非链接不应高亮")
     }
+
+    /// 按住链接期间发生重渲染:高亮状态必须清除,松手恢复不应触及新文本。
+    func testRerenderClearsLinkHighlightState() {
+        let view = viewWithLink()
+        let idx = linkIndex(in: view)
+        XCTAssertNotEqual(idx, NSNotFound)
+        view.applyLinkHighlight(atCharacterIndex: idx)
+        XCTAssertNotNil(view.highlightedLinkRange)
+        // 重渲染(异步回切/宽度变化/重新赋值均会替换 attributedText)
+        view.html = "<p>replaced content here</p>"
+        XCTAssertNil(view.highlightedLinkRange, "重渲染应清除高亮 range")
+        XCTAssertNil(view.highlightedLinkOriginalColor, "重渲染应清除高亮原色")
+        // 松手恢复:对已失效状态不应崩溃
+        view.restoreLinkHighlight()
+    }
+
+    /// 高亮 range 部分越界时,恢复必须钳制到当前文本范围而非越界写属性。
+    func testRestoreLinkHighlightClampsRangeAfterTextShrinks() {
+        let view = viewWithLink()
+        let idx = linkIndex(in: view)
+        view.applyLinkHighlight(atCharacterIndex: idx)
+        XCTAssertNotNil(view.highlightedLinkRange)
+        // 不经渲染管线直接缩短文本,使高亮 range 部分越界(模拟过期 range)
+        let shrinkTo = idx + 2
+        view.textStorage.replaceCharacters(
+            in: NSRange(location: shrinkTo, length: view.textStorage.length - shrinkTo), with: "")
+        view.restoreLinkHighlight()  // 越界写入会 NSRangeException;钳制后安全
+        XCTAssertNil(view.highlightedLinkRange)
+        XCTAssertNil(view.highlightedLinkOriginalColor)
+    }
 }
 #endif

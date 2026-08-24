@@ -66,9 +66,10 @@ final class TableBlockParser: AbstractBlockParser {
         let headerColumns = headerCells.count
         for i in 0..<headerColumns {
             let cell = headerCells[i]
-            let tableCell = parseCell(cell, i, inlineParser)
-            tableCell.header = true
-            headerRow.appendChild(tableCell)
+            if let tableCell = parseCell(cell, i, inlineParser) {
+                tableCell.header = true
+                headerRow.appendChild(tableCell)
+            }
         }
 
         var body: TableBody? = nil
@@ -85,8 +86,9 @@ final class TableBlockParser: AbstractBlockParser {
             // Body can not have more columns than head
             for i in 0..<headerColumns {
                 let cell = i < cells.count ? cells[i] : SourceLine.of("", nil)
-                let tableCell = parseCell(cell, i, inlineParser)
-                row.appendChild(tableCell)
+                if let tableCell = parseCell(cell, i, inlineParser) {
+                    row.appendChild(tableCell)
+                }
             }
 
             if body == nil {
@@ -102,12 +104,16 @@ final class TableBlockParser: AbstractBlockParser {
         }
     }
 
-    private func parseCell(_ cell: SourceLine, _ column: Int, _ inlineParser: InlineParser) -> TableCell {
+    /// 解析并创建单元格;达到 `maxCells` 上限时返回 `nil`(该单元格被丢弃)。
+    ///
+    /// 偏差说明:Java 在超限时抛 IllegalArgumentException(可捕获);Swift 的 precondition
+    /// 不可捕获,会使 DoS 防护本身成为崩溃向量,故改为静默截断——达到上限后不再新建
+    /// 单元格,保留已解析部分。
+    private func parseCell(_ cell: SourceLine, _ column: Int, _ inlineParser: InlineParser) -> TableCell? {
         if let maxCells = maxCells {
-            // Java: IllegalArgumentException
-            precondition(
-                cells < maxCells,
-                "Aborting parsing because maximum number of cells reached (maxCells = \(maxCells))")
+            if cells >= maxCells {
+                return nil
+            }
             cells += 1
         }
         let tableCell = TableCell()

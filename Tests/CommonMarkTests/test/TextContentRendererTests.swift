@@ -66,7 +66,18 @@ final class TextContentRendererTests: XCTestCase {
         assertAll("foo ![text]() bar", "foo \"text\" bar")
     }
 
+    /// 孤儿 ListItem(不在任何 ListBlock 之下)不得静默丢弃子内容,应渲染子节点。
+    func testTextContentOrphanListItemRendersChildren() {
+        let doc = Document()
+        let item = ListItem()
+        item.appendChild(Text("orphan"))
+        doc.appendChild(item)
+
+        XCTAssertEqual("orphan", Self.compactRenderer.render(doc))
+    }
+
     func testTextContentLists() {
+
         var s = "foo\n* foo\n* bar\n\nbar"
         assertCompact(s, "foo\n* foo\n* bar\nbar")
         assertSeparate(s, "foo\n\n* foo\n* bar\n\nbar")

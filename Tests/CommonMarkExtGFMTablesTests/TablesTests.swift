@@ -5,8 +5,9 @@ import CommonMarkTestUtil
 
 /// 移植自 commonmark-ext-gfm-tables/.../TablesTest.java
 ///
-/// 偏差说明:testErrorsWhenMaxCellsLimitExceeded 在 Java 中断言抛异常;
-/// Swift 版为 preconditionFailure(不可捕获),不移植该用例。
+/// 偏差说明:testErrorsWhenMaxCellsLimitExceeded 在 Java 中断言抛 IllegalArgumentException;
+/// Swift 版改为静默截断(达到上限后不再新建单元格),见
+/// testMaxCellsExceededTruncatesSilently。
 final class TablesTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [TablesExtension.create()]
@@ -688,6 +689,60 @@ final class TablesTests: XCTestCase, RenderingTestCase {
             <tbody>
             <tr>
             <td>b</td>
+            </tr>
+            </tbody>
+            </table>
+
+            """)
+    }
+
+    func testMaxCellsExceededTruncatesSilently() {
+        // 达到上限后不再新建单元格(多余单元格被丢弃),不崩溃,保留已解析部分。
+        // maxCells = 3:表头 Abc/Def 占 2 个,第一行体单元格只剩 1 个名额("2" 被丢弃),
+        // 第二行体单元格全部丢弃(空行)。
+        let ext = TablesExtension.builder().maxCells(3).build()
+        let parser = Parser.builder().extensions([ext]).build()
+        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        XCTAssertEqual(
+            renderer.render(parser.parse("Abc|Def\n---|---\n1|2\n3|4\n")),
+            """
+            <table>
+            <thead>
+            <tr>
+            <th>Abc</th>
+            <th>Def</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+            <td>1</td>
+            </tr>
+            <tr></tr>
+            </tbody>
+            </table>
+
+            """)
+    }
+
+    func testMaxCellsNotExceededRendersFullTable() {
+        // 恰好达到上限(4 个单元格)时不截断
+        let ext = TablesExtension.builder().maxCells(4).build()
+        let parser = Parser.builder().extensions([ext]).build()
+        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        XCTAssertEqual(
+            renderer.render(parser.parse("Abc|Def\n---|---\n1|2\n")),
+            """
+            <table>
+            <thead>
+            <tr>
+            <th>Abc</th>
+            <th>Def</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+            <td>1</td>
+            <td>2</td>
             </tr>
             </tbody>
             </table>

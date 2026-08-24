@@ -5,7 +5,11 @@
 /// 移植自 org.commonmark.node.Node。
 /// 引用说明:树所有权自根向下(`firstChild`/`lastChild`/`next` 强引用),
 /// `parent` 与 `previous` 为 weak,避免双向链表循环引用。
-open class Node {
+///
+/// `CustomStringConvertible` 使 `description`(Java `toString()`)对字符串插值、
+/// `String(describing:)`、`print` 均生效;协议见证对 open 属性走类动态分发,
+/// 子类 override 仍有效。
+open class Node: CustomStringConvertible {
 
     public internal(set) weak var parent: Node?
     public internal(set) var firstChild: Node?
@@ -55,6 +59,7 @@ open class Node {
     }
 
     public func appendChild(_ child: Node) {
+        precondition(child !== self, "Cannot append a node as a child of itself")
         child.unlink()
         child.setParent(self)
         if let last = lastChild {
@@ -67,6 +72,7 @@ open class Node {
     }
 
     public func prependChild(_ child: Node) {
+        precondition(child !== self, "Cannot prepend a node as a child of itself")
         child.unlink()
         child.setParent(self)
         if let first = firstChild {
@@ -97,6 +103,8 @@ open class Node {
 
     /// Inserts the `sibling` node after `self`.
     public func insertAfter(_ sibling: Node) {
+        // 自插入会形成 next 强引用自环,ARC 无法回收(Java GC 可回收孤岛,无此问题)
+        precondition(sibling !== self, "Cannot insert a node after itself")
         sibling.unlink()
         sibling.next = next
         if let after = sibling.next {
@@ -112,6 +120,7 @@ open class Node {
 
     /// Inserts the `sibling` node before `self`.
     public func insertBefore(_ sibling: Node) {
+        precondition(sibling !== self, "Cannot insert a node before itself")
         sibling.unlink()
         sibling.previous = previous
         if let before = sibling.previous {

@@ -26,9 +26,7 @@ public final class YamlSubsetParser: FrontMatterParser {
         if let matcher = YamlSubsetParser.regexMetadata.firstMatch(in: content, range: fullRange),
             matcher.range == fullRange
         {
-            if currentKey != nil {
-                block.appendChild(createNode())
-            }
+            flushPendingNode(into: block)
 
             inLiteral = false
             currentKey = YamlSubsetParser.group(1, of: matcher, in: content)
@@ -65,10 +63,22 @@ public final class YamlSubsetParser: FrontMatterParser {
     }
 
     public func onEndingSeparator(_ block: YamlFrontMatterBlock, _ separator: SourceLine) -> SeparatorRole {
-        if currentKey != nil {
-            block.appendChild(createNode())
-        }
+        flushPendingNode(into: block)
         return .blockEnd
+    }
+
+    public func onBlockClosed(_ block: YamlFrontMatterBlock) {
+        flushPendingNode(into: block)
+    }
+
+    /// Appends the node for the pending key (if any) and resets the pending state, so that a
+    /// block closed by a separator is not flushed again on `onBlockClosed`.
+    private func flushPendingNode(into block: YamlFrontMatterBlock) {
+        guard currentKey != nil else { return }
+        block.appendChild(createNode())
+        inLiteral = false
+        currentKey = nil
+        currentValues = []
     }
 
     private func createNode() -> YamlFrontMatterNode {
@@ -79,10 +89,12 @@ public final class YamlSubsetParser: FrontMatterParser {
         // Limited parsing of https://yaml.org/spec/1.2.2/#73-flow-scalar-styles
         // We assume input is well-formed and otherwise treat it as a plain string. In a real
         // parser, e.g. `'foo` would be invalid because it's missing a trailing `'`.
-        if s.hasPrefix("'") && s.hasSuffix("'") {
+        // A value needs at least 2 chars for the same char to be both an opening and a closing
+        // quote; a single `'` or `"` is treated as a plain scalar.
+        if s.utf16Count >= 2 && s.hasPrefix("'") && s.hasSuffix("'") {
             let inner = s.utf16Substring(from: 1, to: s.utf16Count - 1)
             return inner.replacingOccurrences(of: "''", with: "'")
-        } else if s.hasPrefix("\"") && s.hasSuffix("\"") {
+        } else if s.utf16Count >= 2 && s.hasPrefix("\"") && s.hasSuffix("\"") {
             let inner = s.utf16Substring(from: 1, to: s.utf16Count - 1)
             // Only support escaped `\` and `"`, nothing else.
             return inner.replacingOccurrences(of: "\\\"", with: "\"")

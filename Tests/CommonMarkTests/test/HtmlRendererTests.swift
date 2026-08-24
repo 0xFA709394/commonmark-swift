@@ -46,6 +46,22 @@ final class HtmlRendererTests: XCTestCase {
         XCTAssertEqual(rendered, "<p>escaping: &amp; &lt; &gt; &quot; '</p>\n")
     }
 
+    /// HTML block 判定的 `\s` 语义应为 Java 的 ASCII 空白([ \t\n\x0B\f\r]),
+    /// ICU(NSRegularExpression)的 `\s` 会额外匹配 Unicode 空白(NBSP、U+3000 等),
+    /// 导致非 HTML 行被误判为 HTML block 原样放行(应作为段落文本转义输出)。
+    func testUnicodeWhitespaceDoesNotStartHtmlBlock() {
+        XCTAssertEqual(
+            defaultRenderer().render(parse("<div\u{00A0}class=\"x\">")),
+            "<p>&lt;div\u{00A0}class=&quot;x&quot;&gt;</p>\n")
+        XCTAssertEqual(
+            defaultRenderer().render(parse("<div\u{3000}class=\"x\">")),
+            "<p>&lt;div\u{3000}class=&quot;x&quot;&gt;</p>\n")
+        // ASCII 空白仍然正常构成 HTML block(回归保护)
+        XCTAssertEqual(
+            defaultRenderer().render(parse("<div class=\"x\">")),
+            "<div class=\"x\">\n")
+    }
+
     func testCharacterReferencesWithoutSemicolonsShouldNotBeParsedShouldBeEscaped() {
         let input =
             "[example](&#x6A&#x61&#x76&#x61&#x73&#x63&#x72&#x69&#x70&#x74&#x3A&#x61&#x6C&#x65&#x72&#x74&#x28&#x27&#x58&#x53&#x53&#x27&#x29)"

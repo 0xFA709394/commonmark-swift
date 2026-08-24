@@ -503,6 +503,44 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         XCTAssertEqual(renderer.render(parser.parse(source)), expected)
     }
 
+    // Unregistered (manually constructed) alert types
+
+    func testRenderManuallyConstructedAlertWithUnregisteredType() {
+        // 手工构造、未经 Builder 注册的 type:渲染不得崩溃,标题回退为 type 原名。
+        let alert = Alert("CUSTOM")
+        let paragraph = Paragraph()
+        paragraph.appendChild(Text("Body text"))
+        alert.appendChild(paragraph)
+        let document = Document()
+        document.appendChild(alert)
+
+        let ext = AlertsExtension.create()
+        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        XCTAssertEqual(
+            renderer.render(document),
+            """
+            <div class="markdown-alert markdown-alert-custom" data-alert-type="custom">
+            <p class="markdown-alert-title">CUSTOM</p>
+            <p>Body text</p>
+            </div>
+
+            """)
+    }
+
+    func testTextContentRenderManuallyConstructedAlertWithUnregisteredType() {
+        // 同上,针对 TextContentRenderer
+        let alert = Alert("CUSTOM")
+        let paragraph = Paragraph()
+        paragraph.appendChild(Text("Body text"))
+        alert.appendChild(paragraph)
+        let document = Document()
+        document.appendChild(alert)
+
+        let ext = AlertsExtension.create()
+        let renderer = TextContentRenderer.builder().extensions([ext]).build()
+        XCTAssertEqual(renderer.render(document), "CUSTOM\nBody text")
+    }
+
     // AST
 
     func testAlertParsedAsAlertNode() {

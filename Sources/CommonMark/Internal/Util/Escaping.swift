@@ -36,29 +36,49 @@ enum Escaping {
         // Avoid building a new string in the majority of cases (nothing to escape)
         var sb: String? = nil
 
-        for i in 0..<input.utf16Count {
-            let c = input.charAt(i)
+        // 按 UTF-16 码元遍历、以区间切片拷贝(而非逐字符 append):
+        // charAt 对代理对后半偏移返回完整标量,逐字符 append 会把非 BMP 字符输出两次。
+        let utf16 = input.utf16
+        var lastCopiedOffset = 0
+        var offset = 0
+        var idx = utf16.startIndex
+        while idx < utf16.endIndex {
+            let unit = utf16[idx]
+            // 可转义字符均为 ASCII(单码元);代理区码元不会命中以下分支
             let replacement: String
-            switch c {
-            case "&":
+            switch unit {
+            case 0x26:  // &
                 replacement = "&amp;"
-            case "<":
+            case 0x3C:  // <
                 replacement = "&lt;"
-            case ">":
+            case 0x3E:  // >
                 replacement = "&gt;"
-            case "\"":
+            case 0x22:  // "
                 replacement = "&quot;"
             default:
-                sb?.append(c)
+                idx = utf16.index(after: idx)
+                offset += 1
                 continue
             }
             if sb == nil {
-                sb = input.utf16Substring(from: 0, to: i)
+                sb = ""
             }
-            sb!.append(replacement)
+            if offset > lastCopiedOffset {
+                sb! += input.utf16Substring(from: lastCopiedOffset, to: offset)
+            }
+            sb! += replacement
+            idx = utf16.index(after: idx)
+            offset += 1
+            lastCopiedOffset = offset
         }
 
-        return sb ?? input
+        guard var result = sb else {
+            return input
+        }
+        if lastCopiedOffset < offset {
+            result += input.utf16Substring(from: lastCopiedOffset, to: offset)
+        }
+        return result
     }
 
     /// Replace entities and backslash escapes with literal characters.

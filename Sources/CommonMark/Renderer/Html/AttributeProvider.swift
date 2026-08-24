@@ -7,8 +7,10 @@ public protocol AttributeProvider {
     /// This allows to change or even remove default attributes. With great power comes great
     /// responsibility.
     ///
-    /// The attribute key and values will be escaped (preserving character entities), so don't
+    /// The attribute keys and values will be fully HTML-escaped on output, so don't
     /// escape them here, otherwise they will be double-escaped.
+    /// (注意:与 Java 原版注释不同,本实现不会"保留字符实体"——值中的 `&amp;` 会被
+    /// 转义为 `&amp;amp;`,请始终传入未转义的原文。)
     ///
     /// This method may be called multiple times for the same node, if the node is rendered using
     /// multiple nested tags (e.g. code blocks).

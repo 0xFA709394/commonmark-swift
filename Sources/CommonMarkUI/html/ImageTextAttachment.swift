@@ -86,6 +86,10 @@ class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttachment
 
   private var _image: UIImage?
 
+  /// 远程图占位缓存(尺寸变化时失效重建)。
+  private var _placeholderImage: UIImage?
+  private var _placeholderSize: CGSize = .zero
+
   // MARK: - NSCoding
 
   required init?(coder aDecoder: NSCoder) {
@@ -437,10 +441,16 @@ class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttachment
           }
 
           if cachedImage == nil && !contentURL.isFileURL {
-            // 远程图:本期不接 loader,返回加载前占位(#2 接入后替换)
+            // 远程图:加载前占位(实例级缓存,避免每次 getter 离屏重绘;尺寸变化时重建)
             let size = (displaySize.width > 0 && displaySize.height > 0) ? displaySize : _originalSize
-            return AttachmentPlaceholder.image(
+            if let placeholder = _placeholderImage, _placeholderSize == size {
+              return placeholder
+            }
+            let placeholder = AttachmentPlaceholder.image(
               size: size, icon: "photo", tint: .secondaryLabel, label: nil)
+            _placeholderImage = placeholder
+            _placeholderSize = size
+            return placeholder
           }
 
           return cachedImage

@@ -39,6 +39,11 @@ final class YamlFrontMatterBlockParser: AbstractBlockParser {
         return BlockContinue.atIndex(parserState.index)
     }
 
+    /// 块关闭(遇到结束符或文档结束)时通知 frontMatterParser,确保未闭合 front matter 的待定键不丢失
+    override func closeBlock() {
+        frontMatterParser.onBlockClosed(yamlBlock)
+    }
+
     final class Factory: AbstractBlockParserFactory {
         private let frontMatterParserFactory: any FrontMatterParserFactory
 

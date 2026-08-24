@@ -157,6 +157,11 @@ public class CoreTextContentNodeRenderer: AbstractVisitor, NodeRenderer {
             if !stripNewlines() {
                 textContent.popPrefix()
             }
+        } else {
+            // 孤儿 ListItem(不在任何 ListBlock 之下):无 marker 可用。
+            // 偏差说明:Java 静默丢弃子内容;此处渲染子节点,与"不丢内容"原则一致。
+            visitChildren(listItem)
+            textContent.block()
         }
     }
 

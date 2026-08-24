@@ -3,6 +3,10 @@
 /// FilterUrlByProtocolAttributePolicy.
 ///
 /// 移植自 org.commonmark.renderer.html.DefaultUrlSanitizer
+///
+/// 安全提示:默认白名单含 `data:`(与上游一致)。`data:text/html` 链接在部分旧浏览器
+/// 是可点击的 XSS 向量;如渲染不可信内容,建议用 `init(_ protocols:)` 自定义协议集
+/// (去掉 data),并注意 `sanitizeUrls` 选项默认是关闭的。
 public final class DefaultUrlSanitizer: UrlSanitizer {
     private let protocols: Set<String>
 

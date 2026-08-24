@@ -20,6 +20,15 @@ public protocol FrontMatterParser {
     ///   - separator: `---` or `...`
     /// - Returns: Separator role: block end or the part of the front matter content
     func onEndingSeparator(_ block: YamlFrontMatterBlock, _ separator: SourceLine) -> SeparatorRole
+
+    /// Notifies that the front matter block was closed, either by an ending separator or by
+    /// the end of the document (unclosed front matter). Implementations should flush any
+    /// pending state into `block`. Called after `onEndingSeparator` for closed blocks.
+    func onBlockClosed(_ block: YamlFrontMatterBlock)
+}
+
+extension FrontMatterParser {
+    public func onBlockClosed(_ block: YamlFrontMatterBlock) {}
 }
 
 /// 对应 Java `FrontMatterParser.SeparatorRole`

@@ -74,6 +74,28 @@ final class AttachmentPlaceholderTests: XCTestCase {
         XCTAssertNotNil(att?.image, "remote image has no placeholder before load")
     }
 
+    /// 远程图占位应缓存复用:image getter 每次调用不得重新离屏渲染。
+    func testRemoteImagePlaceholderIsCachedAcrossGetterCalls() {
+        let att = attachment(in: #"<img width="80" height="60" src="https://example.com/remote.png">"#) as? ImageTextAttachment
+        XCTAssertNotNil(att)
+        let first = att?.image
+        let second = att?.image
+        XCTAssertNotNil(first)
+        XCTAssertTrue(first === second, "远程图占位应缓存复用,避免每次 getter 离屏重绘")
+    }
+
+    /// displaySize 变化后占位图必须按新尺寸重建(缓存失效)。
+    func testRemoteImagePlaceholderRebuildsWhenDisplaySizeChanges() {
+        let att = attachment(in: #"<img width="80" height="60" src="https://example.com/remote.png">"#) as? ImageTextAttachment
+        XCTAssertNotNil(att)
+        let first = att?.image
+        att?.displaySize = CGSize(width: 40, height: 30)
+        let resized = att?.image
+        XCTAssertNotNil(resized)
+        XCTAssertFalse(resized === first, "displaySize 变化后占位图应重建")
+        XCTAssertEqual(resized?.size, CGSize(width: 40, height: 30))
+    }
+
     // MARK: - contentURL → .link
 
     func testAttachmentContentURLBecomesLinkAttribute() {

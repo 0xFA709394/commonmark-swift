@@ -6,6 +6,11 @@ import Foundation
 /// `^` 锚定在 ICU 中匹配 region 起点,与 Java `subSequence + find` 语义一致。
 final class HtmlBlockParser: AbstractBlockParser {
 
+    // Java `\s` 仅匹配 ASCII 空白 [ \t\n\x0B\f\r];ICU(NSRegularExpression)的 `\s`
+    // 会额外匹配 Unicode 空白(NBSP、U+3000 等),导致非 HTML 行被误判为 HTML block。
+    // 这里显式展开为 Java 语义(偏差修复,见 HtmlRendererTests.testUnicodeWhitespaceDoesNotStartHtmlBlock)。
+    private static let ws = "[ \\t\\n\\x0B\\f\\r]"
+
     private static let tagName = "[A-Za-z][A-Za-z0-9-]*"
     private static let attributeName = "[a-zA-Z_:][a-zA-Z0-9:._-]*"
     // Java: "[^\"'=<>`\\x00-\\x20]+"
@@ -14,18 +19,18 @@ final class HtmlBlockParser: AbstractBlockParser {
     private static let doubleQuotedValue = "\"[^\"]*\""
     private static let attributeValue =
         "(?:" + unquotedValue + "|" + singleQuotedValue + "|" + doubleQuotedValue + ")"
-    private static let attributeValueSpec = "(?:" + "\\s*=" + "\\s*" + attributeValue + ")"
-    private static let attribute = "(?:" + "\\s+" + attributeName + attributeValueSpec + "?)"
+    private static let attributeValueSpec = "(?:" + ws + "*=" + ws + "*" + attributeValue + ")"
+    private static let attribute = "(?:" + ws + "+" + attributeName + attributeValueSpec + "?)"
 
     // Java: "<" + TAGNAME + ATTRIBUTE + "*+" + "\\s*/?>"  (ICU 支持占有量词 *+)
-    private static let openTag = "<" + tagName + attribute + "*+" + "\\s*/?>"
-    private static let closeTag = "</" + tagName + "\\s*[>]"
+    private static let openTag = "<" + tagName + attribute + "*+" + ws + "*/?>"
+    private static let closeTag = "</" + tagName + ws + "*[>]"
 
     private static let blockPatterns: [(NSRegularExpression?, NSRegularExpression?)] = [
         (nil, nil),  // not used (no type 0)
         (
             try! NSRegularExpression(
-                pattern: "^<(?:script|pre|style|textarea)(?:\\s|>|$)", options: [.caseInsensitive]),
+                pattern: "^<(?:script|pre|style|textarea)(?:" + ws + "|>|$)", options: [.caseInsensitive]),
             try! NSRegularExpression(
                 pattern: "</(?:script|pre|style|textarea)>", options: [.caseInsensitive])
         ),
@@ -63,13 +68,13 @@ final class HtmlBlockParser: AbstractBlockParser {
                     + "search|section|summary|"
                     + "table|tbody|td|tfoot|th|thead|title|tr|track|"
                     + "ul"
-                    + ")(?:\\s|[/]?[>]|$)",
+                    + ")(?:" + ws + "|[/]?[>]|$)",
                 options: [.caseInsensitive]),
             nil  // terminated by blank line
         ),
         (
             try! NSRegularExpression(
-                pattern: "^(?:" + openTag + "|" + closeTag + ")\\s*$",
+                pattern: "^(?:" + openTag + "|" + closeTag + ")" + ws + "*$",
                 options: [.caseInsensitive]),
             nil  // terminated by blank line
         ),

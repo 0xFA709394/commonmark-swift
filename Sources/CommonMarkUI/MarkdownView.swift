@@ -120,6 +120,10 @@ import CommonMarkExtYAMLFrontMatter
 
     /// 代际守卫:异步渲染完成时若已有更新渲染则丢弃。
     private var renderGeneration = 0
+    /// 在途异步渲染的目标宽度(同宽不重复排队);无在途渲染时为 0。
+    private var inFlightRenderWidth: CGFloat = 0
+    /// 在途异步渲染任务;每次发起新渲染时取消旧任务,避免大文档重复解析。
+    private var renderTask: Task<Void, Never>?
 
     public override init(frame: CGRect, textContainer: NSTextContainer?) {
         super.init(frame: frame, textContainer: textContainer)
@@ -151,8 +155,9 @@ import CommonMarkExtYAMLFrontMatter
 
     // MARK: - 链接触摸高亮
 
-    private var highlightedLinkRange: NSRange?
-    private var highlightedLinkOriginalColor: UIColor?
+    /// 当前高亮链接 range 与原色(重渲染时必须清除,避免过期 range 写入新文本)。
+    private(set) var highlightedLinkRange: NSRange?
+    private(set) var highlightedLinkOriginalColor: UIColor?
 
     @objc private func handleLinkHighlightGesture(_ gesture: UILongPressGestureRecognizer) {
         switch gesture.state {
@@ -183,15 +188,19 @@ import CommonMarkExtYAMLFrontMatter
     }
 
     /// 恢复被高亮链接的原色(内部,测试可直接调用)。
+    /// range 可能因重渲染过期:钳制到当前文本范围内再写属性,避免越界崩溃。
     func restoreLinkHighlight() {
-        guard let range = highlightedLinkRange, range.location < textStorage.length else {
-            highlightedLinkRange = nil
+        guard let range = highlightedLinkRange else {
+            highlightedLinkOriginalColor = nil
             return
         }
-        textStorage.addAttribute(
-            .foregroundColor, value: highlightedLinkOriginalColor ?? style.linkColor, range: range)
+        let originalColor = highlightedLinkOriginalColor
         highlightedLinkRange = nil
         highlightedLinkOriginalColor = nil
+        let clamped = NSIntersectionRange(range, NSRange(location: 0, length: textStorage.length))
+        guard clamped.length > 0 else { return }
+        textStorage.addAttribute(
+            .foregroundColor, value: originalColor ?? style.linkColor, range: clamped)
     }
 
     private func linkRangeAndHighlightColor(atCharacterIndex index: Int) -> (NSRange, UIColor)? {
@@ -209,11 +218,23 @@ import CommonMarkExtYAMLFrontMatter
     public override func layoutSubviews() {
         super.layoutSubviews()
         let width = EmbeddedViewManager.contentWidth(of: self)
-        if activeContent == .markdown, !markdown.isEmpty, width > 0, abs(width - lastRenderedWidth) > 0.5 {
-            renderMarkdown() // 宽度变化:重建附件宽度与表格列宽;install 内已定位
-            return
+        if shouldRerender(forWidth: width) {
+            renderActiveContent()  // 宽度变化:重建附件宽度与表格列宽;install 内已定位
         }
+        // 渲染在途期间也持续定位旧嵌入视图(过渡位置),避免停留在过期坐标
         embeddedViewManager.layoutViews()
+    }
+
+    /// 宽度变化时是否需要重渲染(内部,测试可直接调用):
+    /// 有效宽度、与上次渲染宽度不同、同宽渲染非在途、当前内容非空。markdown/html 一致。
+    func shouldRerender(forWidth width: CGFloat) -> Bool {
+        guard width > 0 else { return false }
+        guard abs(width - lastRenderedWidth) > 0.5 else { return false }
+        guard abs(width - inFlightRenderWidth) > 0.5 else { return false }
+        switch activeContent {
+        case .markdown: return !markdown.isEmpty
+        case .html: return !html.isEmpty
+        }
     }
 
     private func renderActiveContent() {
@@ -223,20 +244,36 @@ import CommonMarkExtYAMLFrontMatter
         }
     }
 
+    /// 每次渲染入口统一作废旧渲染(同步/异步一致):
+    /// 代际 +1 使在途异步结果失效,并取消在途任务、清除在途宽度标记。
+    private func beginNewRender() {
+        renderGeneration += 1
+        inFlightRenderWidth = 0
+        renderTask?.cancel()
+        renderTask = nil
+    }
+
     private func renderMarkdown() {
+        beginNewRender()
+        let width = effectiveContentWidth()
+
         if rendersAsynchronously {
-            renderGeneration += 1
             let generation = renderGeneration
             let markdownSnapshot = markdown
-            let styleSnapshot = style
-            let width = effectiveContentWidth()
-            Task.detached(priority: .userInitiated) { [weak self] in
+            // 快照拷贝:后台线程全程只读快照,避免与主线程并发修改 style 竞争
+            let styleSnapshot = style.copy() as! MarkdownStyle
+            inFlightRenderWidth = width
+            renderTask = Task.detached(priority: .userInitiated) { [weak self] in
+                guard !Task.isCancelled else { return }
                 let document = Self.parser.parse(markdownSnapshot)
+                guard !Task.isCancelled else { return }
                 let result = AttributedStringRenderer(style: styleSnapshot, contentWidth: width)
                     .renderResult(document)
                 await MainActor.run {
                     guard let self, generation == self.renderGeneration else { return }
+                    self.inFlightRenderWidth = 0
                     self.lastRenderedWidth = width
+                    self.restoreLinkHighlight()
                     self.attributedText = result.string
                     self.embeddedContents = result.embeddedContents
                     self.embeddedViewManager.install(contents: result.embeddedContents, in: self) { [weak self] content in
@@ -250,9 +287,10 @@ import CommonMarkExtYAMLFrontMatter
         }
 
         let document = Self.parser.parse(markdown)
-        lastRenderedWidth = effectiveContentWidth()
-        let result = AttributedStringRenderer(style: style, contentWidth: lastRenderedWidth)
+        lastRenderedWidth = width
+        let result = AttributedStringRenderer(style: style, contentWidth: width)
             .renderResult(document)
+        restoreLinkHighlight()
         attributedText = result.string
         embeddedContents = result.embeddedContents
         embeddedViewManager.install(contents: embeddedContents, in: self) { [weak self] content in
@@ -270,20 +308,22 @@ import CommonMarkExtYAMLFrontMatter
 
     /// HTML 直接渲染:经内化 HTMLAttributedStringBuilder,样式映射同 markdown 路径。
     private func renderHtml() {
+        beginNewRender()
         // HTML 路径不产生嵌入内容;清理可能存在的旧嵌入视图
         embeddedContents = []
         embeddedViewManager.removeAll()
-        lastRenderedWidth = 0
+        let width = effectiveContentWidth()
         var options = Self.htmlOptions(for: style)
         // 约束图片等附件不超过文本宽度(行为对齐 CMKCoreText demo)
         options[CMKMaxImageSize] = NSValue(
-            cgSize: CGSize(width: effectiveContentWidth(), height: 100_000))
+            cgSize: CGSize(width: width, height: 100_000))
 
         if rendersAsynchronously {
-            renderGeneration += 1
             let generation = renderGeneration
             let htmlSnapshot = html
-            Task.detached(priority: .userInitiated) { [weak self] in
+            inFlightRenderWidth = width
+            renderTask = Task.detached(priority: .userInitiated) { [weak self] in
+                guard !Task.isCancelled else { return }
                 var produced: NSAttributedString?
                 if let data = htmlSnapshot.data(using: .utf8),
                     let builder = HTMLAttributedStringBuilder(html: data, options: options),
@@ -295,6 +335,9 @@ import CommonMarkExtYAMLFrontMatter
                 }
                 await MainActor.run {
                     guard let self, generation == self.renderGeneration else { return }
+                    self.inFlightRenderWidth = 0
+                    self.lastRenderedWidth = width
+                    self.restoreLinkHighlight()
                     if let produced {
                         self.attributedText = produced
                     } else {
@@ -308,10 +351,12 @@ import CommonMarkExtYAMLFrontMatter
             return
         }
 
+        lastRenderedWidth = width
         guard let data = html.data(using: .utf8),
             let builder = HTMLAttributedStringBuilder(html: data, options: options),
             let rendered = builder.generatedAttributedString()
         else {
+            restoreLinkHighlight()
             attributedText = NSAttributedString(
                 string: html,
                 attributes: [.font: style.bodyFont, .foregroundColor: style.textColor])
@@ -319,6 +364,7 @@ import CommonMarkExtYAMLFrontMatter
         }
         let final = NSMutableAttributedString(attributedString: rendered)
         HTMLAttachmentLinkInjector.inject(into: final)
+        restoreLinkHighlight()
         attributedText = final
         HTMLRemoteImageLoader.loadRemoteImages(in: self, loader: imageLoader)
     }

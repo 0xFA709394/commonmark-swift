@@ -40,7 +40,7 @@ final class LinkReferenceDefinitionParser {
             return
         }
 
-        let scanner = Scanner.of(SourceLines.of(line))
+        let scanner = Scanner(lines: SourceLines(line))
         while scanner.hasNext() {
             let success: Bool
             switch state {
@@ -74,7 +74,7 @@ final class LinkReferenceDefinitionParser {
 
     /// the lines that are normal paragraph content, without newlines
     func getParagraphLines() -> SourceLines {
-        SourceLines.of(paragraphLines)
+        SourceLines(paragraphLines)
     }
 
     func getParagraphSourceSpans() -> [SourceSpan] {
@@ -119,7 +119,7 @@ final class LinkReferenceDefinitionParser {
             return false
         }
 
-        label!.append(scanner.getSource(start, scanner.position()).getContent())
+        label!.append(scanner.getSource(start, scanner.position()).content)
 
         if !scanner.hasNext() {
             // label might continue on next line
@@ -157,7 +157,7 @@ final class LinkReferenceDefinitionParser {
             return false
         }
 
-        let rawDestination = scanner.getSource(start, scanner.position()).getContent()
+        let rawDestination = scanner.getSource(start, scanner.position()).content
         destination =
             rawDestination.hasPrefix("<")
             ? rawDestination.utf16Substring(from: 1, to: rawDestination.utf16Count - 1)
@@ -218,7 +218,7 @@ final class LinkReferenceDefinitionParser {
             return false
         }
 
-        title!.append(scanner.getSource(start, scanner.position()).getContent())
+        title!.append(scanner.getSource(start, scanner.position()).content)
 
         if !scanner.hasNext() {
             // Title ran until the end of line, so continue on next line (until we find the

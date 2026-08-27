@@ -33,11 +33,12 @@ public struct SourceSpan: Equatable, Hashable {
     /// length of the span in characters (UTF-16 code units)
     public let length: Int
 
+    @available(*, deprecated, renamed: "SourceSpan.init(lineIndex:columnIndex:inputIndex:length:)")
     public static func of(_ line: Int, _ col: Int, _ input: Int, _ length: Int) -> SourceSpan {
         SourceSpan(lineIndex: line, columnIndex: col, inputIndex: input, length: length)
     }
 
-    private init(lineIndex: Int, columnIndex: Int, inputIndex: Int, length: Int) {
+    public init(lineIndex: Int, columnIndex: Int, inputIndex: Int, length: Int) {
         precondition(lineIndex >= 0, "lineIndex must be >= 0")
         precondition(columnIndex >= 0, "columnIndex must be >= 0")
         precondition(inputIndex >= 0, "inputIndex must be >= 0")

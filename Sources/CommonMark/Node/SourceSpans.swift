@@ -3,16 +3,23 @@
 /// 移植自 org.commonmark.node.SourceSpans
 public final class SourceSpans {
 
-    private var sourceSpans: [SourceSpan]?
+    private var storage: [SourceSpan]?
 
+    public init() {}
+
+    @available(*, deprecated, renamed: "SourceSpans.init()")
     public static func empty() -> SourceSpans {
         SourceSpans()
     }
 
-    private init() {}
+    /// 当前收集到的 source spans。
+    public var sourceSpans: [SourceSpan] {
+        storage ?? []
+    }
 
+    @available(*, deprecated, renamed: "sourceSpans")
     public func getSourceSpans() -> [SourceSpan] {
-        sourceSpans ?? []
+        sourceSpans
     }
 
     public func addAllFrom(_ nodes: some Sequence<Node>) {
@@ -26,25 +33,21 @@ public final class SourceSpans {
             return
         }
 
-        if sourceSpans == nil {
-            sourceSpans = []
+        if storage == nil {
+            storage = []
         }
 
-        if sourceSpans!.isEmpty {
-            sourceSpans!.append(contentsOf: other)
+        if storage!.isEmpty {
+            storage!.append(contentsOf: other)
         } else {
-            let lastIndex = sourceSpans!.count - 1
-            let a = sourceSpans![lastIndex]
+            let lastIndex = storage!.count - 1
+            let a = storage![lastIndex]
             let b = other[0]
             if a.inputIndex + a.length == b.inputIndex {
-                sourceSpans![lastIndex] = SourceSpan.of(
-                    a.lineIndex,
-                    a.columnIndex,
-                    a.inputIndex,
-                    a.length + b.length)
-                sourceSpans!.append(contentsOf: other.dropFirst())
+                storage![lastIndex] = SourceSpan(lineIndex: a.lineIndex, columnIndex: a.columnIndex, inputIndex: a.inputIndex, length: a.length + b.length)
+                storage!.append(contentsOf: other.dropFirst())
             } else {
-                sourceSpans!.append(contentsOf: other)
+                storage!.append(contentsOf: other)
             }
         }
     }

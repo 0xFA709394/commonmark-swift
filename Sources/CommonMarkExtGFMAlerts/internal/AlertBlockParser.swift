@@ -62,7 +62,7 @@ final class AlertBlockParser: AbstractBlockParser {
          * > But 3*3 = 9
          */
         let titleNode = AlertTitle()
-        inlineParser.parse(SourceLines.of(titleLine), titleNode)
+        inlineParser.parse(SourceLines(titleLine), titleNode)
 
         // Set source spans on the title node from the source line
         if let sourceSpan = titleLine.sourceSpan {

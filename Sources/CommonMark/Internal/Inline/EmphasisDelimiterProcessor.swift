@@ -33,7 +33,7 @@ class EmphasisDelimiterProcessor: DelimiterProcessor {
             emphasis = Emphasis(String(delimiterChar))
         }
 
-        let sourceSpans = SourceSpans.empty()
+        let sourceSpans = SourceSpans()
         sourceSpans.addAllFrom(openingRun.getOpeners(usedDelimiters))
 
         let opener = openingRun.opener
@@ -44,7 +44,7 @@ class EmphasisDelimiterProcessor: DelimiterProcessor {
 
         sourceSpans.addAllFrom(closingRun.getClosers(usedDelimiters))
 
-        emphasis.setSourceSpans(sourceSpans.getSourceSpans())
+        emphasis.setSourceSpans(sourceSpans.sourceSpans)
         opener.insertAfter(emphasis)
 
         return usedDelimiters

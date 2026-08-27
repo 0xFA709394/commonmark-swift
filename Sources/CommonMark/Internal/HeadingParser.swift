@@ -43,7 +43,7 @@ final class HeadingParser: AbstractBlockParser {
                 if !paragraph.isEmpty {
                     return BlockStart.of(HeadingParser(setextHeadingLevel, paragraph))
                         .atIndex(line.content.utf16Count)
-                        .replaceParagraphLines(paragraph.getLines().count)
+                        .replaceParagraphLines(paragraph.lines.count)
                 }
             }
 
@@ -57,7 +57,7 @@ final class HeadingParser: AbstractBlockParser {
     // a space or by the end of line. The optional closing sequence of #s must be preceded by a
     // space and may be followed by spaces only.
     private static func getAtxHeading(_ line: SourceLine) -> HeadingParser? {
-        let scanner = Scanner.of(SourceLines.of(line))
+        let scanner = Scanner(lines: SourceLines(line))
         let level = scanner.matchMultiple("#")
 
         if level == 0 || level > 6 {
@@ -66,7 +66,7 @@ final class HeadingParser: AbstractBlockParser {
 
         if !scanner.hasNext() {
             // End of line after markers is an empty heading
-            return HeadingParser(level, SourceLines.empty())
+            return HeadingParser(level, SourceLines())
         }
 
         let next = scanner.peek()
@@ -106,9 +106,9 @@ final class HeadingParser: AbstractBlockParser {
         }
 
         let source = scanner.getSource(start, end)
-        let content = source.getContent()
+        let content = source.content
         if content.isEmpty {
-            return HeadingParser(level, SourceLines.empty())
+            return HeadingParser(level, SourceLines())
         }
         return HeadingParser(level, source)
     }

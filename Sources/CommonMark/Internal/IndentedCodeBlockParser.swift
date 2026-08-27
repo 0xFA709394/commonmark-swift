@@ -23,7 +23,7 @@ final class IndentedCodeBlockParser: AbstractBlockParser {
     override func closeBlock() {
         var lastNonBlank = lines.count - 1
         while lastNonBlank >= 0 {
-            if !Characters.isBlank(lines[lastNonBlank]) {
+            if !lines[lastNonBlank].isBlank {
                 break
             }
             lastNonBlank -= 1

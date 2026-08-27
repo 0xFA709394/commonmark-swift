@@ -25,12 +25,12 @@ final class TableBlockParser: AbstractBlockParser {
 
     override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
         let content = parserState.line.content
-        let pipe = Characters.find("|", content, parserState.nextNonSpaceIndex)
+        let pipe = content.firstIndex(of: "|", from: parserState.nextNonSpaceIndex)
         if pipe != -1 {
             if pipe == parserState.nextNonSpaceIndex {
                 // If we *only* have a pipe character (and whitespace), that is not a valid table
                 // row and ends the table.
-                if Characters.skipSpaceTab(content, pipe + 1, content.utf16Count)
+                if content.skipSpaceTab(from: pipe + 1, to: content.utf16Count)
                     == content.utf16Count
                 {
                     // We also don't want the pipe to be added via lazy continuation.
@@ -128,8 +128,8 @@ final class TableBlockParser: AbstractBlockParser {
         }
 
         let content = cell.content
-        let start = Characters.skipSpaceTab(content, 0, content.utf16Count)
-        let end = Characters.skipSpaceTabBackwards(content, content.utf16Count - 1, start)
+        let start = content.skipSpaceTab(from: 0, to: content.utf16Count)
+        let end = content.skipSpaceTabBackwards(from: content.utf16Count - 1, to: start)
         inlineParser.parse(SourceLines.of(cell.substring(start, end + 1)), tableCell)
 
         return tableCell
@@ -137,7 +137,7 @@ final class TableBlockParser: AbstractBlockParser {
 
     private static func split(_ line: SourceLine) -> [SourceLine] {
         let row = line.content
-        let nonSpace = Characters.skipSpaceTab(row, 0, row.utf16Count)
+        let nonSpace = row.skipSpaceTab(from: 0, to: row.utf16Count)
         var cellStart = nonSpace
         var cellEnd = row.utf16Count
         if row.charAt(nonSpace) == "|" {
@@ -145,7 +145,7 @@ final class TableBlockParser: AbstractBlockParser {
             cellStart = nonSpace + 1
             // Strip whitespace from the end but not the pipe or we could miss an empty ("||")
             // cell
-            let nonSpaceEnd = Characters.skipSpaceTabBackwards(row, row.utf16Count - 1, cellStart)
+            let nonSpaceEnd = row.skipSpaceTabBackwards(from: row.utf16Count - 1, to: cellStart)
             cellEnd = nonSpaceEnd + 1
         }
         var cells: [SourceLine] = []
@@ -281,7 +281,7 @@ final class TableBlockParser: AbstractBlockParser {
                 return BlockStart.none()
             }
             let previousLine = paragraphLines[paragraphLines.count - 1].content
-            if Characters.find("|", previousLine, 0) != -1 {
+            if previousLine.firstIndex(of: "|", from: 0) != -1 {
                 let line = state.line
                 let separatorLine = line.substring(state.index, line.content.utf16Count)
                 if let columns = TableBlockParser.parseSeparator(separatorLine.content),

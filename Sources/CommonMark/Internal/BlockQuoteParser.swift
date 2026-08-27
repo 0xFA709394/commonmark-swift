@@ -14,7 +14,7 @@ final class BlockQuoteParser: AbstractBlockParser {
         if BlockQuoteParser.isMarker(parserState, nextNonSpace) {
             var newColumn = parserState.column + parserState.indent + 1
             // optional following space or tab
-            if Characters.isSpaceOrTab(parserState.line.content, nextNonSpace + 1) {
+            if parserState.line.content.isSpaceOrTab(at: nextNonSpace + 1) {
                 newColumn += 1
             }
             return BlockContinue.atColumn(newColumn)
@@ -36,7 +36,7 @@ final class BlockQuoteParser: AbstractBlockParser {
             if BlockQuoteParser.isMarker(state, nextNonSpace) {
                 var newColumn = state.column + state.indent + 1
                 // optional following space or tab
-                if Characters.isSpaceOrTab(state.line.content, nextNonSpace + 1) {
+                if state.line.content.isSpaceOrTab(at: nextNonSpace + 1) {
                     newColumn += 1
                 }
                 return BlockStart.of(BlockQuoteParser()).atColumn(newColumn)

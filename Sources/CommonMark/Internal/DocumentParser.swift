@@ -118,7 +118,7 @@ final class DocumentParser: ParserState {
     func parse(_ input: String) -> Document {
         var lineStart = 0
         while true {
-            let lineBreak = Characters.findLineBreak(input, lineStart)
+            let lineBreak = input.firstLineBreakIndex(from: lineStart)
             if lineBreak == -1 { break }
             let line = input.utf16Substring(from: lineStart, to: lineBreak)
             parseLine(line, lineStart)
@@ -202,7 +202,7 @@ final class DocumentParser: ParserState {
             // this is a little performance optimization:
             if blank
                 || (indent < Parsing.codeBlockIndent
-                    && Characters.isLetter(line.content, nextNonSpace))
+                    && line.content.isLetter(at: nextNonSpace))
             {
                 setNewIndex(nextNonSpace)
                 break

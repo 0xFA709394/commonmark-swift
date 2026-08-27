@@ -674,13 +674,13 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         if c == "\n" {
             // We parsed until the end of the line. Trim any trailing spaces and remember them
             // (for hard line breaks).
-            let end = Characters.skipBackwards(" ", content, content.utf16Count - 1, 0) + 1
+            let end = content.skipBackwards(" ", from: content.utf16Count - 1, to: 0) + 1
             trailingSpaces = content.utf16Count - end
             content = content.utf16Substring(from: 0, to: end)
         } else if c == Scanner.END {
             // For the last line, both tabs and spaces are trimmed for some reason (checked with
             // commonmark.js).
-            let end = Characters.skipSpaceTabBackwards(content, content.utf16Count - 1, 0) + 1
+            let end = content.skipSpaceTabBackwards(from: content.utf16Count - 1, to: 0) + 1
             content = content.utf16Substring(from: 0, to: end)
         }
 

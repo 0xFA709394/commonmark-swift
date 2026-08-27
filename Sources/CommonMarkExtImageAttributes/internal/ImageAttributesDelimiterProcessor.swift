@@ -48,7 +48,7 @@ final class ImageAttributesDelimiterProcessor: DelimiterProcessor {
                 && ImageAttributesDelimiterProcessor.supportedAttributes.contains(
                     attribute[0].lowercased())
             {
-                attributesMap.put(attribute[0], attribute[1])
+                attributesMap[attribute[0]] = attribute[1]
             } else {
                 // This attribute is not supported, so stop here (no need to check any further
                 // ones).

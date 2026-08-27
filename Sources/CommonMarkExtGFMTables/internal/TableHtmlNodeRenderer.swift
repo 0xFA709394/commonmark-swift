@@ -61,7 +61,7 @@ final class TableHtmlNodeRenderer: TableNodeRenderer {
     private func getCellAttributes(_ tableCell: TableCell, _ tagName: String) -> OrderedMap {
         if let alignment = tableCell.alignment {
             let attrs = OrderedMap()
-            attrs.put("align", TableHtmlNodeRenderer.getAlignValue(alignment))
+            attrs["align"] = TableHtmlNodeRenderer.getAlignValue(alignment)
             return context.extendAttributes(tableCell, tagName, attrs)
         } else {
             return context.extendAttributes(tableCell, tagName, OrderedMap())

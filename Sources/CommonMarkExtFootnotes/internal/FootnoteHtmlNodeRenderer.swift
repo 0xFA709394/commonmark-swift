@@ -85,8 +85,8 @@ final class FootnoteHtmlNodeRenderer: NodeRenderer {
 
         let firstDef = referencedDefinitionsOrder[0]
         let attrs = OrderedMap()
-        attrs.put("class", "footnotes")
-        attrs.put("data-footnotes", nil)
+        attrs["class"] = "footnotes"
+        attrs["data-footnotes"] = nil
         html.tag("section", context.extendAttributes(firstDef, "section", attrs))
         html.line()
         html.tag("ol")
@@ -162,14 +162,14 @@ final class FootnoteHtmlNodeRenderer: NodeRenderer {
 
     private func renderReference(_ node: Node, _ referenceInfo: ReferenceInfo) {
         let supAttrs = OrderedMap()
-        supAttrs.put("class", "footnote-ref")
+        supAttrs["class"] = "footnote-ref"
         html.tag("sup", context.extendAttributes(node, "sup", supAttrs))
 
         let href = "#" + referenceInfo.definitionId
         let attrs = OrderedMap()
-        attrs.put("href", href)
-        attrs.put("id", referenceInfo.id)
-        attrs.put("data-footnote-ref", nil)
+        attrs["href"] = href
+        attrs["id"] = referenceInfo.id
+        attrs["data-footnote-ref"] = nil
         html.tag("a", context.extendAttributes(node, "a", attrs))
         html.raw(String(referenceInfo.definitionNumber))
         html.tag("/a")
@@ -178,7 +178,7 @@ final class FootnoteHtmlNodeRenderer: NodeRenderer {
 
     private func renderDefinition(_ def: Node, _ referencedDefinition: ReferencedDefinition) {
         let attrs = OrderedMap()
-        attrs.put("id", definitionId(referencedDefinition.definitionKey))
+        attrs["id"] = definitionId(referencedDefinition.definitionKey)
         html.tag("li", context.extendAttributes(def, "li", attrs))
         html.line()
 
@@ -232,15 +232,15 @@ final class FootnoteHtmlNodeRenderer: NodeRenderer {
                 "\(referencedDefinition.definitionNumber)" + (refNumber > 1 ? "-\(refNumber)" : "")
 
             let attrs = OrderedMap()
-            attrs.put("href", "#" + ref)
-            attrs.put("class", "footnote-backref")
-            attrs.put("data-footnote-backref", nil)
-            attrs.put("data-footnote-backref-idx", idx)
-            attrs.put("aria-label", "Back to reference " + idx)
+            attrs["href"] = "#" + ref
+            attrs["class"] = "footnote-backref"
+            attrs["data-footnote-backref"] = nil
+            attrs["data-footnote-backref-idx"] = idx
+            attrs["aria-label"] = "Back to reference " + idx
             html.tag("a", context.extendAttributes(def, "a", attrs))
             if refNumber > 1 {
                 let supAttrs = OrderedMap()
-                supAttrs.put("class", "footnote-ref")
+                supAttrs["class"] = "footnote-ref"
                 html.tag("sup", context.extendAttributes(def, "sup", supAttrs))
                 html.raw(String(refNumber))
                 html.tag("/sup")

@@ -14,18 +14,39 @@ public final class OrderedMap {
     }
 
     /// Java `Map.get`:键不存在或值为 null 时都返回 nil
+    @available(*, deprecated, renamed: "subscript(_:)")
     public func get(_ key: String) -> String? {
         guard let index = indexByKey[key] else { return nil }
         return entries[index].value
     }
 
     /// Java `Map.put`:替换值保持原位置;新键追加到末尾
+    @available(*, deprecated, renamed: "subscript(_:)")
     public func put(_ key: String, _ value: String?) {
         if let index = indexByKey[key] {
             entries[index].value = value
         } else {
             indexByKey[key] = entries.count
             entries.append((key, value))
+        }
+    }
+
+    /// 下标访问(等价 get/put)。
+    ///
+    /// 注意:与 Swift `Dictionary` 不同,赋 `nil` **不是移除**——HTML 属性域里 nil 值
+    /// 有意义(只输出键名的裸属性,如 `<input disabled>`)。移除键请显式调用 `remove(_:)`。
+    public subscript(key: String) -> String? {
+        get {
+            guard let index = indexByKey[key] else { return nil }
+            return entries[index].value
+        }
+        set {
+            if let index = indexByKey[key] {
+                entries[index].value = newValue
+            } else {
+                indexByKey[key] = entries.count
+                entries.append((key, newValue))
+            }
         }
     }
 
@@ -41,7 +62,7 @@ public final class OrderedMap {
     public func copy() -> OrderedMap {
         let copy = OrderedMap()
         for entry in entries {
-            copy.put(entry.key, entry.value)
+            copy[entry.key] = entry.value
         }
         return copy
     }

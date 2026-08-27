@@ -16,10 +16,10 @@ final class TaskListItemHtmlNodeRenderer: TaskListItemNodeRenderer {
     override func render(_ node: Node) {
         if let marker = node as? TaskListItemMarker {
             let attributes = OrderedMap()
-            attributes.put("type", "checkbox")
-            attributes.put("disabled", "")
+            attributes["type"] = "checkbox"
+            attributes["disabled"] = ""
             if marker.checked {
-                attributes.put("checked", "")
+                attributes["checked"] = ""
             }
             html.tag("input", context.extendAttributes(node, "input", attributes))
             // Add a space after the input tag (as the next text node has been trimmed)

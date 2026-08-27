@@ -50,7 +50,7 @@ let renderer = HtmlRenderer(configuration: .init(escapeHtml: true, sanitizeUrls:
 | Autolink | `AutolinkExtension(linkTypes: Set<AutolinkType> = .init(AutolinkType.allCases))` |
 | Footnotes | `FootnotesExtension(inlineFootnotes: Bool = false)` |
 | Tables | `TablesExtension(maxCells: Int? = TablesExtension.defaultMaxCells)`(显式传 `nil` = 无上限,与现状一致) |
-| HeadingAnchor | `HeadingAnchorExtension(defaultId: String = "", idPrefix: String = "", idSuffix: String = "")` |
+| HeadingAnchor | `HeadingAnchorExtension(defaultId: String = "id", idPrefix: String = "", idSuffix: String = "")` |
 | Alerts | `AlertsExtension(allowedTypes: [String:String]? = nil, allowsCustomTitles: Bool = false, allowsNestedAlerts: Bool = false)`(`allowedTypes` 为 nil 时用 `standardTypes`;`addCustomType` 场景由该字典表达) |
 | YAMLFrontMatter | `YamlFrontMatterExtension()` / `YamlFrontMatterExtension(parserFactory: any FrontMatterParserFactory)` |
 
@@ -60,7 +60,7 @@ let renderer = HtmlRenderer(configuration: .init(escapeHtml: true, sanitizeUrls:
 
 - **`BlockContinue` → 真 enum**:`case atIndex(Int)`、`case atColumn(Int)`、`case finished`;`nil` 表示 none。消除 `-1` 哨兵,`DocumentParser` 内部改 switch 匹配。旧 `none()`/`atIndex(_:)`/`atColumn(_:)`/`finished()` 静态方法保留为 deprecated 转发。
 - **`BlockStart` → struct(值语义)**:`BlockStart(parsers:)` 取代 `BlockStart.of(...)`;`atIndex`/`atColumn`/`replaceParagraphLines` 返回修改后的副本(链式);`none()` → `nil`。`replaceActiveBlockParser` 保持为 public var。
-- **`SourceLine.of` → `SourceLine(content:span:)`;`SourceSpan.of(...)` → `SourceSpan(inputIndex:lineIndex:columnIndex:length:)`;`SourceLines.of` → init**。旧静态方法 deprecated 转发。
+- **`SourceLine.of` → `SourceLine(content:span:)`;`SourceSpan.of(line, col, input, len)` → `SourceSpan(lineIndex:columnIndex:inputIndex:length:)`(标签顺序与原 `of` 实参一一对应,保证迁移是机械替换);`SourceLines.of` → init**。旧静态方法 deprecated 转发。
 - **`Characters` → `CharSequenceLike` 协议扩展**:`Characters.isSpaceOrTab(s, i)` → `s.isSpaceOrTab(at: i)`;`find`/`findLineBreak`/`isBlank`/`hasNonSpace`/`skip*`/`skipBackwards`/`skipSpaceTab*` 同步迁移。`Characters` 静态方法保留为 deprecated 转发。
 - **协议/基类方法改名(双层兼容,不破坏既有实现者)**:
   - `BlockParser.tryContinue(_:)` → 新增 `continueParsing(_:)`,默认实现转发旧方法;旧方法 deprecated。

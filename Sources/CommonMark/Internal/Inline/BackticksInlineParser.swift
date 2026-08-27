@@ -19,7 +19,7 @@ final class BackticksInlineParser: InlineContentParser {
             if potentialCloser == nil || potentialCloser! <= start {
                 // We have already scanned the whole input before and know there's no matching
                 // closer, so no need to scan again; this is plain text.
-                let text = Text(scanner.getSource(start, afterOpening).getContent())
+                let text = Text(scanner.getSource(start, afterOpening).content)
                 return ParsedInline.of(text, afterOpening)
             }
         }
@@ -32,7 +32,7 @@ final class BackticksInlineParser: InlineContentParser {
             if length == openingLength {
                 let node = Code()
 
-                var content = scanner.getSource(afterOpening, beforeClosing).getContent()
+                var content = scanner.getSource(afterOpening, beforeClosing).content
                 content = content.replacingOccurrences(of: "\n", with: " ")
 
                 // spec: If the resulting string both begins and ends with a space character, but
@@ -56,7 +56,7 @@ final class BackticksInlineParser: InlineContentParser {
         scannedToEnd = true
 
         // If we got here, we didn't find a matching closing backtick sequence.
-        let text = Text(scanner.getSource(start, afterOpening).getContent())
+        let text = Text(scanner.getSource(start, afterOpening).content)
         return ParsedInline.of(text, afterOpening)
     }
 

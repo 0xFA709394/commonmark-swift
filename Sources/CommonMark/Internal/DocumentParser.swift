@@ -28,7 +28,7 @@ final class DocumentParser: ParserState {
         ObjectIdentifier(IndentedCodeBlock.self): IndentedCodeBlockParser.Factory(),
     ]
 
-    private(set) var line = SourceLine.of("", nil)
+    private(set) var line = SourceLine(content: "", span: nil)
 
     /// Line index (0-based)
     private var lineIndex = -1
@@ -302,9 +302,9 @@ final class DocumentParser: ParserState {
         let lineContent = DocumentParser.prepareLine(ln)
         var sourceSpan: SourceSpan? = nil
         if includeSourceSpans != .none {
-            sourceSpan = SourceSpan.of(lineIndex, 0, inputIndex, lineContent.utf16Count)
+            sourceSpan = SourceSpan(lineIndex: lineIndex, columnIndex: 0, inputIndex: inputIndex, length: lineContent.utf16Count)
         }
-        line = SourceLine.of(lineContent, sourceSpan)
+        line = SourceLine(content: lineContent, span: sourceSpan)
     }
 
     private func findNextNonSpace() {
@@ -402,7 +402,7 @@ final class DocumentParser: ParserState {
             // the content don't match.
             sourceSpan = line.sourceSpan!.subSpan(index)
         }
-        activeBlockParser.addLine(SourceLine.of(content, sourceSpan))
+        activeBlockParser.addLine(SourceLine(content: content, span: sourceSpan))
         addSourceSpans()
     }
 
@@ -484,7 +484,7 @@ final class DocumentParser: ParserState {
 
     private func prepareActiveBlockParserForReplacement(_ blockParser: any BlockParser) -> [SourceSpan] {
         // Note that we don't want to parse inlines here, as it's getting replaced.
-        deactivateBlockParser()
+        _ = deactivateBlockParser()
 
         // Do this so that source positions are calculated, which we will carry over to the
         // replacing block.
@@ -546,7 +546,7 @@ final class DocumentParser: ParserState {
             if let paragraphParser = matched as? ParagraphParser {
                 return paragraphParser.getParagraphLines()
             }
-            return SourceLines.empty()
+            return SourceLines()
         }
     }
 

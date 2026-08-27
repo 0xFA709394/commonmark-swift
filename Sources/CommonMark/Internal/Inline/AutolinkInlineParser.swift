@@ -27,7 +27,7 @@ final class AutolinkInlineParser: InlineContentParser {
             }
 
             let textSource = scanner.getSource(textStart, scanner.position())
-            let content = textSource.getContent()
+            let content = textSource.content
             scanner.next()
 
             var destination: String? = nil
@@ -46,7 +46,7 @@ final class AutolinkInlineParser: InlineContentParser {
             if let destination = destination {
                 let link = Link(destination, nil)
                 let text = Text(content)
-                text.setSourceSpans(textSource.getSourceSpans())
+                text.setSourceSpans(textSource.sourceSpans)
                 link.appendChild(text)
                 return ParsedInline.of(link, scanner.position())
             }

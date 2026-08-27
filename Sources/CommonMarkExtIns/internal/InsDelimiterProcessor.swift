@@ -21,7 +21,7 @@ final class InsDelimiterProcessor: DelimiterProcessor {
             // Wrap nodes between delimiters in ins.
             let ins = Ins()
 
-            let sourceSpans = SourceSpans.empty()
+            let sourceSpans = SourceSpans()
             sourceSpans.addAllFrom(openingRun.getOpeners(2))
 
             for node in Nodes.between(opener, closingRun.closer) {
@@ -30,7 +30,7 @@ final class InsDelimiterProcessor: DelimiterProcessor {
             }
 
             sourceSpans.addAllFrom(closingRun.getClosers(2))
-            ins.setSourceSpans(sourceSpans.getSourceSpans())
+            ins.setSourceSpans(sourceSpans.sourceSpans)
 
             opener.insertAfter(ins)
 

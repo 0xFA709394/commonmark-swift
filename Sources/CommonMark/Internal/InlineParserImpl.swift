@@ -183,8 +183,8 @@ final class InlineParserImpl: InlineParser, InlineParserState {
     }
 
     func reset(_ lines: SourceLines) {
-        inputScanner = Scanner.of(lines)
-        includeSourceSpans = !lines.getSourceSpans().isEmpty
+        inputScanner = Scanner(lines: lines)
+        includeSourceSpans = !lines.sourceSpans.isEmpty
         trailingSpaces = 0
         lastDelimiter = nil
         tearDownBracketStack()
@@ -193,8 +193,8 @@ final class InlineParserImpl: InlineParser, InlineParserState {
     }
 
     private func text(_ sourceLines: SourceLines) -> Text {
-        let text = Text(sourceLines.getContent())
-        text.setSourceSpans(sourceLines.getSourceSpans())
+        let text = Text(sourceLines.content)
+        text.setSourceSpans(sourceLines.sourceSpans)
         return text
     }
 
@@ -238,7 +238,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
                     inputScanner.setPosition(parsedInline.position)
                     if includeSourceSpans && node.sourceSpans.isEmpty {
                         node.setSourceSpans(
-                            inputScanner.getSource(position, inputScanner.position()).getSourceSpans())
+                            inputScanner.getSource(position, inputScanner.position()).sourceSpans)
                     }
                     return [node]
                 } else {
@@ -392,7 +392,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
 
         // Maybe an inline link/image
         if let destinationTitle = InlineParserImpl.parseInlineDestinationTitle(inputScanner) {
-            let text = inputScanner.getSource(opener.contentPosition, beforeClose).getContent()
+            let text = inputScanner.getSource(opener.contentPosition, beforeClose).content
             return LinkInfoImpl(
                 opener.markerNode,
                 opener.bracketNode,
@@ -423,7 +423,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             return nil
         }
 
-        let text = inputScanner.getSource(opener.contentPosition, beforeClose).getContent()
+        let text = inputScanner.getSource(opener.contentPosition, beforeClose).content
         return LinkInfoImpl(
             opener.markerNode, opener.bracketNode, text, label, nil, nil, afterClose)
     }
@@ -458,7 +458,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
                 ? opener.markerPosition!
                 : opener.bracketPosition
             wrapperNode.setSourceSpans(
-                inputScanner.getSource(startPosition, inputScanner.position()).getSourceSpans())
+                inputScanner.getSource(startPosition, inputScanner.position()).sourceSpans)
         }
 
         // Process delimiters such as emphasis inside link/image
@@ -497,7 +497,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
                 ? opener.markerPosition!
                 : opener.bracketPosition
             node.setSourceSpans(
-                inputScanner.getSource(startPosition, inputScanner.position()).getSourceSpans())
+                inputScanner.getSource(startPosition, inputScanner.position()).sourceSpans)
         }
 
         removeLastBracket()
@@ -595,10 +595,10 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         let dest: String
         if delimiter == "<" {
             // chop off surrounding <..>:
-            let rawDestination = scanner.getSource(start, scanner.position()).getContent()
+            let rawDestination = scanner.getSource(start, scanner.position()).content
             dest = rawDestination.utf16Substring(from: 1, to: rawDestination.utf16Count - 1)
         } else {
-            dest = scanner.getSource(start, scanner.position()).getContent()
+            dest = scanner.getSource(start, scanner.position()).content
         }
 
         return Escaping.unescapeString(dest)
@@ -612,7 +612,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         }
 
         // chop off ', " or parens
-        let rawTitle = scanner.getSource(start, scanner.position()).getContent()
+        let rawTitle = scanner.getSource(start, scanner.position()).content
         let title = rawTitle.utf16Substring(from: 1, to: rawTitle.utf16Count - 1)
         return Escaping.unescapeString(title)
     }
@@ -633,7 +633,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             return nil
         }
 
-        let content = scanner.getSource(start, end).getContent()
+        let content = scanner.getSource(start, end).content
         // spec: A link label can have at most 999 characters inside the square brackets.
         if content.utf16Count > 999 {
             return nil
@@ -669,7 +669,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         }
 
         let source = inputScanner.getSource(start, inputScanner.position())
-        var content = source.getContent()
+        var content = source.content
 
         if c == "\n" {
             // We parsed until the end of the line. Trim any trailing spaces and remember them
@@ -685,7 +685,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         }
 
         let text = Text(content)
-        text.setSourceSpans(source.getSourceSpans())
+        text.setSourceSpans(source.sourceSpans)
         return text
     }
 
@@ -1015,7 +1015,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             sb.append(first.literal ?? "")
             var sourceSpans: SourceSpans? = nil
             if includeSourceSpans {
-                sourceSpans = SourceSpans.empty()
+                sourceSpans = SourceSpans()
                 sourceSpans!.addAll(first.sourceSpans)
             }
             var node = first.next
@@ -1030,7 +1030,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             }
             first.literal = sb
             if let sourceSpans = sourceSpans {
-                first.setSourceSpans(sourceSpans.getSourceSpans())
+                first.setSourceSpans(sourceSpans.sourceSpans)
             }
         }
     }

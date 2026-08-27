@@ -25,7 +25,7 @@ public final class Scanner {
     private var index: Int
 
     // Current line or "" if at the end of the lines (using "" instead of nil saves a nil check)
-    private var line = SourceLine.of("", nil)
+    private var line = SourceLine(content: "", span: nil)
     private var lineUtf16: [UInt16] = []
     private var lineLength = 0
     // lineUtf16 缓存对应的行号;-1 表示尚未缓存(同一行的 setLine 不重复拷贝,避免 O(n²))
@@ -41,8 +41,13 @@ public final class Scanner {
         }
     }
 
+    public convenience init(lines: SourceLines) {
+        self.init(lines.lines, 0, 0)
+    }
+
+    @available(*, deprecated, renamed: "Scanner.init(lines:)")
     public static func of(_ lines: SourceLines) -> Scanner {
-        Scanner(lines.getLines(), 0, 0)
+        Scanner(lines: lines)
     }
 
     public func peek() -> Character {
@@ -224,9 +229,9 @@ public final class Scanner {
             if let sourceSpan = line.sourceSpan {
                 newSourceSpan = sourceSpan.subSpan(begin.index, end.index)
             }
-            return SourceLines.of(SourceLine.of(newContent, newSourceSpan))
+            return SourceLines(SourceLine(content: newContent, span: newSourceSpan))
         } else {
-            let sourceLines = SourceLines.empty()
+            let sourceLines = SourceLines()
 
             let firstLine = lines[begin.lineIndex]
             sourceLines.addLine(firstLine.substring(begin.index, firstLine.content.utf16Count))
@@ -243,7 +248,7 @@ public final class Scanner {
     }
 
     private func setLine(_ lineIndex: Int) {
-        let newLine = lineIndex < lines.count ? lines[lineIndex] : SourceLine.of("", nil)
+        let newLine = lineIndex < lines.count ? lines[lineIndex] : SourceLine(content: "", span: nil)
         line = newLine
         lineLength = newLine.content.utf16Count
         if lineIndex != cachedLineIndex {

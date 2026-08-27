@@ -6,8 +6,14 @@ public struct SourceLine {
     public let content: String
     public let sourceSpan: SourceSpan?
 
+    public init(content: String, span: SourceSpan?) {
+        self.content = content
+        self.sourceSpan = span
+    }
+
+    @available(*, deprecated, renamed: "SourceLine.init(content:span:)")
     public static func of(_ content: String, _ sourceSpan: SourceSpan?) -> SourceLine {
-        SourceLine(content: content, sourceSpan: sourceSpan)
+        SourceLine(content: content, span: sourceSpan)
     }
 
     /// begin/end 为 UTF-16 码元偏移(与 Java substring 语义一致)
@@ -19,9 +25,11 @@ public struct SourceLine {
             if length != 0 {
                 let columnIndex = span.columnIndex + beginIndex
                 let inputIndex = span.inputIndex + beginIndex
-                newSourceSpan = SourceSpan.of(span.lineIndex, columnIndex, inputIndex, length)
+                newSourceSpan = SourceSpan(
+                    lineIndex: span.lineIndex, columnIndex: columnIndex,
+                    inputIndex: inputIndex, length: length)
             }
         }
-        return SourceLine.of(newContent, newSourceSpan)
+        return SourceLine(content: newContent, span: newSourceSpan)
     }
 }

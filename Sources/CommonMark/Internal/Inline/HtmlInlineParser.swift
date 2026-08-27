@@ -89,7 +89,7 @@ final class HtmlInlineParser: InlineContentParser {
     }
 
     private static func htmlInline(_ start: Position, _ scanner: Scanner) -> ParsedInline? {
-        let text = scanner.getSource(start, scanner.position()).getContent()
+        let text = scanner.getSource(start, scanner.position()).content
         let node = HtmlInline()
         node.literal = text
         return ParsedInline.of(node, scanner.position())

@@ -43,7 +43,7 @@ final class EntityInlineParser: InlineContentParser {
     }
 
     private func entity(_ scanner: Scanner, _ start: Position) -> ParsedInline? {
-        let text = scanner.getSource(start, scanner.position()).getContent()
+        let text = scanner.getSource(start, scanner.position()).content
         return ParsedInline.of(Text(Html5Entities.entityToString(text)), scanner.position())
     }
 

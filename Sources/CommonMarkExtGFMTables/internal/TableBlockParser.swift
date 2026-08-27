@@ -85,7 +85,7 @@ final class TableBlockParser: AbstractBlockParser {
 
             // Body can not have more columns than head
             for i in 0..<headerColumns {
-                let cell = i < cells.count ? cells[i] : SourceLine.of("", nil)
+                let cell = i < cells.count ? cells[i] : SourceLine(content: "", span: nil)
                 if let tableCell = parseCell(cell, i, inlineParser) {
                     row.appendChild(tableCell)
                 }
@@ -130,7 +130,7 @@ final class TableBlockParser: AbstractBlockParser {
         let content = cell.content
         let start = content.skipSpaceTab(from: 0, to: content.utf16Count)
         let end = content.skipSpaceTabBackwards(from: content.utf16Count - 1, to: start)
-        inlineParser.parse(SourceLines.of(cell.substring(start, end + 1)), tableCell)
+        inlineParser.parse(SourceLines(cell.substring(start, end + 1)), tableCell)
 
         return tableCell
     }
@@ -167,7 +167,7 @@ final class TableBlockParser: AbstractBlockParser {
                     sb.append("\\")
                 }
             case "|":
-                cells.append(SourceLine.of(sb, line.substring(cellStart, i).sourceSpan))
+                cells.append(SourceLine(content: sb, span: line.substring(cellStart, i).sourceSpan))
                 sb = ""
                 // + 1 to skip the pipe itself for the next cell's span
                 cellStart = i + 1
@@ -178,7 +178,7 @@ final class TableBlockParser: AbstractBlockParser {
         }
         if !sb.isEmpty {
             cells.append(
-                SourceLine.of(sb, line.substring(cellStart, line.content.utf16Count).sourceSpan))
+                SourceLine(content: sb, span: line.substring(cellStart, line.content.utf16Count).sourceSpan))
         }
         return cells
     }
@@ -276,7 +276,7 @@ final class TableBlockParser: AbstractBlockParser {
         }
 
         override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
-            let paragraphLines = matchedBlockParser.paragraphLines.getLines()
+            let paragraphLines = matchedBlockParser.paragraphLines.lines
             if paragraphLines.isEmpty {
                 return BlockStart.none()
             }

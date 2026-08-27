@@ -23,6 +23,8 @@ public final class TextContentRenderer: Renderer {
     public func render(_ node: Node) -> String {
         let buffer = TextContentWriter.Buffer()
         let context = RendererContext(self, textContentWriter: TextContentWriter(buffer, lineBreakRendering))
+        // 渲染结束断开 context → map → renderer → context 的 ARC 循环
+        defer { context.invalidate() }
         context.render(node)
         return buffer.value
     }
@@ -104,6 +106,11 @@ public final class TextContentRenderer: Renderer {
 
         func render(_ node: Node) {
             nodeRendererMap.render(node)
+        }
+
+        /// 断链:map 释放后,core renderer 对 context 的强引用不再成环。
+        func invalidate() {
+            nodeRendererMap.invalidate()
         }
     }
 }

@@ -30,4 +30,12 @@ final class NodeRendererMap {
     func afterRoot(_ node: Node) {
         nodeRenderers.forEach { $0.afterRoot(node) }
     }
+
+    /// 渲染结束后断开 map 对 NodeRenderer 的持有。NodeRenderer 通常强持有渲染 context,
+    /// 而 context 强持有本 map——Java 中该环由 GC 处理,Swift ARC 下每次 render 都会泄漏;
+    /// 清空存储即断环(map 属单次渲染私有,渲染后不再使用)。
+    func invalidate() {
+        nodeRenderers = []
+        renderers = [:]
+    }
 }

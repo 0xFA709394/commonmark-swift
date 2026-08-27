@@ -172,9 +172,10 @@ extension Foundation.Scanner {
     } else if scanString("rgb") != nil {
       if scanUpToString(")") != nil {
         let str = self.string
-        let afterRGB = str.index(after: currentIndex)
-        if afterRGB <= str.endIndex {
-          currentIndex = afterRGB
+        // 未闭合的 rgb( 会让 scanUpToString 扫到末尾(currentIndex == endIndex),
+        // 此时再前进一格会越界陷阱;只有确实停在 ) 上才越过它。
+        if currentIndex < str.endIndex {
+          currentIndex = str.index(after: currentIndex)
         }
         colorName = String(str[indexBefore..<currentIndex])
           .trimmingCharacters(in: .whitespacesAndNewlines)

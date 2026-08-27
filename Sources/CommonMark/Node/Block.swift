@@ -11,8 +11,10 @@ open class Block: Node {
     }
 
     override func setParent(_ parent: Node?) {
-        // Java: IllegalArgumentException("Parent of block must also be block (can not be inline)")
-        precondition(parent is Block, "Parent of block must also be block (can not be inline)")
+        // Java: `if (parent != null && !(parent instanceof Block)) throw IllegalArgumentException`
+        // —— nil 是合法的(无父节点的兄弟链插入、unlink 等);Swift 的 `nil is Block` 为 false,
+        // 必须显式放行,否则对脱离树的 Block 做兄弟插入会陷阱。
+        precondition(parent == nil || parent is Block, "Parent of block must also be block (can not be inline)")
         super.setParent(parent)
     }
 }

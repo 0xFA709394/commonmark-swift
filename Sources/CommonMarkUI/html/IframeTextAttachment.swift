@@ -18,8 +18,8 @@ class IframeTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
       src = "https:" + s
     }
 
-    // upgrade http:// YouTube embed URLs to https:// — YouTube blocks the
-    // insecure scheme and returns a "Video player configuration" error.
+    // WKWebView 在 ATS 下本就无法加载 http:// 资源;统一升级到 https:// 作恢复
+    // (最初动机:YouTube 会拒绝 http 嵌入并报 "Video player configuration" 错误)。
     if let s = src, s.hasPrefix("http://") {
       src = "https://" + String(s.dropFirst("http://".count))
     }

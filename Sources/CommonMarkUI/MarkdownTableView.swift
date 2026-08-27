@@ -115,7 +115,11 @@ final class LinkLabel: UILabel {
         contentView.addSubview(headerBackgroundView)
 
         labels.append(model.header.enumerated().map { index, text in
-            makeLabel(Self.boldedHeaderText(text, style: style), alignment: model.alignmentValues[index])
+            // alignmentValues 由 alignments compactMap 而来,非法 rawValue(如 ObjC 传入)
+            // 会被丢弃而缩短数组;与数据行同样做边界防护
+            makeLabel(
+                Self.boldedHeaderText(text, style: style),
+                alignment: index < model.alignmentValues.count ? model.alignmentValues[index] : .natural)
         })
         for row in model.rows {
             labels.append(row.enumerated().map { index, text in
@@ -258,7 +262,8 @@ final class LinkLabel: UILabel {
         var y = border
         for r in 0..<labels.count {
             var x = border
-            for c in 0..<labels[r].count {
+            // 某行单元格可能多于表头列数(公开模型不保证一致);列宽数组以表头为准,须钳制
+            for c in 0..<min(labels[r].count, layout.columnWidths.count) {
                 labels[r][c].frame = CGRect(
                     x: x + insetH, y: y + insetV,
                     width: max(layout.columnWidths[c] - insetH * 2, 1),

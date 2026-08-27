@@ -46,6 +46,9 @@ class TextTable: TextBlock, @unchecked Sendable {
 
   // MARK: - NSCoding
 
+  // 覆盖了 init(coder:) 的子类必须重新声明 supportsSecureCoding(仅继承不够)
+  override class var supportsSecureCoding: Bool { true }
+
   @objc required init?(coder aDecoder: NSCoder) {
     numberOfColumns = aDecoder.decodeInteger(forKey: "numberOfColumns")
     layoutAlgorithm =

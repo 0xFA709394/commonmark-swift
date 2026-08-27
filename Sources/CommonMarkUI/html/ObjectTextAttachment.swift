@@ -11,6 +11,9 @@ class ObjectTextAttachment: TextAttachment, TextAttachmentHTMLPersistence {
 
   // MARK: - NSCoding
 
+  // 覆盖了 init(coder:) 的子类必须重新声明 supportsSecureCoding(仅继承不够)
+  override class var supportsSecureCoding: Bool { true }
+
   required init?(coder aDecoder: NSCoder) {
     super.init(coder: aDecoder)
     // childNodes are transient; they are not restored from an archive.

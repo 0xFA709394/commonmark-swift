@@ -57,13 +57,15 @@ class CoreTextParagraphStyle: NSObject, NSCopying {
   @objc var baseWritingDirection: CTWritingDirection = .natural
 
   /// The CTTextTab objects that define the tab stops for the paragraph style.
+  /// 以 _tabStops 为唯一存储:addTabStop 追加与属性赋值必须互相可见
+  /// (此前二者分离,copy(with:) 只拷属性值,程序添加的 tab 静默丢失)。
   @objc var tabStops: [Any]? {
-    didSet {
-      if let newValue = tabStops {
-        _tabStops = NSMutableArray(array: newValue)
-      } else {
-        _tabStops = nil
-      }
+    get {
+      guard let stops = _tabStops else { return nil }
+      return stops.map { $0 }
+    }
+    set {
+      _tabStops = newValue.map { NSMutableArray(array: $0) }
     }
   }
 
@@ -147,6 +149,7 @@ class CoreTextParagraphStyle: NSObject, NSCopying {
 
     retStyle.firstLineHeadIndent = ps.firstLineHeadIndent
     retStyle.headIndent = ps.headIndent
+    retStyle.tailIndent = ps.tailIndent
 
     retStyle.paragraphSpacing = ps.paragraphSpacing
     retStyle.paragraphSpacingBefore = ps.paragraphSpacingBefore

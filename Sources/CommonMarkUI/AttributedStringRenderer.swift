@@ -200,7 +200,9 @@ final class AttributedStringRenderer: AbstractVisitor {
 
     override func visit(_ heading: Heading) {
         let start = blockStart()
-        let font = style.headingFonts[max(0, min(5, heading.level - 1))]
+        // headingFonts 是公开可变属性:数量可能不足 6 个,按下标取前必须钳制
+        let fonts = style.headingFonts
+        let font = fonts.isEmpty ? style.bodyFont : fonts[min(max(0, heading.level - 1), fonts.count - 1)]
         pushAttributes([.font: font])
         if containsHtmlInline(heading) {
             renderInlineContentAsHtml(heading)
@@ -264,6 +266,11 @@ final class AttributedStringRenderer: AbstractVisitor {
         pendingMarkerStart = output.length
         append(marker, overrides: [.foregroundColor: style.secondaryTextColor])
         visitChildren(listItem)
+        // 空列表项(无子块)没有任何节点消费 pendingMarkerStart:为 marker 行自身收尾,
+        // 否则 marker 会与下一个块粘连在同一行,且段落样式范围错位。
+        if pendingMarkerStart != nil {
+            endBlock(start: blockStart())
+        }
     }
 
     override func visit(_ blockQuote: BlockQuote) {

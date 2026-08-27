@@ -324,6 +324,11 @@ extension NSAttributedString {
   func rangeOfLink(at location: Int, url: AutoreleasingUnsafeMutablePointer<NSURL?>?)
     -> NSRange
   {
+    // 越界时 attribute(at:) 会抛 NSRangeException;与 rangeOfField 一样先行防护
+    guard location >= 0, location < self.length else {
+      return NSRange(location: NSNotFound, length: 0)
+    }
+
     var rangeSoFar = NSRange(location: 0, length: 0)
 
     guard

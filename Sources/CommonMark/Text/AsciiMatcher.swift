@@ -59,6 +59,9 @@ public struct AsciiMatcher: CharMatcher {
             guard let fromValue = from.asciiValue, let toValue = toInclusive.asciiValue else {
                 preconditionFailure("Can only match ASCII characters")
             }
+            // Java `for (char c = from; c <= toInclusive; c++)`:反向区间为空。
+            // 不加防护时 UInt8 自增会在 debug 溢出陷阱、release 环绕出一整段错误区间。
+            guard fromValue <= toValue else { return self }
             var value = fromValue
             while true {
                 _ = c(Character(Unicode.Scalar(value)))

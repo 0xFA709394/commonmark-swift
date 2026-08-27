@@ -27,7 +27,7 @@ import Foundation
 /// safe to carry across concurrency domains, e.g. as typed values inside Swift's
 /// `AttributedString`, hence the `@unchecked Sendable` conformance.
 @objc(CMKTextBlock)
-class TextBlock: NSObject, NSCoding, @unchecked Sendable {
+class TextBlock: NSObject, NSSecureCoding, @unchecked Sendable {
 
   // MARK: - Constants
 
@@ -243,12 +243,16 @@ class TextBlock: NSObject, NSCoding, @unchecked Sendable {
 
   // MARK: - NSCoding
 
+  /// 安全归档(pasteboard 拷贝富文本等)要求显式声明;解码侧相应使用 decodeObject(of:)。
+  class var supportsSecureCoding: Bool { true }
+
   // Archive format version. Version 2 added the full NSTextBlock-style properties;
   // archives without the version key only carry "padding" and "backgroundColor".
   private static let archiveFormatVersion = 2
 
   @objc required init?(coder aDecoder: NSCoder) {
-    backgroundColor = aDecoder.decodeObject(forKey: "backgroundColor") as? UIColor
+    backgroundColor =
+      aDecoder.decodeObject(of: UIColor.self, forKey: "backgroundColor") as? UIColor
 
     super.init()
 
@@ -272,8 +276,8 @@ class TextBlock: NSObject, NSCoding, @unchecked Sendable {
       }
 
       for edgeIndex in 0..<4 {
-        borderColors[edgeIndex] = aDecoder.decodeObject(forKey: "borderColor.\(edgeIndex)")
-          as? UIColor
+        borderColors[edgeIndex] = aDecoder.decodeObject(
+          of: UIColor.self, forKey: "borderColor.\(edgeIndex)") as? UIColor
         borderStyles[edgeIndex] =
           BorderStyle(rawValue: UInt(aDecoder.decodeInteger(forKey: "borderStyle.\(edgeIndex)")))
           ?? .solid

@@ -12,4 +12,31 @@ final class NodeTests: XCTestCase {
         XCTAssertEqual("\(text)", "Text{literal=hello}")
         XCTAssertEqual(String(describing: text), "Text{literal=hello}")
     }
+
+    /// Java `Block.setParent` 允许 nil(`if (parent != null && !(parent instanceof Block))`);
+    /// 此前 Swift 的 precondition 拒绝 nil,导致对无父节点的 Block 做兄弟插入时陷阱。
+    func testBlockSetParentAllowsNil() {
+        let paragraph = Paragraph()
+        paragraph.setParent(nil) // 不得触发 precondition
+
+        // 对无父节点的兄弟链插入(Java 中合法):不应崩溃
+        let a = Paragraph()
+        let b = Paragraph()
+        a.insertAfter(b)
+        XCTAssertTrue(a.next === b)
+        XCTAssertTrue(b.previous === a)
+    }
+
+    /// AsciiMatcher.Builder.range 传反向区间应与 Java 一致(空区间,不匹配任何字符),
+    /// 而非 UInt8 自增溢出陷阱(debug)/环绕(release)。
+    func testAsciiMatcherDescendingRangeIsEmpty() {
+        let matcher = AsciiMatcher.builder().range("9", "0").build()
+        XCTAssertFalse(matcher.matches("5"))
+        XCTAssertFalse(matcher.matches("0"))
+        XCTAssertFalse(matcher.matches("9"))
+        // 正向区间不受影响
+        let digits = AsciiMatcher.builder().range("0", "9").build()
+        XCTAssertTrue(digits.matches("5"))
+        XCTAssertFalse(digits.matches("a"))
+    }
 }

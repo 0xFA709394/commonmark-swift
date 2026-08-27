@@ -85,9 +85,10 @@ final class EmbeddedTextAttachment: NSTextAttachment {
     /// NSTextAttachment 的 ObjC 初始化链路(init(coder:) 内部会经 self 动态分发到
     /// init(data:ofType:))会触发 Swift 存储属性的重复默认初始化;因此 init(coder:)
     /// 必须在 super.init 之后再解码赋值。
-    private var _contentID: UUID?
+    /// 默认值保证任何路径下 contentID 稳定(此前 `_contentID ?? UUID()` 每次访问都生成新值)。
+    private var _contentID = UUID()
 
-    var contentID: UUID { _contentID ?? UUID() }
+    var contentID: UUID { _contentID }
 
     init(contentID: UUID) {
         _contentID = contentID

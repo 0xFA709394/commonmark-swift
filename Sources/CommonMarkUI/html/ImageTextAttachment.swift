@@ -92,9 +92,12 @@ class ImageTextAttachment: TextAttachment, TextAttachmentDrawing, TextAttachment
 
   // MARK: - NSCoding
 
+  // 覆盖了 init(coder:) 的子类必须重新声明 supportsSecureCoding(仅继承不够)
+  override class var supportsSecureCoding: Bool { true }
+
   required init?(coder aDecoder: NSCoder) {
     super.init(coder: aDecoder)
-    _image = aDecoder.decodeObject(forKey: "image") as? UIImage
+    _image = aDecoder.decodeObject(of: UIImage.self, forKey: "image") as? UIImage
   }
 
   override func encode(with aCoder: NSCoder) {

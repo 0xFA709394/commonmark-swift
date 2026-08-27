@@ -126,14 +126,16 @@ struct FontRegistry: Sendable {
 /// Describes the attributes of a font. Used to represent fonts throughout parsing
 /// and when needed generates matching CTFont instances.
 @objc(CMKCoreTextFontDescriptor)
-class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
+class CoreTextFontDescriptor: NSObject, NSCopying, NSSecureCoding {
 
   @objc var fontFamily: String?
   @objc var fontName: String?
 
   @objc var pointSize: CGFloat {
     get { return _pointSize }
-    set { _pointSize = round(newValue) }
+    // 保留小数值:font-size:0.8em、small-caps 缩放等都会产生小数磅;DTCoreText 原版不取整。
+    // setFontAttributes 本就直写 _pointSize,两端行为必须一致。
+    set { _pointSize = newValue }
   }
   private var _pointSize: CGFloat = 0
 
@@ -536,20 +538,25 @@ class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
 
   // MARK: - NSCoding
 
+  class var supportsSecureCoding: Bool { true }
+
   @objc func encode(with coder: NSCoder) {
     coder.encode(fontName, forKey: "FontName")
     coder.encode(fontFamily, forKey: "FontFamily")
     coder.encode(boldTrait, forKey: "BoldTrait")
     coder.encode(italicTrait, forKey: "ItalicTrait")
+    // pointSize 必须随档保存:此前丢失后解码为 0,归档恢复的描述符只能造出 0 号字体
+    coder.encode(Double(_pointSize), forKey: "PointSize")
   }
 
   @objc required init?(coder: NSCoder) {
     super.init()
     FontRegistry.shared.ensureInitialized()
-    fontName = coder.decodeObject(forKey: "FontName") as? String
-    fontFamily = coder.decodeObject(forKey: "FontFamily") as? String
+    fontName = coder.decodeObject(of: NSString.self, forKey: "FontName") as String?
+    fontFamily = coder.decodeObject(of: NSString.self, forKey: "FontFamily") as String?
     boldTrait = coder.decodeBool(forKey: "BoldTrait")
     italicTrait = coder.decodeBool(forKey: "ItalicTrait")
+    _pointSize = CGFloat(coder.decodeDouble(forKey: "PointSize"))
   }
 
   // MARK: - NSCopying
@@ -709,15 +716,10 @@ class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
   private func _fontIsOblique(_ font: CTFont) -> Bool {
     guard let traits = CTFontCopyTraits(font) as? [String: Any] else { return false }
 
+    // 只看 slant(DTCoreText 原版行为):有些 oblique 字体带 slant 但无 symbolic
+    // italic 位,两者都要求会把已倾斜字体误判为直立体,再叠加一次合成斜体。
     let slant = (traits[kCTFontSlantTrait as String] as? NSNumber)?.floatValue ?? 0
-    let symbolicValue = (traits[kCTFontSymbolicTrait as String] as? NSNumber)?.uint32Value ?? 0
-    let hasItalicTrait = (symbolicValue & CTFontSymbolicTraits.traitItalic.rawValue) != 0
-
-    if !hasItalicTrait || slant < 0.01 {
-      return false
-    }
-
-    return true
+    return slant >= 0.01
   }
 
   private func _findOrMakeMatchingFont() -> CTFont? {
@@ -727,7 +729,8 @@ class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
     var matchingFont: CTFont?
 
     // check the cache first
-    let cacheKey = NSNumber(value: self.hash)
+    // hash 不含 smallCapsFeature:折进缓存键,避免同族同号的普通/小型大写请求互串
+    let cacheKey = NSNumber(value: self.hash &* 2 &+ (smallCapsFeature ? 1 : 0))
     if let cachedFont = FontRegistry.shared.cachedFont(forKey: cacheKey) {
       return cachedFont
     }
@@ -772,7 +775,8 @@ class CoreTextFontDescriptor: NSObject, NSCopying, NSCoding {
       }
 
       if smallCapsFeature {
-        mandatoryAttributes.add(kCTFontFeaturesAttribute as String)
+        // fontAttributes() 写的是 kCTFontFeatureSettingsAttribute,两侧键必须一致
+        mandatoryAttributes.add(kCTFontFeatureSettingsAttribute as String)
       }
 
       matchingFontDescriptors = CTFontDescriptorCreateMatchingFontDescriptors(

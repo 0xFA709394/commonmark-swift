@@ -78,7 +78,9 @@ extension NSDictionary {
       return CoreTextParagraphStyle.paragraphStyle(withNSParagraphStyle: nsParagraphStyle)
     }
 
-    if let ctParagraphStyle = self[kCTParagraphStyleAttributeName as String] {
+    if let ctParagraphStyle = self[kCTParagraphStyleAttributeName as String],
+      CFGetTypeID(ctParagraphStyle as CFTypeRef) == CTParagraphStyleGetTypeID()
+    {
       let ctPS = unsafeBitCast(ctParagraphStyle as AnyObject, to: CTParagraphStyle.self)
       return CoreTextParagraphStyle(ctParagraphStyle: ctPS)
     }
@@ -89,7 +91,9 @@ extension NSDictionary {
   /// Retrieves the CoreTextFontDescriptor from the receiver's attributes.
   @objc(cmk_fontDescriptor)
   func cmk_fontDescriptor() -> CoreTextFontDescriptor? {
-    if let ctFont = self[kCTFontAttributeName as String] {
+    if let ctFont = self[kCTFontAttributeName as String],
+      CFGetTypeID(ctFont as CFTypeRef) == CTFontGetTypeID()
+    {
       let font = unsafeBitCast(ctFont as AnyObject, to: CTFont.self)
       return CoreTextFontDescriptor.fontDescriptor(for: font)
     }
@@ -117,7 +121,9 @@ extension NSDictionary {
       }
     #endif
 
-    if let cgColorObj = self[kCTForegroundColorAttributeName as String] {
+    if let cgColorObj = self[kCTForegroundColorAttributeName as String],
+      CFGetTypeID(cgColorObj as CFTypeRef) == CGColor.typeID
+    {
       let cgColor = unsafeBitCast(cgColorObj as AnyObject, to: CGColor.self)
       #if canImport(UIKit)
         return UIColor(cgColor: cgColor)

@@ -126,6 +126,9 @@ class TextAttachment: NSTextAttachment {
 
   // MARK: - NSCoding
 
+  // 子类一旦重写 init(coder:) 必须重新声明;否则安全归档(pasteboard 拷贝等)直接抛异常。
+  override class var supportsSecureCoding: Bool { true }
+
   override func encode(with coder: NSCoder) {
     super.encode(with: coder)
     coder.encode(displaySize, forKey: "displaySize")
@@ -133,7 +136,8 @@ class TextAttachment: NSTextAttachment {
     coder.encode(_maxImageSize, forKey: "maxImageSize")
     coder.encode(contentURL, forKey: "contentURL")
     coder.encode(attributes as NSDictionary?, forKey: "attributes")
-    coder.encode(verticalAlignment.rawValue, forKey: "verticalAlignment")
+    // 显式按 Int 编码:UInt 会经 Any 桥接成 NSNumber,安全解码 decodeInt64 会拒绝
+    coder.encode(Int(verticalAlignment.rawValue), forKey: "verticalAlignment")
   }
 
   required init?(coder: NSCoder) {
@@ -141,8 +145,11 @@ class TextAttachment: NSTextAttachment {
     displaySize = coder.decodeCGSize(forKey: "displaySize")
     _originalSize = coder.decodeCGSize(forKey: "originalSize")
     _maxImageSize = coder.decodeCGSize(forKey: "maxImageSize")
-    contentURL = coder.decodeObject(forKey: "contentURL") as? URL
-    attributes = coder.decodeObject(forKey: "attributes") as? [String: String]
+    // 安全编码下必须用 decodeObject(of:);裸 decodeObject 会因类不在白名单而失败
+    contentURL = coder.decodeObject(of: NSURL.self, forKey: "contentURL") as URL?
+    attributes =
+      coder.decodeObject(of: [NSDictionary.self, NSString.self], forKey: "attributes")
+      as? [String: String]
     verticalAlignment =
       TextAttachmentVerticalAlignment(
         rawValue: UInt(coder.decodeInteger(forKey: "verticalAlignment"))) ?? .baseline

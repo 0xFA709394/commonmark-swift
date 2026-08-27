@@ -831,12 +831,15 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             if !openerFound {
                 // Set lower bound for future searches for openers.
                 openerBottoms[searchKey] = currentCloser.previous
+                // removeDelimiter 会断开 next/previous 链接(防 ARC 级联 deinit),
+                // 必须先取出后继再移除,否则循环会提前退出、漏掉上方所有分隔符。
+                let next = currentCloser.next
                 if !currentCloser.canOpen {
                     // We can remove a closer that can't be an opener,
                     // once we've seen there's no matching opener:
                     removeDelimiterKeepNode(currentCloser)
                 }
-                closer = currentCloser.next
+                closer = next
                 continue
             }
 

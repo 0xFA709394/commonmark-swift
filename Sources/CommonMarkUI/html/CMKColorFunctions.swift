@@ -111,9 +111,16 @@ func CMKHexStringFromUIColor(_ color: UIColor) -> String? {
   let count = cgColor.numberOfComponents
   guard let components = cgColor.components else { return nil }
 
+  // 扩展色域(Display P3 / extended sRGB)分量可能 <0 或 >1:UInt(-x) 会陷阱,
+  // >1 会得到 3 位 hex;先钳制到 0...1。
+  func componentByte(_ value: CGFloat) -> UInt {
+    guard !value.isNaN else { return 0 }
+    return UInt(min(max(value, 0), 1) * 255.0)
+  }
+
   // Grayscale
   if count == 2 {
-    let white = UInt(components[0] * 255.0)
+    let white = componentByte(components[0])
     return String(format: "%02x%02x%02x", white, white, white)
   }
 
@@ -121,9 +128,9 @@ func CMKHexStringFromUIColor(_ color: UIColor) -> String? {
   if count == 4 {
     return String(
       format: "%02x%02x%02x",
-      UInt(components[0] * 255.0),
-      UInt(components[1] * 255.0),
-      UInt(components[2] * 255.0))
+      componentByte(components[0]),
+      componentByte(components[1]),
+      componentByte(components[2]))
   }
 
   // Unsupported color space

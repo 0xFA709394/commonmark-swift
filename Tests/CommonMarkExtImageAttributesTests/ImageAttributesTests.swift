@@ -177,6 +177,15 @@ final class ImageAttributesTests: XCTestCase, RenderingTestCase {
         XCTAssertEqual(markdownRenderer.render(document), "![text](/url.png)\n")
     }
 
+    /// 空 `{}`:Java `"".split("\\s+")` 返回 `[""]`(无匹配时返回整串),处理函数随即返回 0,
+    /// 花括号保留为字面量。此前 Swift 的 javaSplitWhitespace("") 返回 [],流程落到 return 1,
+    /// 分隔符被吞、`{}` 从输出中消失。
+    func testEmptyBracesAfterImageStayLiteral() {
+        assertRendering(
+            "![x](/u){}",
+            "<p><img src=\"/u\" alt=\"x\" />{}</p>\n")
+    }
+
     func render(_ source: String) -> String {
         Self.renderer.render(Self.parser.parse(source))
     }

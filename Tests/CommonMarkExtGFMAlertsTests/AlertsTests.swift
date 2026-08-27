@@ -656,4 +656,28 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         XCTAssertEqual((italicText as! Text).literal, "and italic")
         XCTAssertEqual(italicText!.sourceSpans, [SourceSpan.of(0, 28, 28, 10)])
     }
+
+    /// `>` 后紧跟 tab:GitHub 语义下 `[!TYPE]` 不在引用内容行首,不构成 alert。
+    /// 此前 Case A(新起一行以 > 开头)接受 tab 而 Case B(提升已有空引用)不接受,
+    /// 同一写法因引用块是否已开启而结果不同;现统一为不识别。
+    func testTabAfterQuoteMarkerIsNotAlert() {
+        assertRendering(
+            ">\t[!NOTE]\n> body\n",
+            "<blockquote>\n<p>[!NOTE]\nbody</p>\n</blockquote>\n")
+        // 提升路径(引用块已存在)同样不识别
+        assertRendering(
+            ">\n>\t[!NOTE]\n> body\n",
+            "<blockquote>\n<p>[!NOTE]\nbody</p>\n</blockquote>\n")
+        // 对照:空格分隔仍是 alert
+        assertRendering(
+            "> [!NOTE]\n> body\n",
+            """
+            <div class="markdown-alert markdown-alert-note" data-alert-type="note">
+            <p class="markdown-alert-title">Note</p>
+            <p>body</p>
+            </div>
+
+            """)
+    }
 }
+

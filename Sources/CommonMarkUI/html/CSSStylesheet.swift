@@ -119,18 +119,20 @@ class CSSStylesheet: NSObject, NSCopying {
           }
         }
 
-        if !typeWasSet {
-          if CMKTextList.isValidListStyleTypeString(oneComponent) {
-            styles["list-style-type"] = oneComponent
-            typeWasSet = true
-            continue
-          }
-        }
-
+        // position 关键字必须先于 type 判定:isValidListStyleTypeString 对任意串都为真,
+        // 先查 type 会把 "inside" 吞进 type 槽,导致 marker 消失。
         if !positionWasSet {
           if CMKTextList.isValidListStylePositionString(oneComponent) {
             styles["list-style-position"] = oneComponent
             positionWasSet = true
+            continue
+          }
+        }
+
+        if !typeWasSet {
+          if CMKTextList.isValidListStyleTypeString(oneComponent) {
+            styles["list-style-type"] = oneComponent
+            typeWasSet = true
             continue
           }
         }
@@ -399,16 +401,23 @@ class CSSStylesheet: NSObject, NSCopying {
       if c == "/" {
         let nextIndex = css.index(after: i)
         if nextIndex < css.endIndex && css[nextIndex] == "*" {
-          // skip comment until closing /
+          // 跳过注释直到 *结尾的 /。注释里可能含单个 /(如 URL "https://..."),
+          // 只找 / 会提前终止,把注释残余拼进下一条规则的选择器。
           var j = css.index(after: nextIndex)
+          var closed = false
           while j < css.endIndex {
-            if css[j] == "/" {
-              break
+            if css[j] == "*" {
+              let afterStar = css.index(after: j)
+              if afterStar < css.endIndex && css[afterStar] == "/" {
+                j = afterStar
+                closed = true
+                break
+              }
             }
             j = css.index(after: j)
           }
 
-          if j < css.endIndex {
+          if closed {
             braceMarker = css.index(after: j)
             i = j
             i = css.index(after: i)
@@ -537,7 +546,9 @@ class CSSStylesheet: NSObject, NSCopying {
       let classRule = ".\(className)"
       if let byClass = stylesBySelector[classRule] {
         for (k, v) in byClass { merged[k] = v }
-        matchedSelectorSet.insert(className)
+        // 必须记录完整选择器(带 .):消费方按 "." 提取类名(BuilderState 生成
+        // CSSClassNamesToIgnoreForCustomAttributes),裸类名会被静默丢弃
+        matchedSelectorSet.insert(classRule)
       }
 
       let classAndTagRule = "\(element.name).\(className)"

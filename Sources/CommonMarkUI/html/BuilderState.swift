@@ -411,9 +411,10 @@ internal actor BuilderState {
       }
     }
 
-    // Walk up to find matching element
-    while currentTag?.name != elementName {
-      currentTag = currentTag?.parentElement()
+    // Walk up to find matching element. 防御:nil 的 name 永不等同 elementName,
+    // 若无匹配祖先,原写法会在 nil 上空转(死循环)。
+    while let tag = currentTag, tag.name != elementName {
+      currentTag = tag.parentElement()
     }
 
     // Closing root node — ignore everything afterwards
@@ -558,7 +559,9 @@ internal actor BuilderState {
           {
             tmpString.deleteCharacters(in: NSRange(location: tmpString.length - 1, length: 1))
           }
-          tmpString.append(NSAttributedString(string: "\n"))
+          // 分隔换行继承前一块的属性(DTCoreText 原版行为):裸 "\n" 会带默认字体,
+          // 小号字体块(如 <small>、脚注)的收尾行高会被撑大
+          tmpString.appendString("\n")
         }
       }
     }

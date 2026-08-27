@@ -48,8 +48,11 @@ class TextTableBlock: TextBlock, @unchecked Sendable {
 
   // MARK: - NSCoding
 
+  // 覆盖了 init(coder:) 的子类必须重新声明 supportsSecureCoding(仅继承不够)
+  override class var supportsSecureCoding: Bool { true }
+
   @objc required init?(coder aDecoder: NSCoder) {
-    guard let table = aDecoder.decodeObject(forKey: "table") as? TextTable else {
+    guard let table = aDecoder.decodeObject(of: TextTable.self, forKey: "table") as? TextTable else {
       return nil
     }
 

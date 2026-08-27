@@ -72,8 +72,10 @@ final class ImageAttributesDelimiterProcessor: DelimiterProcessor {
     }
 
     /// Java `attributes.split("\\s+")`(limit=0:移除尾部空串;连续空白为单个分隔符;
-    /// Java \s 为 ASCII 空白)
+    /// Java \s 为 ASCII 空白;无匹配时返回包含原串的单元素数组——空串也不例外)
     static func javaSplitWhitespace(_ s: String) -> [String] {
+        // Java: `"".split("\\s+")` == [""];缺了这一条,`![x](/u){}` 的花括号会被静默吞掉
+        if s.isEmpty { return [""] }
         let seps: Set<Character> = [" ", "\t", "\n", "\u{B}", "\u{C}", "\r"]
         var parts: [String] = []
         var current = ""

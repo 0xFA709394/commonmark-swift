@@ -75,16 +75,17 @@ class ListItemHTMLElement: HTMLElement {
       .cmk_fontDescriptor()
 
     var effectiveList = self.paragraphStyle.textLists?.last as? CMKTextList
-    let listRoot = self.parentElement()
+    // ObjC 原版向 nil 发消息是安全的;移植后不应强解包——<li> 脱离元素树时不得崩溃
+    guard let listRoot = self.parentElement() else { return nil }
     let listCounter =
-      _indexOfListItemInListRoot(listRoot!) + Int(effectiveList?.startingItemNumber ?? 1)
+      _indexOfListItemInListRoot(listRoot) + Int(effectiveList?.startingItemNumber ?? 1)
 
     // make a temporary version of self that has same font attributes as list root
     let tmpCopy = ListItemHTMLElement(name: "", attributes: nil)
     tmpCopy.inheritAttributes(from: self)
 
     // take the parents text color
-    tmpCopy.textColor = listRoot?.textColor
+    tmpCopy.textColor = listRoot.textColor
 
     // check for list-style:none modifier
     if let styleStr = self.attributeForKey("style") {

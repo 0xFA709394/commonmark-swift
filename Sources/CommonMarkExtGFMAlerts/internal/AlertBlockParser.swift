@@ -146,7 +146,12 @@ final class AlertBlockParser: AbstractBlockParser {
         private func tryStartFresh(_ line: String, _ nextNonSpace: Int, _ state: ParserState) -> BlockStart? {
             let afterGt: Int
             if nextNonSpace < line.utf16Count && line.charAt(nextNonSpace) == ">" {
-                afterGt = nextNonSpace + 1 + (Characters.isSpaceOrTab(line, nextNonSpace + 1) ? 1 : 0)
+                // 只跳过单个字面空格,不跳过 tab:与 Case B(提升路径,tab 会留在内容里
+                // 导致正则不匹配)及 GitHub 语义([!TYPE] 必须在内容行首)保持一致。
+                let spaceIndex = nextNonSpace + 1
+                afterGt =
+                    spaceIndex
+                    + ((spaceIndex < line.utf16Count && line.charAt(spaceIndex) == " ") ? 1 : 0)
             } else {
                 /*
                  * Promotion path: the '>' has already been consumed by the active

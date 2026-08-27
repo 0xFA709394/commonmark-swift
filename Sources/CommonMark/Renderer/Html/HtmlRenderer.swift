@@ -40,6 +40,8 @@ public final class HtmlRenderer: Renderer {
     public func render(_ node: Node) -> String {
         let buffer = HtmlWriter.Buffer()
         let context = RendererContext(self, htmlWriter: HtmlWriter(buffer))
+        // 渲染结束断开 context → map → renderer → context 的 ARC 循环
+        defer { context.invalidate() }
         context.beforeRoot(node)
         context.render(node)
         context.afterRoot(node)
@@ -203,6 +205,12 @@ public final class HtmlRenderer: Renderer {
 
         func render(_ node: Node) {
             nodeRendererMap.render(node)
+        }
+
+        /// 断链:map/providers 释放后,core renderer 对 context 的强引用不再成环。
+        func invalidate() {
+            nodeRendererMap.invalidate()
+            attributeProviders = []
         }
 
         func beforeRoot(_ node: Node) {

@@ -361,17 +361,19 @@ class CMKTextList: NSTextList {
           }
         }
 
-        if !typeWasSet {
-          applyTypeString(component, to: &result)
-          typeWasSet = true
-          continue
-        }
-
+        // position 关键字必须先判定:applyTypeString 对任意 token 都会消费 type 槽
+        // (unknown → none),"inside" 被当 type 会让 marker 整个消失。
         if !positionWasSet {
           if applyPositionString(component, to: &result) {
             positionWasSet = true
             continue
           }
+        }
+
+        if !typeWasSet {
+          applyTypeString(component, to: &result)
+          typeWasSet = true
+          continue
         }
       }
       return result

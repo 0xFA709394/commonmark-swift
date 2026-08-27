@@ -32,7 +32,7 @@ final class HeadingIdAttributeProvider: AttributeProvider {
 
             let finalString = collector.wordList.joined().javaTrimmed().lowercased()
 
-            attributes.put("id", idGenerator.generateId(finalString))
+            attributes["id"] = idGenerator.generateId(finalString)
         }
     }
 }

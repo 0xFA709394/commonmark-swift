@@ -97,7 +97,7 @@ public class CoreHtmlNodeRenderer: AbstractVisitor, NodeRenderer {
             } else {
                 language = String(info[info.startIndex..<space!])
             }
-            attributes.put("class", "language-" + language)
+            attributes["class"] = "language-" + language
         }
         renderCodeBlock(literal, fencedCodeBlock, attributes)
     }
@@ -130,13 +130,13 @@ public class CoreHtmlNodeRenderer: AbstractVisitor, NodeRenderer {
 
         if context.shouldSanitizeUrls {
             url = url.map { context.urlSanitizer.sanitizeLinkUrl($0) }
-            attrs.put("rel", "nofollow")
+            attrs["rel"] = "nofollow"
         }
 
         url = url.map { context.encodeUrl($0) }
-        attrs.put("href", url)
+        attrs["href"] = url
         if let title = link.title {
-            attrs.put("title", title)
+            attrs["title"] = title
         }
         html.tag("a", getAttrs(link, "a", attrs))
         visitChildren(link)
@@ -154,7 +154,7 @@ public class CoreHtmlNodeRenderer: AbstractVisitor, NodeRenderer {
         let start = orderedList.markerStartNumber ?? 1
         let attrs = OrderedMap()
         if start != 1 {
-            attrs.put("start", String(start))
+            attrs["start"] = String(start)
         }
         renderListBlock(orderedList, "ol", getAttrs(orderedList, "ol", attrs))
     }
@@ -172,10 +172,10 @@ public class CoreHtmlNodeRenderer: AbstractVisitor, NodeRenderer {
             finalUrl = finalUrl.map { context.urlSanitizer.sanitizeImageUrl($0) }
         }
 
-        attrs.put("src", finalUrl.map { context.encodeUrl($0) })
-        attrs.put("alt", altText)
+        attrs["src"] = (finalUrl.map { context.encodeUrl($0) })
+        attrs["alt"] = altText
         if let title = image.title {
-            attrs.put("title", title)
+            attrs["title"] = title
         }
 
         html.tag("img", getAttrs(image, "img", attrs), true)

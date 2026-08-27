@@ -425,10 +425,10 @@ final class AttributedStringRenderer: AbstractVisitor {
         var child = image.firstChild
         while let node = child {
             if let attributes = node as? ImageAttributes {
-                if let raw = attributes.attributes.get("width"), let value = Double(raw), value > 0 {
+                if let raw = attributes.attributes["width"], let value = Double(raw), value > 0 {
                     width = NSNumber(value: value)
                 }
-                if let raw = attributes.attributes.get("height"), let value = Double(raw), value > 0 {
+                if let raw = attributes.attributes["height"], let value = Double(raw), value > 0 {
                     height = NSNumber(value: value)
                 }
             }

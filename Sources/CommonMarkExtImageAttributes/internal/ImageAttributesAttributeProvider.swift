@@ -19,7 +19,7 @@ final class ImageAttributesAttributeProvider: AttributeProvider {
                 override func visit(_ node: CustomNode) {
                     if let imageAttributes = node as? ImageAttributes {
                         for entry in imageAttributes.attributes.entries {
-                            attributes.put(entry.key, entry.value)
+                            attributes[entry.key] = entry.value
                         }
                         // 偏差说明:Java 版在此 unlink 该节点;Swift 版不修改 AST,
                         // 否则同一 AST 第二次渲染时属性会全部丢失。

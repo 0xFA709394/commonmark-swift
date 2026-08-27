@@ -24,15 +24,15 @@ final class AlertHtmlNodeRenderer: AlertNodeRenderer {
 
         htmlWriter.line()
         let attributes = OrderedMap()
-        attributes.put("class", "markdown-alert markdown-alert-" + cssClass)
-        attributes.put("data-alert-type", cssClass)
+        attributes["class"] = "markdown-alert markdown-alert-" + cssClass
+        attributes["data-alert-type"] = cssClass
 
         htmlWriter.tag("div", context.extendAttributes(alert, "div", attributes))
         htmlWriter.line()
 
         // Render alert title
         let titleAttrs = OrderedMap()
-        titleAttrs.put("class", "markdown-alert-title")
+        titleAttrs["class"] = "markdown-alert-title"
         htmlWriter.tag("p", context.extendAttributes(alert, "p", titleAttrs))
         if let first = alert.firstChild as? AlertTitle {
             renderChildren(first)

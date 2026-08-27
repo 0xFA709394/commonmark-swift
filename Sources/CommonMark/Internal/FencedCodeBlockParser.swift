@@ -93,7 +93,7 @@ final class FencedCodeBlockParser: AbstractBlockParser {
         if backticks >= 3 && tildes == 0 {
             // spec: If the info string comes after a backtick fence, it may not contain any
             // backtick characters.
-            if Characters.find("`", line, index + backticks) != -1 {
+            if line.firstIndex(of: "`", from: index + backticks) != -1 {
                 return nil
             }
             return FencedCodeBlockParser("`", backticks, indent)
@@ -109,12 +109,12 @@ final class FencedCodeBlockParser: AbstractBlockParser {
     // fence of the same type as the code block began with (backticks or tildes), and with at
     // least as many backticks or tildes as the opening code fence.
     private func tryClosing(_ line: String, _ index: Int) -> Bool {
-        let fences = Characters.skip(fenceChar, line, index, line.utf16Count) - index
+        let fences = line.skip(fenceChar, from: index, to: line.utf16Count) - index
         if fences < openingFenceLength {
             return false
         }
         // spec: The closing code fence [...] may be followed only by spaces, which are ignored.
-        let after = Characters.skipSpaceTab(line, index + fences, line.utf16Count)
+        let after = line.skipSpaceTab(from: index + fences, to: line.utf16Count)
         if after == line.utf16Count {
             fencedCodeBlock.closingFenceLength = fences
             return true

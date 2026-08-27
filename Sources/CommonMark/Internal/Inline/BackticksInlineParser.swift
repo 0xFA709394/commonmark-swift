@@ -41,7 +41,7 @@ final class BackticksInlineParser: InlineContentParser {
                 if content.utf16Count >= 3
                     && content.charAt(0) == " "
                     && content.charAt(content.utf16Count - 1) == " "
-                    && Characters.hasNonSpace(content)
+                    && content.hasNonSpace
                 {
                     content = content.utf16Substring(from: 1, to: content.utf16Count - 1)
                 }

@@ -132,8 +132,8 @@ final class HeadingParser: AbstractBlockParser {
     }
 
     private static func isSetextHeadingRest(_ line: String, _ index: Int, _ marker: Character) -> Bool {
-        let afterMarker = Characters.skip(marker, line, index, line.utf16Count)
-        let afterSpace = Characters.skipSpaceTab(line, afterMarker, line.utf16Count)
+        let afterMarker = line.skip(marker, from: index, to: line.utf16Count)
+        let afterSpace = line.skipSpaceTab(from: afterMarker, to: line.utf16Count)
         return afterSpace >= line.utf16Count
     }
 }

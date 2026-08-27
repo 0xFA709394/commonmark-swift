@@ -270,7 +270,7 @@ public class CoreMarkdownNodeRenderer: AbstractVisitor, NodeRenderer {
         let addSpace =
             literal.hasPrefix("`")
             || literal.hasSuffix("`")
-            || (literal.hasPrefix(" ") && literal.hasSuffix(" ") && Characters.hasNonSpace(literal))
+            || (literal.hasPrefix(" ") && literal.hasSuffix(" ") && literal.hasNonSpace)
         if addSpace {
             writer.raw(" ")
         }

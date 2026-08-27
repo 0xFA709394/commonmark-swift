@@ -76,7 +76,7 @@ final class FootnoteBlockParser: AbstractBlockParser {
                         // After the colon, any number of spaces is skipped (not part of the
                         // content)
                         let afterSpaces =
-                            Characters.skipSpaceTab(content, i + 2, content.utf16Count)
+                            content.skipSpaceTab(from: i + 2, to: content.utf16Count)
                         return BlockStart.of(FootnoteBlockParser(label))
                             .atIndex(afterSpaces)
                     } else {

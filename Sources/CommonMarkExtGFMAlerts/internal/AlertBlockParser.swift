@@ -42,7 +42,7 @@ final class AlertBlockParser: AbstractBlockParser {
         }
 
         var newColumn = parserState.column + parserState.indent + 1
-        if Characters.isSpaceOrTab(line, nextNonSpace + 1) {
+        if line.isSpaceOrTab(at: nextNonSpace + 1) {
             newColumn += 1
         }
 
@@ -192,11 +192,11 @@ final class AlertBlockParser: AbstractBlockParser {
                 var absEnd = afterGt + groupEnd
 
                 // Trim leading spaces/tabs
-                while absStart < absEnd && Characters.isSpaceOrTab(fullContent, absStart) {
+                while absStart < absEnd && fullContent.isSpaceOrTab(at: absStart) {
                     absStart += 1
                 }
                 // Trim trailing spaces/tabs
-                while absEnd > absStart && Characters.isSpaceOrTab(fullContent, absEnd - 1) {
+                while absEnd > absStart && fullContent.isSpaceOrTab(at: absEnd - 1) {
                     absEnd -= 1
                 }
 

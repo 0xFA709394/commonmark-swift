@@ -24,7 +24,7 @@ final class HeadingParser: AbstractBlockParser {
     final class Factory: AbstractBlockParserFactory {
         override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             if state.indent >= Parsing.codeBlockIndent {
-                return BlockStart.none()
+                return nil
             }
 
             let line = state.line
@@ -33,7 +33,7 @@ final class HeadingParser: AbstractBlockParser {
                 if let atxHeading = HeadingParser.getAtxHeading(
                     line.substring(nextNonSpace, line.content.utf16Count))
                 {
-                    return BlockStart.of(atxHeading).atIndex(line.content.utf16Count)
+                    return BlockStart(atxHeading).atIndex(line.content.utf16Count)
                 }
             }
 
@@ -41,13 +41,13 @@ final class HeadingParser: AbstractBlockParser {
             if setextHeadingLevel > 0 {
                 let paragraph = matchedBlockParser.paragraphLines
                 if !paragraph.isEmpty {
-                    return BlockStart.of(HeadingParser(setextHeadingLevel, paragraph))
+                    return BlockStart(HeadingParser(setextHeadingLevel, paragraph))
                         .atIndex(line.content.utf16Count)
                         .replaceParagraphLines(paragraph.lines.count)
                 }
             }
 
-            return BlockStart.none()
+            return nil
         }
     }
 

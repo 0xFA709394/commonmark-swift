@@ -278,7 +278,7 @@ final class TableBlockParser: AbstractBlockParser {
         override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             let paragraphLines = matchedBlockParser.paragraphLines.lines
             if paragraphLines.isEmpty {
-                return BlockStart.none()
+                return nil
             }
             let previousLine = paragraphLines[paragraphLines.count - 1].content
             if previousLine.firstIndex(of: "|", from: 0) != -1 {
@@ -291,13 +291,13 @@ final class TableBlockParser: AbstractBlockParser {
                     let headerCells = TableBlockParser.split(paragraph)
                     if columns.count >= headerCells.count {
                         let parser = TableBlockParser(columns, paragraph, maxCells)
-                        return BlockStart.of(parser)
+                        return BlockStart(parser)
                             .atIndex(state.index)
                             .replaceParagraphLines(1)
                     }
                 }
             }
-            return BlockStart.none()
+            return nil
         }
     }
 

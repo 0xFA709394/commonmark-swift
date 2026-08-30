@@ -17,15 +17,15 @@ final class ThematicBreakParser: AbstractBlockParser {
     final class Factory: AbstractBlockParserFactory {
         override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             if state.indent >= 4 {
-                return BlockStart.none()
+                return nil
             }
             let nextNonSpace = state.nextNonSpaceIndex
             let line = state.line.content
             if ThematicBreakParser.isThematicBreak(line, nextNonSpace) {
                 let literal = line.utf16Substring(from: state.index, to: line.utf16Count)
-                return BlockStart.of(ThematicBreakParser(literal)).atIndex(line.utf16Count)
+                return BlockStart(ThematicBreakParser(literal)).atIndex(line.utf16Count)
             } else {
-                return BlockStart.none()
+                return nil
             }
         }
     }

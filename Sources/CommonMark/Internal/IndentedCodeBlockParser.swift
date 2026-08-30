@@ -45,10 +45,10 @@ final class IndentedCodeBlockParser: AbstractBlockParser {
                 && !state.isBlank
                 && !(state.activeBlockParser.block is Paragraph)
             {
-                return BlockStart.of(IndentedCodeBlockParser())
+                return BlockStart(IndentedCodeBlockParser())
                     .atColumn(state.column + Parsing.codeBlockIndent)
             } else {
-                return BlockStart.none()
+                return nil
             }
         }
     }

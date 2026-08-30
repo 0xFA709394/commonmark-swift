@@ -92,13 +92,13 @@ final class AlertBlockParser: AbstractBlockParser {
         override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             // Parsing.codeBlockIndent
             if state.indent >= 4 {
-                return BlockStart.none()
+                return nil
             }
 
             if !nestedAlertsAllowed
                 && !Factory.isAtRoot(matchedBlockParser.matchedBlockParser.block)
             {
-                return BlockStart.none()
+                return nil
             }
 
             let line = state.line.content
@@ -121,7 +121,7 @@ final class AlertBlockParser: AbstractBlockParser {
                 return tryStartFresh(line, nextNonSpace, state)
             }
 
-            return BlockStart.none()
+            return nil
         }
 
         private static func isAtRoot(_ matched: Block) -> Bool {
@@ -171,14 +171,14 @@ final class AlertBlockParser: AbstractBlockParser {
             guard let matcher = pattern.firstMatch(in: content, range: fullRange),
                 matcher.range == fullRange
             else {
-                return BlockStart.none()
+                return nil
             }
 
             let type = content.utf16Substring(
                 from: matcher.range(at: 1).location, to: NSMaxRange(matcher.range(at: 1))
             ).uppercased()
             if !allowedTypes.contains(type) {
-                return BlockStart.none()
+                return nil
             }
 
             var titleLine: SourceLine? = nil
@@ -204,7 +204,7 @@ final class AlertBlockParser: AbstractBlockParser {
             }
 
             // Consume the rest of the first line.
-            var start = BlockStart.of(AlertBlockParser(type, titleLine)).atIndex(line.utf16Count)
+            var start = BlockStart(AlertBlockParser(type, titleLine)).atIndex(line.utf16Count)
 
             // If we got here via the promotion path, replace the empty BlockQuote.
             let matched = state.activeBlockParser.block

@@ -49,16 +49,16 @@ final class FootnoteBlockParser: AbstractBlockParser {
 
         func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             if state.indent >= 4 {
-                return BlockStart.none()
+                return nil
             }
             var index = state.nextNonSpaceIndex
             let content = state.line.content
             if content.charAt(index) != "[" || index + 1 >= content.utf16Count {
-                return BlockStart.none()
+                return nil
             }
             index += 1
             if content.charAt(index) != "^" || index + 1 >= content.utf16Count {
-                return BlockStart.none()
+                return nil
             }
             // Now at first label character (if any)
             index += 1
@@ -77,19 +77,19 @@ final class FootnoteBlockParser: AbstractBlockParser {
                         // content)
                         let afterSpaces =
                             content.skipSpaceTab(from: i + 2, to: content.utf16Count)
-                        return BlockStart.of(FootnoteBlockParser(label))
+                        return BlockStart(FootnoteBlockParser(label))
                             .atIndex(afterSpaces)
                     } else {
-                        return BlockStart.none()
+                        return nil
                     }
                 case " ", "\r", "\n", "\0", "\t":
-                    return BlockStart.none()
+                    return nil
                 default:
                     break
                 }
             }
 
-            return BlockStart.none()
+            return nil
         }
     }
 }

@@ -59,15 +59,15 @@ final class FencedCodeBlockParser: AbstractBlockParser {
         override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             let indent = state.indent
             if indent >= Parsing.codeBlockIndent {
-                return BlockStart.none()
+                return nil
             }
 
             let nextNonSpace = state.nextNonSpaceIndex
             if let blockParser = checkOpener(state.line.content, nextNonSpace, indent) {
-                return BlockStart.of(blockParser)
+                return BlockStart(blockParser)
                     .atIndex(nextNonSpace + blockParser.block.openingFenceLength!)
             } else {
-                return BlockStart.none()
+                return nil
             }
         }
     }

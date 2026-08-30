@@ -174,9 +174,14 @@ public final class Parser {
         @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func maxOpenBlockParsers(_ maxOpenBlockParsers: Int) -> Builder {
+            _setMaxOpenBlockParsers(maxOpenBlockParsers)
+            return self
+        }
+
+        /// 内部实现:前置校验非负,供 Configuration 路径与 deprecated 公开方法共用。
+        func _setMaxOpenBlockParsers(_ maxOpenBlockParsers: Int) {
             precondition(maxOpenBlockParsers >= 0, "maxOpenBlockParsers must be >= 0")
             self.maxOpenBlockParsers = maxOpenBlockParsers
-            return self
         }
 
         /// Limit how deeply inline nodes may nest inside each other while parsing, to protect
@@ -193,9 +198,14 @@ public final class Parser {
         @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func maxInlineNesting(_ maxInlineNesting: Int) -> Builder {
+            _setMaxInlineNesting(maxInlineNesting)
+            return self
+        }
+
+        /// 内部实现:前置校验非负,供 Configuration 路径与 deprecated 公开方法共用。
+        func _setMaxInlineNesting(_ maxInlineNesting: Int) {
             precondition(maxInlineNesting >= 0, "maxInlineNesting must be >= 0")
             self.maxInlineNesting = maxInlineNesting
-            return self
         }
 
         /// Add a custom block parser factory.
@@ -283,8 +293,9 @@ public final class Parser {
 
         // MARK: - 框架内部追加方法
 
-        // 供各扩展模块的 `ParserExtension.extend(parserBuilder:)` 实现调用(扩展位于独立
-        // Swift 模块,internal 不可见,故为 public 下划线命名)。外部代码请勿使用:
+        // 供 `ParserExtension.extend(parserBuilder:)` 实现调用——包括本仓库各扩展模块
+        // 与第三方扩展作者(扩展位于独立 Swift 模块,internal 不可见,故为 public
+        // 下划线命名;对应的 public 链式方法已 deprecated)。非扩展实现场景请勿使用:
         // 配置解析器请用 ``Parser/Configuration`` + `Parser(configuration:)`。
 
         public func _appendBlockParserFactory(_ blockParserFactory: any BlockParserFactory) {
@@ -330,6 +341,7 @@ extension Parser {
     /// 然后才追加 `customXxx` 数组——即扩展注册的组件排在显式注册之前。
     public struct Configuration {
         public var extensions: [any Extension] = []
+        /// 传入 `Parser(configuration:)` 时会校验合法性并按核心类型的规范顺序规范化存储。
         public var enabledBlockTypes: [Block.Type] = DocumentParser.defaultBlockParserTypes
         public var includeSourceSpans: IncludeSourceSpans = .none
         public var maxOpenBlockParsers = 100
@@ -360,8 +372,8 @@ extension Parser {
         // 复用 Builder 的校验与规范化(非 deprecated 的内部实现)
         builder._setEnabledBlockTypes(configuration.enabledBlockTypes)
         builder.includeSourceSpans = configuration.includeSourceSpans
-        builder.maxOpenBlockParsers = configuration.maxOpenBlockParsers
-        builder.maxInlineNesting = configuration.maxInlineNesting
+        builder._setMaxOpenBlockParsers(configuration.maxOpenBlockParsers)
+        builder._setMaxInlineNesting(configuration.maxInlineNesting)
         builder.inlineParserFactory = configuration.inlineParserFactory
         // 扩展先应用(副作用注册 custom 组件)
         builder._applyExtensions(configuration.extensions)

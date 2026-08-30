@@ -42,7 +42,7 @@ public final class StrikethroughExtension: ParserExtension, HtmlRendererExtensio
     }
 
     public func extend(parserBuilder: Parser.Builder) {
-        parserBuilder.customDelimiterProcessor(StrikethroughDelimiterProcessor(requireTwoTildes))
+        parserBuilder._appendDelimiterProcessor(StrikethroughDelimiterProcessor(requireTwoTildes))
     }
 
     public func extend(rendererBuilder: HtmlRenderer.Builder) {

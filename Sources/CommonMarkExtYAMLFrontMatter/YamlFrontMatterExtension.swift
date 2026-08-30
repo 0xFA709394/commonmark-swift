@@ -28,7 +28,7 @@ public final class YamlFrontMatterExtension: ParserExtension, MarkdownRendererEx
     }
 
     public func extend(parserBuilder: Parser.Builder) {
-        parserBuilder.customBlockParserFactory(
+        parserBuilder._appendBlockParserFactory(
             YamlFrontMatterBlockParser.Factory(frontMatterParserFactory))
     }
 

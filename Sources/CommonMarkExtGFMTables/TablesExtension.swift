@@ -34,7 +34,7 @@ public final class TablesExtension: ParserExtension, HtmlRendererExtension,
     }
 
     public func extend(parserBuilder: Parser.Builder) {
-        parserBuilder.customBlockParserFactory(TableBlockParser.Factory(maxCells))
+        parserBuilder._appendBlockParserFactory(TableBlockParser.Factory(maxCells))
     }
 
     public func extend(rendererBuilder: HtmlRenderer.Builder) {

@@ -16,7 +16,7 @@ public final class ImageAttributesExtension: ParserExtension, HtmlRendererExtens
     }
 
     public func extend(parserBuilder: Parser.Builder) {
-        parserBuilder.customDelimiterProcessor(ImageAttributesDelimiterProcessor())
+        parserBuilder._appendDelimiterProcessor(ImageAttributesDelimiterProcessor())
     }
 
     public func extend(rendererBuilder: HtmlRenderer.Builder) {

@@ -13,7 +13,7 @@ final class BlockParserFactoryTests: XCTestCase {
         override var block: Block { dash }
 
         override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
-            BlockContinue.none()
+            nil
         }
 
         final class Factory: AbstractBlockParserFactory {
@@ -52,7 +52,7 @@ final class BlockParserFactoryTests: XCTestCase {
         override var block: Block { heading }
 
         override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
-            BlockContinue.none()
+            nil
         }
 
         override func parseInlines(_ inlineParser: InlineParser) {

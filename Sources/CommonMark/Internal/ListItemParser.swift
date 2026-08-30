@@ -36,21 +36,21 @@ final class ListItemParser: AbstractBlockParser {
         if parserState.isBlank {
             if listItem.firstChild == nil {
                 // Blank line after empty list item
-                return BlockContinue.none()
+                return nil
             } else {
                 let activeBlock = parserState.activeBlockParser.block
                 // If the active block is a code block, blank lines in it should not affect if
                 // the list is tight.
                 hadBlankLine = activeBlock is Paragraph || activeBlock is ListItem
-                return BlockContinue.atIndex(parserState.nextNonSpaceIndex)
+                return .atIndex(parserState.nextNonSpaceIndex)
             }
         }
 
         if parserState.indent >= contentIndent {
-            return BlockContinue.atColumn(parserState.column + contentIndent)
+            return .atColumn(parserState.column + contentIndent)
         } else {
             // Note: We'll hit this case for lazy continuation lines, they will get added later.
-            return BlockContinue.none()
+            return nil
         }
     }
 }

@@ -8,11 +8,11 @@ final class IndentedCodeBlockParser: AbstractBlockParser {
 
     override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
         if parserState.indent >= Parsing.codeBlockIndent {
-            return BlockContinue.atColumn(parserState.column + Parsing.codeBlockIndent)
+            return .atColumn(parserState.column + Parsing.codeBlockIndent)
         } else if parserState.isBlank {
-            return BlockContinue.atIndex(parserState.nextNonSpaceIndex)
+            return .atIndex(parserState.nextNonSpaceIndex)
         } else {
-            return BlockContinue.none()
+            return nil
         }
     }
 

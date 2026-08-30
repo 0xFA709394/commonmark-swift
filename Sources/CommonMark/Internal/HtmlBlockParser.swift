@@ -94,14 +94,14 @@ final class HtmlBlockParser: AbstractBlockParser {
 
     override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
         if finished {
-            return BlockContinue.none()
+            return nil
         }
 
         // Blank line ends type 6 and type 7 blocks
         if parserState.isBlank && closingPattern == nil {
-            return BlockContinue.none()
+            return nil
         } else {
-            return BlockContinue.atIndex(parserState.index)
+            return .atIndex(parserState.index)
         }
     }
 

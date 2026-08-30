@@ -35,12 +35,12 @@ final class TableBlockParser: AbstractBlockParser {
                 {
                     // We also don't want the pipe to be added via lazy continuation.
                     canHaveLazyContinuationLinesValue = false
-                    return BlockContinue.none()
+                    return nil
                 }
             }
-            return BlockContinue.atIndex(parserState.index)
+            return .atIndex(parserState.index)
         } else {
-            return BlockContinue.none()
+            return nil
         }
     }
 

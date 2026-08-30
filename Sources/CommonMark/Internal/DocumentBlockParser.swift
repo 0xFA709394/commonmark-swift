@@ -10,6 +10,6 @@ final class DocumentBlockParser: AbstractBlockParser {
     override var block: Document { document }
 
     override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
-        BlockContinue.atIndex(parserState.index)
+        .atIndex(parserState.index)
     }
 }

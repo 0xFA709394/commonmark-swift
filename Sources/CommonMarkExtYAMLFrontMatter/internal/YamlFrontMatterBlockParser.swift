@@ -29,14 +29,14 @@ final class YamlFrontMatterBlockParser: AbstractBlockParser {
         {
             switch frontMatterParser.onEndingSeparator(yamlBlock, line) {
             case .blockEnd:
-                return BlockContinue.finished()
+                return .finished
             case .content:
-                return BlockContinue.atIndex(parserState.index)
+                return .atIndex(parserState.index)
             }
         }
 
         frontMatterParser.onNextLine(yamlBlock, line)
-        return BlockContinue.atIndex(parserState.index)
+        return .atIndex(parserState.index)
     }
 
     /// 块关闭(遇到结束符或文档结束)时通知 frontMatterParser,确保未闭合 front matter 的待定键不丢失

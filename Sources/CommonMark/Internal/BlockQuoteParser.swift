@@ -17,9 +17,9 @@ final class BlockQuoteParser: AbstractBlockParser {
             if parserState.line.content.isSpaceOrTab(at: nextNonSpace + 1) {
                 newColumn += 1
             }
-            return BlockContinue.atColumn(newColumn)
+            return .atColumn(newColumn)
         } else {
-            return BlockContinue.none()
+            return nil
         }
     }
 

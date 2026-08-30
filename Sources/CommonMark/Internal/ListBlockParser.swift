@@ -41,7 +41,7 @@ final class ListBlockParser: AbstractBlockParser {
         // List blocks themselves don't have any markers, only list items. So try to stay in the
         // list. If there is a block start other than list item, canContain makes sure that this
         // list is closed.
-        return BlockContinue.atIndex(parserState.index)
+        return .atIndex(parserState.index)
     }
 
     /// Parse a list marker and return data on the marker or nil.

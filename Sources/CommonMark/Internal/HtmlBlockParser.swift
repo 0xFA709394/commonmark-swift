@@ -140,12 +140,12 @@ final class HtmlBlockParser: AbstractBlockParser {
                     let searchRange = NSRange(
                         location: nextNonSpace, length: line.utf16Count - nextNonSpace)
                     if opener.firstMatch(in: line, range: searchRange) != nil {
-                        return BlockStart.of(HtmlBlockParser(HtmlBlockParser.blockPatterns[blockType].1))
+                        return BlockStart(HtmlBlockParser(HtmlBlockParser.blockPatterns[blockType].1))
                             .atIndex(state.index)
                     }
                 }
             }
-            return BlockStart.none()
+            return nil
         }
     }
 }

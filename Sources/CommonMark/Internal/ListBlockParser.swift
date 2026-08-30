@@ -173,7 +173,7 @@ final class ListBlockParser: AbstractBlockParser {
             let matched = matchedBlockParser.matchedBlockParser
 
             if state.indent >= Parsing.codeBlockIndent {
-                return BlockStart.none()
+                return nil
             }
             let markerIndex = state.nextNonSpaceIndex
             let markerColumn = state.column + state.indent
@@ -181,7 +181,7 @@ final class ListBlockParser: AbstractBlockParser {
             guard let listData = ListBlockParser.parseList(
                 state.line.content, markerIndex, markerColumn, inParagraph)
             else {
-                return BlockStart.none()
+                return nil
             }
 
             let newColumn = listData.contentColumn
@@ -196,9 +196,9 @@ final class ListBlockParser: AbstractBlockParser {
                 // to loose later.
                 listData.listBlock.tight = true
 
-                return BlockStart.of(listBlockParser, listItemParser).atColumn(newColumn)
+                return BlockStart(listBlockParser, listItemParser).atColumn(newColumn)
             } else {
-                return BlockStart.of(listItemParser).atColumn(newColumn)
+                return BlockStart(listItemParser).atColumn(newColumn)
             }
         }
     }

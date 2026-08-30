@@ -1,52 +1,36 @@
-/// Result object for starting parsing of a block, see static methods for constructors.
+/// 块解析开始的结果;nil 表示不匹配(原 `BlockStart.none()`)。
+/// 值类型:链式修饰返回修改后的副本。
 ///
 /// 移植自 org.commonmark.parser.block.BlockStart 与 org.commonmark.internal.BlockStartImpl
-/// (Java 的 public 抽象类 + internal 实现类合并为一个 final class;nil 表示 none)。
-public final class BlockStart {
+/// (Java 的 public 抽象类 + internal 实现类合并为一个 struct;nil 表示 none)。
+public struct BlockStart {
 
-    let blockParsers: [any BlockParser]
-    var newIndex = -1
-    var newColumn = -1
-    var replaceActiveBlockParser = false
-    var replaceParagraphLines = 0
+    public var blockParsers: [any BlockParser]
+    public var newIndex = -1
+    public var newColumn = -1
+    public var replaceActiveBlockParser = false
+    public var replaceParagraphLines = 0
 
-    private init(_ blockParsers: [any BlockParser]) {
+    public init(_ blockParsers: any BlockParser...) {
         self.blockParsers = blockParsers
     }
 
-    /// Result for when there is no block start.
-    public static func none() -> BlockStart? {
-        nil
-    }
-
-    /// Start block(s) with the specified parser(s).
-    public static func of(_ blockParsers: any BlockParser...) -> BlockStart {
-        BlockStart(blockParsers)
+    public init(_ blockParsers: [any BlockParser]) {
+        self.blockParsers = blockParsers
     }
 
     /// Continue parsing at the specified index.
     ///
     /// - Parameter newIndex: the new index, see `ParserState.index`
-    @discardableResult
     public func atIndex(_ newIndex: Int) -> BlockStart {
-        self.newIndex = newIndex
-        return self
+        var copy = self; copy.newIndex = newIndex; return copy
     }
 
     /// Continue parsing at the specified column (for tab handling).
     ///
     /// - Parameter newColumn: the new column, see `ParserState.column`
-    @discardableResult
     public func atColumn(_ newColumn: Int) -> BlockStart {
-        self.newColumn = newColumn
-        return self
-    }
-
-    @available(*, deprecated, message: "use replaceParagraphLines(_:) instead")
-    @discardableResult
-    public func replacingActiveBlockParser() -> BlockStart {
-        replaceActiveBlockParser = true
-        return self
+        var copy = self; copy.newColumn = newColumn; return copy
     }
 
     /// Replace a number of lines from the current paragraph (as returned by
@@ -59,10 +43,20 @@ public final class BlockStart {
     ///
     /// - Parameter lines: the number of lines to replace (at least 1); use `Int.max` to
     ///   replace the whole paragraph
-    @discardableResult
     public func replaceParagraphLines(_ lines: Int) -> BlockStart {
         precondition(lines >= 1, "Lines must be >= 1")
-        replaceParagraphLines = lines
-        return self
+        var copy = self; copy.replaceParagraphLines = lines; return copy
     }
+
+    /// Replace the active block parser with the new block(s), e.g. an alert replacing
+    /// the empty block quote it was promoted from.
+    public func replacingActiveBlockParser() -> BlockStart {
+        var copy = self; copy.replaceActiveBlockParser = true; return copy
+    }
+}
+
+@available(*, deprecated, message: "用 BlockStart(...) 初始化器;不匹配时返回 nil")
+extension BlockStart {
+    public static func none() -> BlockStart? { nil }
+    public static func of(_ blockParsers: any BlockParser...) -> BlockStart { BlockStart(blockParsers) }
 }

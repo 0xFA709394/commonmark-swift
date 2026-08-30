@@ -60,11 +60,11 @@ final class YamlFrontMatterBlockParser: AbstractBlockParser {
                 && parentParser.block.firstChild == nil
                 && YamlFrontMatterBlockParser.regexBegin.firstMatch(in: line, range: fullRange)?.range == fullRange
             {
-                return BlockStart.of(YamlFrontMatterBlockParser(frontMatterParserFactory.create()))
+                return BlockStart(YamlFrontMatterBlockParser(frontMatterParserFactory.create()))
                     .atIndex(state.nextNonSpaceIndex)
             }
 
-            return BlockStart.none()
+            return nil
         }
     }
 }

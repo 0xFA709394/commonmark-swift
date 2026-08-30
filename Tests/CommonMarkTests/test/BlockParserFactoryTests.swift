@@ -19,9 +19,9 @@ final class BlockParserFactoryTests: XCTestCase {
         final class Factory: AbstractBlockParserFactory {
             override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
                 if state.line.content == "---" {
-                    return BlockStart.of(DashBlockParser())
+                    return BlockStart(DashBlockParser())
                 }
-                return BlockStart.none()
+                return nil
             }
         }
     }
@@ -63,10 +63,10 @@ final class BlockParserFactoryTests: XCTestCase {
             override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
                 let lines = matchedBlockParser.paragraphLines
                 if state.line.content.hasPrefix("***") {
-                    return BlockStart.of(StarHeadingBlockParser(lines))
+                    return BlockStart(StarHeadingBlockParser(lines))
                         .replacingActiveBlockParser()
                 } else {
-                    return BlockStart.none()
+                    return nil
                 }
             }
         }

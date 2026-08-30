@@ -41,7 +41,7 @@ public final class YamlFrontMatterExtension: ParserExtension, MarkdownRendererEx
     }
 
     public func extend(rendererBuilder: MarkdownRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(MarkdownFactoryImpl())
+        rendererBuilder._appendNodeRendererFactory(MarkdownFactoryImpl())
     }
 }
 

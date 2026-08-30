@@ -54,11 +54,11 @@ public final class AlertsExtension: ParserExtension, HtmlRendererExtension,
     }
 
     public func extend(rendererBuilder: TextContentRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(TextContentFactoryImpl(allowedTypes))
+        rendererBuilder._appendNodeRendererFactory(TextContentFactoryImpl(allowedTypes))
     }
 
     public func extend(rendererBuilder: MarkdownRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(MarkdownFactoryImpl())
+        rendererBuilder._appendNodeRendererFactory(MarkdownFactoryImpl())
     }
 
     /// Builder for configuring the alerts extension.

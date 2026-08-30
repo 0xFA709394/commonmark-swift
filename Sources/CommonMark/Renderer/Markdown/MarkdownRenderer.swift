@@ -1,4 +1,12 @@
-/// Renders nodes to Markdown (CommonMark syntax); use `builder()` to create a renderer.
+/// Renders nodes to Markdown (CommonMark syntax).
+///
+/// Create a renderer with `MarkdownRenderer()` or configure it with a ``Configuration`` value.
+/// Example:
+///
+///     let renderer = MarkdownRenderer { configuration in
+///         configuration.lineSeparator = "\r\n"
+///     }
+///     renderer.render(node)
 ///
 /// Note that it doesn't currently preserve the exact syntax of the original input Markdown (if
 /// any):
@@ -29,6 +37,7 @@ public final class MarkdownRenderer: Renderer {
     }
 
     /// Create a new builder for configuring a `MarkdownRenderer`.
+    @available(*, deprecated, message: "use MarkdownRenderer(configuration:)")
     public static func builder() -> Builder {
         Builder()
     }
@@ -43,18 +52,28 @@ public final class MarkdownRenderer: Renderer {
     }
 
     /// Builder for configuring a `MarkdownRenderer`. See methods for default configuration.
+    ///
+    /// 保留为 `MarkdownRendererExtension.extend(rendererBuilder:)` 协议的配置载体以及
+    /// `MarkdownRenderer` 的内部构造引擎;其公开配置方法已全部 deprecated——直接配置请
+    /// 改用 ``MarkdownRenderer/Configuration`` + `MarkdownRenderer(configuration:)`。
+    ///
+    /// 注意:类本身不标 deprecated。`MarkdownRendererExtension` 协议签名仍引用本类型,
+    /// 而 Swift 无法在用例处抑制 deprecation warning;标在类上会让协议声明与所有扩展
+    /// 模块的 `extend` 实现产生不可消除的警告。
     public final class Builder {
 
         var lineSeparator = "\n"
         var nodeRendererFactories: [any MarkdownNodeRendererFactory] = []
 
         /// - Returns: the configured `MarkdownRenderer`
+        @available(*, deprecated, message: "use MarkdownRenderer(configuration:)")
         public func build() -> MarkdownRenderer {
             MarkdownRenderer(self)
         }
 
         /// Set the line separator (line terminator) that the writer should use. The default is
         /// a newline (`\n`) on all systems.
+        @available(*, deprecated, message: "use MarkdownRenderer(configuration:)")
         @discardableResult
         public func lineSeparator(_ lineSeparator: String) -> Builder {
             self.lineSeparator = lineSeparator
@@ -67,21 +86,41 @@ public final class MarkdownRenderer: Renderer {
         /// If multiple node renderers for the same node type are created, the one from the
         /// factory that was added first "wins". (This is how the rendering for core node types
         /// can be overridden; the default rendering comes last.)
+        @available(*, deprecated, message: "use MarkdownRenderer(configuration:)")
         @discardableResult
         public func nodeRendererFactory(_ nodeRendererFactory: any MarkdownNodeRendererFactory) -> Builder {
-            nodeRendererFactories.append(nodeRendererFactory)
+            _appendNodeRendererFactory(nodeRendererFactory)
             return self
         }
 
         /// - Parameter extensions: extensions to use on this renderer
+        @available(*, deprecated, message: "use MarkdownRenderer(configuration:)")
         @discardableResult
         public func extensions(_ extensions: [any Extension]) -> Builder {
+            _applyExtensions(extensions)
+            return self
+        }
+
+        /// 内部实现:应用扩展(各 `MarkdownRendererExtension` 的 extend 副作用向 builder
+        /// 注册 node renderer 工厂)。
+        func _applyExtensions(_ extensions: [any Extension]) {
             for ext in extensions {
                 if let markdownRendererExtension = ext as? any MarkdownRendererExtension {
                     markdownRendererExtension.extend(rendererBuilder: self)
                 }
             }
-            return self
+        }
+
+        // MARK: - 框架内部追加方法
+
+        // 供 `MarkdownRendererExtension.extend(rendererBuilder:)` 实现调用——包括本仓库
+        // 各扩展模块与第三方扩展作者(扩展位于独立 Swift 模块,internal 不可见,故为
+        // public 下划线命名;对应的 public 链式方法已 deprecated)。非扩展实现场景请
+        // 勿使用:配置渲染器请用 ``MarkdownRenderer/Configuration`` +
+        // `MarkdownRenderer(configuration:)`。
+
+        public func _appendNodeRendererFactory(_ nodeRendererFactory: any MarkdownNodeRendererFactory) {
+            nodeRendererFactories.append(nodeRendererFactory)
         }
     }
 
@@ -117,12 +156,46 @@ public final class MarkdownRenderer: Renderer {
     }
 }
 
+extension MarkdownRenderer {
+    /// Markdown 渲染器配置(值类型)。组装后传入 `MarkdownRenderer(configuration:)`。
+    ///
+    /// 注意:`extensions` 最先应用(其 extend 副作用注册 node renderer 工厂),然后才
+    /// 追加 `nodeRendererFactories` 数组——即扩展注册的组件排在显式注册之前。
+    public struct Configuration {
+        public var extensions: [any Extension] = []
+        public var lineSeparator = "\n"
+        public var nodeRendererFactories: [any MarkdownNodeRendererFactory] = []
+
+        public init() {}
+    }
+
+    public convenience init() {
+        self.init(configuration: Configuration())
+    }
+
+    public convenience init(_ configure: (inout Configuration) -> Void) {
+        var configuration = Configuration()
+        configure(&configuration)
+        self.init(configuration: configuration)
+    }
+
+    public convenience init(configuration: Configuration) {
+        let builder = Builder()
+        builder.lineSeparator = configuration.lineSeparator
+        // 扩展先应用(副作用注册工厂),与 Builder 链式中 extensions 在前的用法一致
+        builder._applyExtensions(configuration.extensions)
+        // 显式注册排在扩展之后
+        configuration.nodeRendererFactories.forEach { builder._appendNodeRendererFactory($0) }
+        self.init(builder)
+    }
+}
+
 /// Extension for `MarkdownRenderer` for rendering custom nodes.
 ///
 /// 移植自 org.commonmark.renderer.markdown.MarkdownRenderer.MarkdownRendererExtension
 public protocol MarkdownRendererExtension: Extension {
     /// Extend Markdown rendering, usually by registering custom node renderers using
-    /// `Builder.nodeRendererFactory`.
+    /// `Builder._appendNodeRendererFactory`.
     func extend(rendererBuilder: MarkdownRenderer.Builder)
 }
 

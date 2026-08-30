@@ -19,7 +19,7 @@ public final class InsExtension: ParserExtension, HtmlRendererExtension,
     }
 
     public func extend(parserBuilder: Parser.Builder) {
-        parserBuilder.customDelimiterProcessor(InsDelimiterProcessor())
+        parserBuilder._appendDelimiterProcessor(InsDelimiterProcessor())
     }
 
     public func extend(rendererBuilder: HtmlRenderer.Builder) {

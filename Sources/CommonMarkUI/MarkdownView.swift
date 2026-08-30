@@ -46,7 +46,7 @@ import CommonMarkExtYAMLFrontMatter
         AlertsExtension.create(),
         FootnotesExtension.create(),
     ]
-    private static let parser = Parser.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
 
     /// markdown 原文;设置时同步解析并渲染。
     @objc public var markdown: String = "" {

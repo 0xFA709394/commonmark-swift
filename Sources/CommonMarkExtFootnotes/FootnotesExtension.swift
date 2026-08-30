@@ -45,11 +45,10 @@ public final class FootnotesExtension: ParserExtension, HtmlRendererExtension,
     }
 
     public func extend(parserBuilder: Parser.Builder) {
-        parserBuilder
-            .customBlockParserFactory(FootnoteBlockParser.Factory())
-            .linkProcessor(FootnoteLinkProcessor())
+        parserBuilder._appendBlockParserFactory(FootnoteBlockParser.Factory())
+        parserBuilder._appendLinkProcessor(FootnoteLinkProcessor())
         if inlineFootnotes {
-            parserBuilder.linkMarker("^")
+            parserBuilder._insertLinkMarker("^")
         }
     }
 

@@ -45,7 +45,7 @@ public final class AlertsExtension: ParserExtension, HtmlRendererExtension,
 
     public func extend(parserBuilder: Parser.Builder) {
         let allowedTypesSet = Set(allowedTypes.keys)
-        parserBuilder.customBlockParserFactory(
+        parserBuilder._appendBlockParserFactory(
             AlertBlockParser.Factory(allowedTypesSet, customTitlesAllowed, nestedAlertsAllowed))
     }
 

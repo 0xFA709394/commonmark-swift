@@ -18,7 +18,7 @@ public final class TaskListItemsExtension: ParserExtension, HtmlRendererExtensio
     }
 
     public func extend(parserBuilder: Parser.Builder) {
-        parserBuilder.postProcessor(TaskListItemPostProcessor())
+        parserBuilder._appendPostProcessor(TaskListItemPostProcessor())
     }
 
     public func extend(rendererBuilder: HtmlRenderer.Builder) {

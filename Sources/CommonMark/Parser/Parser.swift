@@ -1,8 +1,10 @@
 /// Parses input text to a tree of nodes.
 ///
-/// Start with the `builder` method, configure the parser and build it. Example:
+/// Create a parser with `Parser()` or configure it with a ``Configuration`` value. Example:
 ///
-///     let parser = Parser.builder().build()
+///     let parser = Parser { configuration in
+///         configuration.includeSourceSpans = .blocksAndInlines
+///     }
 ///     let document = parser.parse("input text")
 ///
 /// 移植自 org.commonmark.parser.Parser
@@ -45,6 +47,7 @@ public final class Parser {
     }
 
     /// Create a new builder for configuring a `Parser`.
+    @available(*, deprecated, message: "use Parser(configuration:)")
     public static func builder() -> Builder {
         Builder()
     }
@@ -83,6 +86,14 @@ public final class Parser {
     }
 
     /// Builder for configuring a `Parser`.
+    ///
+    /// 保留为 `ParserExtension.extend(parserBuilder:)` 协议的配置载体以及 `Parser` 的
+    /// 内部构造引擎;其公开配置方法已全部 deprecated——直接配置请改用
+    /// ``Parser/Configuration`` + `Parser(configuration:)`。
+    ///
+    /// 注意:类本身不标 deprecated。`ParserExtension` 协议签名仍引用本类型,而 Swift
+    /// 无法在用例处抑制 deprecation warning;标在类上会让协议声明与所有扩展模块的
+    /// `extend` 实现产生不可消除的警告。
     public final class Builder {
         var blockParserFactories: [any BlockParserFactory] = []
         var inlineContentParserFactories: [any InlineContentParserFactory] = []
@@ -97,19 +108,26 @@ public final class Parser {
         var maxInlineNesting = 100
 
         /// - Returns: the configured `Parser`
+        @available(*, deprecated, message: "use Parser(configuration:)")
         public func build() -> Parser {
             Parser(self)
         }
 
         /// - Parameter extensions: extensions to use on this parser
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func extensions(_ extensions: [any Extension]) -> Builder {
+            _applyExtensions(extensions)
+            return self
+        }
+
+        /// 内部实现:应用扩展(各 `ParserExtension` 的 extend 副作用向 custom 列表注册组件)。
+        func _applyExtensions(_ extensions: [any Extension]) {
             for ext in extensions {
                 if let parserExtension = ext as? any ParserExtension {
                     parserExtension.extend(parserBuilder: self)
                 }
             }
-            return self
         }
 
         /// Describe the list of markdown features the parser will recognize and parse.
@@ -121,20 +139,26 @@ public final class Parser {
         /// 偏差说明:Java 参数为 `Set<Class<? extends Block>>`(元类型在 Swift 中不能入
         /// Set);Swift 版为 `[Block.Type]`,内部按核心类型的规范顺序存储(与 Java 默认
         /// LinkedHashSet 的迭代序语义一致且确定)。
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func enabledBlockTypes(_ enabledBlockTypes: [Block.Type]) -> Builder {
+            _setEnabledBlockTypes(enabledBlockTypes)
+            return self
+        }
+
+        /// 内部实现:校验并按核心类型的规范顺序存储,保证工厂优先级确定。
+        func _setEnabledBlockTypes(_ enabledBlockTypes: [Block.Type]) {
             DocumentParser.checkEnabledBlockTypes(enabledBlockTypes)
-            // 按核心类型的规范顺序存储,保证工厂优先级确定
             let requested = enabledBlockTypes.map(ObjectIdentifier.init)
             self.enabledBlockTypes = DocumentParser.defaultBlockParserTypes.filter {
                 requested.contains(ObjectIdentifier($0))
             }
-            return self
         }
 
         /// Whether to calculate source positions for parsed `Node`s, see `Node.sourceSpans`.
         ///
         /// By default, source spans are disabled.
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func includeSourceSpans(_ includeSourceSpans: IncludeSourceSpans) -> Builder {
             self.includeSourceSpans = includeSourceSpans
@@ -147,6 +171,7 @@ public final class Parser {
         /// of creating deeper nested block structure. The document root parser is not counted.
         ///
         /// The default is 100; use `Int.max` for no limit.
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func maxOpenBlockParsers(_ maxOpenBlockParsers: Int) -> Builder {
             precondition(maxOpenBlockParsers >= 0, "maxOpenBlockParsers must be >= 0")
@@ -165,6 +190,7 @@ public final class Parser {
         /// it.
         ///
         /// The default is 100; use `Int.max` for no limit.
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func maxInlineNesting(_ maxInlineNesting: Int) -> Builder {
             precondition(maxInlineNesting >= 0, "maxInlineNesting must be >= 0")
@@ -177,9 +203,10 @@ public final class Parser {
         /// Note that custom factories are applied *before* the built-in factories. This is so
         /// that extensions can change how some syntax is parsed that would otherwise be handled
         /// by built-in factories. "With great power comes great responsibility."
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func customBlockParserFactory(_ blockParserFactory: any BlockParserFactory) -> Builder {
-            blockParserFactories.append(blockParserFactory)
+            _appendBlockParserFactory(blockParserFactory)
             return self
         }
 
@@ -191,11 +218,12 @@ public final class Parser {
         /// parsers for the same character, or even for some built-in special character such as
         /// `` ` ``. The custom parsers are tried first in order in which they are registered,
         /// and then the built-in ones.
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func customInlineContentParserFactory(
             _ inlineContentParserFactory: any InlineContentParserFactory
         ) -> Builder {
-            inlineContentParserFactories.append(inlineContentParserFactory)
+            _appendInlineContentParserFactory(inlineContentParserFactory)
             return self
         }
 
@@ -208,9 +236,10 @@ public final class Parser {
         ///
         /// If you want more control over how parsing is done, you might want to use
         /// `customInlineContentParserFactory` instead.
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func customDelimiterProcessor(_ delimiterProcessor: any DelimiterProcessor) -> Builder {
-            delimiterProcessors.append(delimiterProcessor)
+            _appendDelimiterProcessor(delimiterProcessor)
             return self
         }
 
@@ -219,33 +248,69 @@ public final class Parser {
         /// Multiple link processors can be added, and will be tried in order in which they were
         /// added. If no link processor applies, the normal behavior applies. That means these
         /// can override built-in link parsing.
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func linkProcessor(_ linkProcessor: any LinkProcessor) -> Builder {
-            linkProcessors.append(linkProcessor)
+            _appendLinkProcessor(linkProcessor)
             return self
         }
 
         /// Add a custom link marker for link processing. A link marker is a character like `!`
         /// which, if it appears before the `[` of a link, changes the meaning of the link.
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func linkMarker(_ linkMarker: Character) -> Builder {
-            linkMarkers.insert(linkMarker)
+            _insertLinkMarker(linkMarker)
             return self
         }
 
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func postProcessor(_ postProcessor: any PostProcessor) -> Builder {
-            postProcessors.append(postProcessor)
+            _appendPostProcessor(postProcessor)
             return self
         }
 
         /// Overrides the parser used for inline markdown processing.
         ///
         /// Note that if this method is not called, the default implementation will be used.
+        @available(*, deprecated, message: "use Parser(configuration:)")
         @discardableResult
         public func inlineParserFactory(_ inlineParserFactory: any InlineParserFactory) -> Builder {
             self.inlineParserFactory = inlineParserFactory
             return self
+        }
+
+        // MARK: - 框架内部追加方法
+
+        // 供各扩展模块的 `ParserExtension.extend(parserBuilder:)` 实现调用(扩展位于独立
+        // Swift 模块,internal 不可见,故为 public 下划线命名)。外部代码请勿使用:
+        // 配置解析器请用 ``Parser/Configuration`` + `Parser(configuration:)`。
+
+        public func _appendBlockParserFactory(_ blockParserFactory: any BlockParserFactory) {
+            blockParserFactories.append(blockParserFactory)
+        }
+
+        public func _appendInlineContentParserFactory(
+            _ inlineContentParserFactory: any InlineContentParserFactory
+        ) {
+            inlineContentParserFactories.append(inlineContentParserFactory)
+        }
+
+        public func _appendDelimiterProcessor(_ delimiterProcessor: any DelimiterProcessor) {
+            delimiterProcessors.append(delimiterProcessor)
+        }
+
+        public func _appendLinkProcessor(_ linkProcessor: any LinkProcessor) {
+            linkProcessors.append(linkProcessor)
+        }
+
+        public func _insertLinkMarker(_ linkMarker: Character) {
+            linkMarkers.insert(linkMarker)
+        }
+
+        public func _appendPostProcessor(_ postProcessor: any PostProcessor) {
+            postProcessors.append(postProcessor)
         }
 
         func getInlineParserFactory() -> any InlineParserFactory {
@@ -255,6 +320,61 @@ public final class Parser {
                 return DefaultInlineParserFactory()
             }
         }
+    }
+}
+
+extension Parser {
+    /// 解析器配置(值类型)。组装后传入 `Parser(configuration:)`。
+    ///
+    /// 注意:`extensions` 最先应用(其 extend 副作用进入各 custom 列表),
+    /// 然后才追加 `customXxx` 数组——即扩展注册的组件排在显式注册之前。
+    public struct Configuration {
+        public var extensions: [any Extension] = []
+        public var enabledBlockTypes: [Block.Type] = DocumentParser.defaultBlockParserTypes
+        public var includeSourceSpans: IncludeSourceSpans = .none
+        public var maxOpenBlockParsers = 100
+        public var maxInlineNesting = 100
+        public var customBlockParserFactories: [any BlockParserFactory] = []
+        public var customInlineContentParserFactories: [any InlineContentParserFactory] = []
+        public var customDelimiterProcessors: [any DelimiterProcessor] = []
+        public var linkProcessors: [any LinkProcessor] = []
+        public var linkMarkers: Set<Character> = []
+        public var postProcessors: [any PostProcessor] = []
+        public var inlineParserFactory: (any InlineParserFactory)?
+
+        public init() {}
+    }
+
+    public convenience init() {
+        self.init(configuration: Configuration())
+    }
+
+    public convenience init(_ configure: (inout Configuration) -> Void) {
+        var configuration = Configuration()
+        configure(&configuration)
+        self.init(configuration: configuration)
+    }
+
+    public convenience init(configuration: Configuration) {
+        let builder = Builder()
+        // 复用 Builder 的校验与规范化(非 deprecated 的内部实现)
+        builder._setEnabledBlockTypes(configuration.enabledBlockTypes)
+        builder.includeSourceSpans = configuration.includeSourceSpans
+        builder.maxOpenBlockParsers = configuration.maxOpenBlockParsers
+        builder.maxInlineNesting = configuration.maxInlineNesting
+        builder.inlineParserFactory = configuration.inlineParserFactory
+        // 扩展先应用(副作用注册 custom 组件)
+        builder._applyExtensions(configuration.extensions)
+        // 显式注册排在扩展之后
+        configuration.customBlockParserFactories.forEach { builder.blockParserFactories.append($0) }
+        configuration.customInlineContentParserFactories.forEach {
+            builder.inlineContentParserFactories.append($0)
+        }
+        configuration.customDelimiterProcessors.forEach { builder.delimiterProcessors.append($0) }
+        configuration.linkProcessors.forEach { builder.linkProcessors.append($0) }
+        configuration.linkMarkers.forEach { builder.linkMarkers.insert($0) }
+        configuration.postProcessors.forEach { builder.postProcessors.append($0) }
+        self.init(builder)
     }
 }
 

@@ -29,7 +29,7 @@ public final class AutolinkExtension: ParserExtension {
     }
 
     public func extend(parserBuilder: Parser.Builder) {
-        parserBuilder.postProcessor(AutolinkPostProcessor(linkTypes))
+        parserBuilder._appendPostProcessor(AutolinkPostProcessor(linkTypes))
     }
 
     public final class Builder {

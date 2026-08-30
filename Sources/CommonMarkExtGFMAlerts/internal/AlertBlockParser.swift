@@ -38,7 +38,7 @@ final class AlertBlockParser: AbstractBlockParser {
             || nextNonSpace >= line.utf16Count
             || line.charAt(nextNonSpace) != ">"
         {
-            return BlockContinue.none()
+            return nil
         }
 
         var newColumn = parserState.column + parserState.indent + 1
@@ -46,7 +46,7 @@ final class AlertBlockParser: AbstractBlockParser {
             newColumn += 1
         }
 
-        return BlockContinue.atColumn(newColumn)
+        return .atColumn(newColumn)
     }
 
     override func parseInlines(_ inlineParser: InlineParser) {

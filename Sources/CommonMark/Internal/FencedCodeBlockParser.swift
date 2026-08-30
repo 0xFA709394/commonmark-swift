@@ -27,7 +27,7 @@ final class FencedCodeBlockParser: AbstractBlockParser {
             && tryClosing(line, nextNonSpace)
         {
             // closing fence - we're at end of line, so we can finalize now
-            return BlockContinue.finished()
+            return .finished
         } else {
             // skip optional spaces of fence indent
             var i = fencedCodeBlock.fenceIndent
@@ -37,7 +37,7 @@ final class FencedCodeBlockParser: AbstractBlockParser {
                 i -= 1
             }
         }
-        return BlockContinue.atIndex(newIndex)
+        return .atIndex(newIndex)
     }
 
     override func addLine(_ line: SourceLine) {

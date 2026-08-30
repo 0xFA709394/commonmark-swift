@@ -14,7 +14,7 @@ final class HeadingParser: AbstractBlockParser {
     override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
         // In both ATX and Setext headings, once we have the heading markup, there's nothing more
         // to parse.
-        BlockContinue.none()
+        nil
     }
 
     override func parseInlines(_ inlineParser: InlineParser) {

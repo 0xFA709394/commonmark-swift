@@ -11,7 +11,7 @@ final class ThematicBreakParser: AbstractBlockParser {
 
     override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
         // a horizontal rule can never contain > 1 line, so fail to match
-        BlockContinue.none()
+        nil
     }
 
     final class Factory: AbstractBlockParserFactory {

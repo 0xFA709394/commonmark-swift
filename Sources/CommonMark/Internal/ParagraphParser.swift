@@ -10,9 +10,9 @@ final class ParagraphParser: AbstractBlockParser {
 
     override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
         if !parserState.isBlank {
-            return BlockContinue.atIndex(parserState.index)
+            return .atIndex(parserState.index)
         } else {
-            return BlockContinue.none()
+            return nil
         }
     }
 

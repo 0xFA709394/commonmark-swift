@@ -159,28 +159,27 @@ final class DocumentParser: ParserState {
         // matches
         var matches = 1
         var i = 1
-        while i < openBlockParsers.count {
+        matchLoop: while i < openBlockParsers.count {
             let openBlockParser = openBlockParsers[i]
             let blockParser = openBlockParser.blockParser
             findNextNonSpace()
 
-            let result = blockParser.tryContinue(self)
-            if let blockContinue = result {
+            switch blockParser.tryContinue(self) {
+            case .finished:
                 openBlockParser.sourceIndex = index
-                if blockContinue.finalize {
-                    addSourceSpans()
-                    closeBlockParsers(openBlockParsers.count - i)
-                    return
-                } else {
-                    if blockContinue.newIndex != -1 {
-                        setNewIndex(blockContinue.newIndex)
-                    } else if blockContinue.newColumn != -1 {
-                        setNewColumn(blockContinue.newColumn)
-                    }
-                    matches += 1
-                }
-            } else {
-                break
+                addSourceSpans()
+                closeBlockParsers(openBlockParsers.count - i)
+                return
+            case .atIndex(let newIndex):
+                openBlockParser.sourceIndex = index
+                setNewIndex(newIndex)
+                matches += 1
+            case .atColumn(let newColumn):
+                openBlockParser.sourceIndex = index
+                setNewColumn(newColumn)
+                matches += 1
+            case nil:
+                break matchLoop
             }
             i += 1
         }

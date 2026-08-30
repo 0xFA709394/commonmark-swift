@@ -20,7 +20,7 @@ public final class ImageAttributesExtension: ParserExtension, HtmlRendererExtens
     }
 
     public func extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.attributeProviderFactory(FactoryImpl())
+        rendererBuilder._appendAttributeProviderFactory(FactoryImpl())
     }
 }
 

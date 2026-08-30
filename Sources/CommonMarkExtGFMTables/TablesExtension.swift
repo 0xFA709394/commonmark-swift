@@ -38,7 +38,7 @@ public final class TablesExtension: ParserExtension, HtmlRendererExtension,
     }
 
     public func extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(HtmlFactoryImpl())
+        rendererBuilder._appendNodeRendererFactory(HtmlFactoryImpl())
     }
 
     public func extend(rendererBuilder: TextContentRenderer.Builder) {

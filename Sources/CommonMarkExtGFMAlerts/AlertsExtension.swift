@@ -50,7 +50,7 @@ public final class AlertsExtension: ParserExtension, HtmlRendererExtension,
     }
 
     public func extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(HtmlFactoryImpl(allowedTypes))
+        rendererBuilder._appendNodeRendererFactory(HtmlFactoryImpl(allowedTypes))
     }
 
     public func extend(rendererBuilder: TextContentRenderer.Builder) {

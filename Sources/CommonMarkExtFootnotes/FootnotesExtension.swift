@@ -57,7 +57,7 @@ public final class FootnotesExtension: ParserExtension, HtmlRendererExtension,
     }
 
     public func extend(rendererBuilder: MarkdownRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(MarkdownFactoryImpl())
+        rendererBuilder._appendNodeRendererFactory(MarkdownFactoryImpl())
     }
 
     public final class Builder {

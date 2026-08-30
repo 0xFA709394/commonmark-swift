@@ -27,11 +27,11 @@ public final class InsExtension: ParserExtension, HtmlRendererExtension,
     }
 
     public func extend(rendererBuilder: TextContentRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(TextContentFactoryImpl())
+        rendererBuilder._appendNodeRendererFactory(TextContentFactoryImpl())
     }
 
     public func extend(rendererBuilder: MarkdownRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(MarkdownFactoryImpl())
+        rendererBuilder._appendNodeRendererFactory(MarkdownFactoryImpl())
     }
 }
 

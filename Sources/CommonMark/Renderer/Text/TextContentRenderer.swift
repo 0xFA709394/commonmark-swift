@@ -1,5 +1,13 @@
 /// Renders nodes to plain text content with minimal markup-like additions.
 ///
+/// Create a renderer with `TextContentRenderer()` or configure it with a ``Configuration``
+/// value. Example:
+///
+///     let renderer = TextContentRenderer { configuration in
+///         configuration.lineBreakRendering = .strip
+///     }
+///     renderer.render(node)
+///
 /// 移植自 org.commonmark.renderer.text.TextContentRenderer
 public final class TextContentRenderer: Renderer {
 
@@ -16,6 +24,7 @@ public final class TextContentRenderer: Renderer {
     }
 
     /// Create a new builder for configuring a `TextContentRenderer`.
+    @available(*, deprecated, message: "use TextContentRenderer(configuration:)")
     public static func builder() -> Builder {
         Builder()
     }
@@ -30,18 +39,29 @@ public final class TextContentRenderer: Renderer {
     }
 
     /// Builder for configuring a `TextContentRenderer`. See methods for default configuration.
+    ///
+    /// 保留为 `TextContentRendererExtension.extend(rendererBuilder:)` 协议的配置载体以及
+    /// `TextContentRenderer` 的内部构造引擎;其公开配置方法已全部 deprecated(仅遗留的
+    /// `stripNewlines` 保持其原有的 legacy deprecation 不变)——直接配置请改用
+    /// ``TextContentRenderer/Configuration`` + `TextContentRenderer(configuration:)`。
+    ///
+    /// 注意:类本身不标 deprecated。`TextContentRendererExtension` 协议签名仍引用本类
+    /// 型,而 Swift 无法在用例处抑制 deprecation warning;标在类上会让协议声明与所有
+    /// 扩展模块的 `extend` 实现产生不可消除的警告。
     public final class Builder {
 
         var nodeRendererFactories: [any TextContentNodeRendererFactory] = []
         var lineBreakRendering = LineBreakRendering.compact
 
         /// - Returns: the configured `TextContentRenderer`
+        @available(*, deprecated, message: "use TextContentRenderer(configuration:)")
         public func build() -> TextContentRenderer {
             TextContentRenderer(self)
         }
 
         /// Configure how line breaks (newlines) are rendered, see `LineBreakRendering`. The
         /// default is `.compact`.
+        @available(*, deprecated, message: "use TextContentRenderer(configuration:)")
         @discardableResult
         public func lineBreakRendering(_ lineBreakRendering: LineBreakRendering) -> Builder {
             self.lineBreakRendering = lineBreakRendering
@@ -65,21 +85,41 @@ public final class TextContentRenderer: Renderer {
         /// If multiple node renderers for the same node type are created, the one from the
         /// factory that was added first "wins". (This is how the rendering for core node types
         /// can be overridden; the default rendering comes last.)
+        @available(*, deprecated, message: "use TextContentRenderer(configuration:)")
         @discardableResult
         public func nodeRendererFactory(_ nodeRendererFactory: any TextContentNodeRendererFactory) -> Builder {
-            nodeRendererFactories.append(nodeRendererFactory)
+            _appendNodeRendererFactory(nodeRendererFactory)
             return self
         }
 
         /// - Parameter extensions: extensions to use on this text content renderer
+        @available(*, deprecated, message: "use TextContentRenderer(configuration:)")
         @discardableResult
         public func extensions(_ extensions: [any Extension]) -> Builder {
+            _applyExtensions(extensions)
+            return self
+        }
+
+        /// 内部实现:应用扩展(各 `TextContentRendererExtension` 的 extend 副作用向
+        /// builder 注册 node renderer 工厂)。
+        func _applyExtensions(_ extensions: [any Extension]) {
             for ext in extensions {
                 if let textContentRendererExtension = ext as? any TextContentRendererExtension {
                     textContentRendererExtension.extend(rendererBuilder: self)
                 }
             }
-            return self
+        }
+
+        // MARK: - 框架内部追加方法
+
+        // 供 `TextContentRendererExtension.extend(rendererBuilder:)` 实现调用——包括本仓
+        // 库各扩展模块与第三方扩展作者(扩展位于独立 Swift 模块,internal 不可见,故为
+        // public 下划线命名;对应的 public 链式方法已 deprecated)。非扩展实现场景请勿
+        // 使用:配置渲染器请用 ``TextContentRenderer/Configuration`` +
+        // `TextContentRenderer(configuration:)`。
+
+        public func _appendNodeRendererFactory(_ nodeRendererFactory: any TextContentNodeRendererFactory) {
+            nodeRendererFactories.append(nodeRendererFactory)
         }
     }
 
@@ -112,6 +152,40 @@ public final class TextContentRenderer: Renderer {
         func invalidate() {
             nodeRendererMap.invalidate()
         }
+    }
+}
+
+extension TextContentRenderer {
+    /// 纯文本渲染器配置(值类型)。组装后传入 `TextContentRenderer(configuration:)`。
+    ///
+    /// 注意:`extensions` 最先应用(其 extend 副作用注册 node renderer 工厂),然后才
+    /// 追加 `nodeRendererFactories` 数组——即扩展注册的组件排在显式注册之前。
+    public struct Configuration {
+        public var extensions: [any Extension] = []
+        public var lineBreakRendering = LineBreakRendering.compact
+        public var nodeRendererFactories: [any TextContentNodeRendererFactory] = []
+
+        public init() {}
+    }
+
+    public convenience init() {
+        self.init(configuration: Configuration())
+    }
+
+    public convenience init(_ configure: (inout Configuration) -> Void) {
+        var configuration = Configuration()
+        configure(&configuration)
+        self.init(configuration: configuration)
+    }
+
+    public convenience init(configuration: Configuration) {
+        let builder = Builder()
+        builder.lineBreakRendering = configuration.lineBreakRendering
+        // 扩展先应用(副作用注册工厂),与 Builder 链式中 extensions 在前的用法一致
+        builder._applyExtensions(configuration.extensions)
+        // 显式注册排在扩展之后
+        configuration.nodeRendererFactories.forEach { builder._appendNodeRendererFactory($0) }
+        self.init(builder)
     }
 }
 

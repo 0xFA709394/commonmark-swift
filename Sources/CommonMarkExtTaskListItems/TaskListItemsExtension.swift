@@ -26,7 +26,7 @@ public final class TaskListItemsExtension: ParserExtension, HtmlRendererExtensio
     }
 
     public func extend(rendererBuilder: MarkdownRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(MarkdownFactoryImpl())
+        rendererBuilder._appendNodeRendererFactory(MarkdownFactoryImpl())
     }
 }
 

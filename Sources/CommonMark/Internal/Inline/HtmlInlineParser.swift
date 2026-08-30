@@ -47,7 +47,7 @@ final class HtmlInlineParser: InlineContentParser {
     private var noCdataEnd = false
     private var noDeclarationEnd = false
 
-    func tryParse(_ inlineParserState: InlineParserState) -> ParsedInline? {
+    func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
         let scanner = inlineParserState.scanner()
         let start = scanner.position()
         // Skip over `<`

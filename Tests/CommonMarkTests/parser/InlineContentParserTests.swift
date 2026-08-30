@@ -57,7 +57,7 @@ final class InlineContentParserTests: XCTestCase {
 
         private var index = 0
 
-        func tryParse(_ inlineParserState: InlineParserState) -> ParsedInline? {
+        func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
             let scanner = inlineParserState.scanner()
             scanner.next()
             let pos = scanner.position()
@@ -85,7 +85,7 @@ final class InlineContentParserTests: XCTestCase {
 
     private final class BangInlineParser: InlineContentParser {
 
-        func tryParse(_ inlineParserState: InlineParserState) -> ParsedInline? {
+        func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
             let scanner = inlineParserState.scanner()
             scanner.next()
             return ParsedInline.of(BangInline(), scanner.position())

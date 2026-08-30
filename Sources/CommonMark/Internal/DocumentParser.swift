@@ -164,7 +164,7 @@ final class DocumentParser: ParserState {
             let blockParser = openBlockParser.blockParser
             findNextNonSpace()
 
-            switch blockParser.tryContinue(self) {
+            switch blockParser.continueParsing(self) {
             case .finished:
                 openBlockParser.sourceIndex = index
                 addSourceSpans()
@@ -429,7 +429,7 @@ final class DocumentParser: ParserState {
         }
         let matchedBlockParser = MatchedBlockParserImpl(blockParser)
         for blockParserFactory in blockParserFactories {
-            if let result = blockParserFactory.tryStart(self, matchedBlockParser) {
+            if let result = blockParserFactory.start(self, matched: matchedBlockParser) {
                 return result
             }
         }

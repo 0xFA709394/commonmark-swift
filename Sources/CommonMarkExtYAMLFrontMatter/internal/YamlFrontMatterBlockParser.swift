@@ -19,7 +19,7 @@ final class YamlFrontMatterBlockParser: AbstractBlockParser {
 
     override var block: Block { yamlBlock }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         let line = parserState.line
 
         let content = line.content
@@ -51,7 +51,7 @@ final class YamlFrontMatterBlockParser: AbstractBlockParser {
             self.frontMatterParserFactory = factory
         }
 
-        override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        override func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             let line = state.line.content
             let parentParser = matchedBlockParser.matchedBlockParser
             // check whether this line is the first line of whole document or not

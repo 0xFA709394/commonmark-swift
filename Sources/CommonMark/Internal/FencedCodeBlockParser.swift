@@ -18,7 +18,7 @@ final class FencedCodeBlockParser: AbstractBlockParser {
 
     override var block: FencedCodeBlock { fencedCodeBlock }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         let nextNonSpace = parserState.nextNonSpaceIndex
         var newIndex = parserState.index
         let line = parserState.line.content
@@ -56,7 +56,7 @@ final class FencedCodeBlockParser: AbstractBlockParser {
     }
 
     final class Factory: AbstractBlockParserFactory {
-        override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        override func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             let indent = state.indent
             if indent >= Parsing.codeBlockIndent {
                 return nil

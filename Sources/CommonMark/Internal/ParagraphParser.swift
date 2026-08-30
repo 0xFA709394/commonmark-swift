@@ -8,7 +8,7 @@ final class ParagraphParser: AbstractBlockParser {
 
     override var block: Paragraph { paragraphBlock }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         if !parserState.isBlank {
             return .atIndex(parserState.index)
         } else {

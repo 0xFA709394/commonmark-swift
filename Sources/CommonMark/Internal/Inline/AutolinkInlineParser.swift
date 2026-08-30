@@ -17,7 +17,7 @@ final class AutolinkInlineParser: InlineContentParser {
             "^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*+$"
     )
 
-    func tryParse(_ inlineParserState: InlineParserState) -> ParsedInline? {
+    func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
         let scanner = inlineParserState.scanner()
         scanner.next()
         let textStart = scanner.position()

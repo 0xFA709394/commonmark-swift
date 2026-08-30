@@ -19,7 +19,7 @@ final class FootnoteBlockParser: AbstractBlockParser {
 
     override func canContain(_ childBlock: Block) -> Bool { true }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         if parserState.indent >= 4 {
             // It looks like content needs to be indented by 4 so that it's part of a footnote
             // (instead of starting a new block).
@@ -47,7 +47,7 @@ final class FootnoteBlockParser: AbstractBlockParser {
 
         init() {}
 
-        func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             if state.indent >= 4 {
                 return nil
             }

@@ -32,7 +32,7 @@ final class ListItemParser: AbstractBlockParser {
 
     override var block: ListItem { listItem }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         if parserState.isBlank {
             if listItem.firstChild == nil {
                 // Blank line after empty list item

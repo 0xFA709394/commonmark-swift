@@ -23,7 +23,7 @@ final class TableBlockParser: AbstractBlockParser {
 
     override var block: TableBlock { tableBlock }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         let content = parserState.line.content
         let pipe = content.firstIndex(of: "|", from: parserState.nextNonSpaceIndex)
         if pipe != -1 {
@@ -275,7 +275,7 @@ final class TableBlockParser: AbstractBlockParser {
             self.maxCells = maxCells
         }
 
-        override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        override func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             let paragraphLines = matchedBlockParser.paragraphLines.lines
             if paragraphLines.isEmpty {
                 return nil

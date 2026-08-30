@@ -14,8 +14,16 @@ open class AbstractBlockParser: BlockParser {
         preconditionFailure("block must be overridden by subclass")
     }
 
+    // 旧 override 点;默认实现保持"必须覆盖"语义
+    @available(*, deprecated, renamed: "continueParsing(_:)")
     open func tryContinue(_ parserState: ParserState) -> BlockContinue? {
         preconditionFailure("tryContinue must be overridden by subclass")
+    }
+
+    // 新 override 点;默认转发到旧方法以兼容未迁移的子类。
+    // 此调用是兼容层 trampoline,会产生 1 处预期 deprecation warning。
+    open func continueParsing(_ parserState: ParserState) -> BlockContinue? {
+        tryContinue(parserState)
     }
 
     open func addLine(_ line: SourceLine) {}

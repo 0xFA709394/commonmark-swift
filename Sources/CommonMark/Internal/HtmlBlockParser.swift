@@ -92,7 +92,7 @@ final class HtmlBlockParser: AbstractBlockParser {
 
     override var block: HtmlBlock { htmlBlock }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         if finished {
             return nil
         }
@@ -122,7 +122,7 @@ final class HtmlBlockParser: AbstractBlockParser {
     }
 
     final class Factory: AbstractBlockParserFactory {
-        override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        override func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             let nextNonSpace = state.nextNonSpaceIndex
             let line = state.line.content
 

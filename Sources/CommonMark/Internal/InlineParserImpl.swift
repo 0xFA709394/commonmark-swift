@@ -233,7 +233,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         if let inlineParsers = inlineParsers[c] {
             let position = inputScanner.position()
             for inlineParser in inlineParsers {
-                if let parsedInline = inlineParser.tryParse(self) {
+                if let parsedInline = inlineParser.parse(self) {
                     let node = parsedInline.node
                     inputScanner.setPosition(parsedInline.position)
                     if includeSourceSpans && node.sourceSpans.isEmpty {

@@ -31,7 +31,7 @@ final class ListBlockParser: AbstractBlockParser {
 
     override var block: ListBlock { listBlock }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         if parserState.isBlank {
             hadBlankLine = true
             linesAfterBlank = 0
@@ -169,7 +169,7 @@ final class ListBlockParser: AbstractBlockParser {
     }
 
     final class Factory: AbstractBlockParserFactory {
-        override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        override func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             let matched = matchedBlockParser.matchedBlockParser
 
             if state.indent >= Parsing.codeBlockIndent {

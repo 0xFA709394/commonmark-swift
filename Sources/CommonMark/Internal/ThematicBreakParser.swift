@@ -9,13 +9,13 @@ final class ThematicBreakParser: AbstractBlockParser {
 
     override var block: ThematicBreak { thematicBreakBlock }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         // a horizontal rule can never contain > 1 line, so fail to match
         nil
     }
 
     final class Factory: AbstractBlockParserFactory {
-        override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        override func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             if state.indent >= 4 {
                 return nil
             }

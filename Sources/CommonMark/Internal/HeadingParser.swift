@@ -11,7 +11,7 @@ final class HeadingParser: AbstractBlockParser {
 
     override var block: Heading { headingBlock }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         // In both ATX and Setext headings, once we have the heading markup, there's nothing more
         // to parse.
         nil
@@ -22,7 +22,7 @@ final class HeadingParser: AbstractBlockParser {
     }
 
     final class Factory: AbstractBlockParserFactory {
-        override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        override func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             if state.indent >= Parsing.codeBlockIndent {
                 return nil
             }

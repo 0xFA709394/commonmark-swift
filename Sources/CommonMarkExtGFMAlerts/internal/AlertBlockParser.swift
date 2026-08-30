@@ -27,7 +27,7 @@ final class AlertBlockParser: AbstractBlockParser {
 
     override func canContain(_ childBlock: Block) -> Bool { true }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         /*
          * Same continuation rule as a block quote: line must start with '>'
          * (with up to 3 leading spaces, optional space after '>')
@@ -89,7 +89,7 @@ final class AlertBlockParser: AbstractBlockParser {
             self.nestedAlertsAllowed = nestedAlertsAllowed
         }
 
-        override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        override func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             // Parsing.codeBlockIndent
             if state.indent >= 4 {
                 return nil
@@ -106,7 +106,7 @@ final class AlertBlockParser: AbstractBlockParser {
 
             // Case A: Fresh start. Line begins with '>'.
             if nextNonSpace < line.utf16Count && line.charAt(nextNonSpace) == ">" {
-                return tryStartFresh(line, nextNonSpace, state)
+                return startFresh(line, nextNonSpace, state)
             }
 
             /*
@@ -118,7 +118,7 @@ final class AlertBlockParser: AbstractBlockParser {
             let matched = matchedBlockParser.matchedBlockParser.block
             if matched is BlockQuote && matched.firstChild == nil {
                 // Nil if not a marker
-                return tryStartFresh(line, nextNonSpace, state)
+                return startFresh(line, nextNonSpace, state)
             }
 
             return nil
@@ -143,7 +143,7 @@ final class AlertBlockParser: AbstractBlockParser {
             return false
         }
 
-        private func tryStartFresh(_ line: String, _ nextNonSpace: Int, _ state: ParserState) -> BlockStart? {
+        private func startFresh(_ line: String, _ nextNonSpace: Int, _ state: ParserState) -> BlockStart? {
             let afterGt: Int
             if nextNonSpace < line.utf16Count && line.charAt(nextNonSpace) == ">" {
                 // 只跳过单个字面空格,不跳过 tab:与 Case B(提升路径,tab 会留在内容里

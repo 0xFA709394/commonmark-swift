@@ -8,7 +8,7 @@ final class BackticksInlineParser: InlineContentParser {
     private var backtickPositions: [Int: Position] = [:]
     private var scannedToEnd = false
 
-    func tryParse(_ inlineParserState: InlineParserState) -> ParsedInline? {
+    func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
         let scanner = inlineParserState.scanner()
         let start = scanner.position()
         let openingLength = scanner.matchMultiple("`")

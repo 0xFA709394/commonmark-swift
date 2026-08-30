@@ -6,7 +6,7 @@ final class IndentedCodeBlockParser: AbstractBlockParser {
 
     override var block: IndentedCodeBlock { indentedCodeBlock }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         if parserState.indent >= Parsing.codeBlockIndent {
             return .atColumn(parserState.column + Parsing.codeBlockIndent)
         } else if parserState.isBlank {
@@ -39,7 +39,7 @@ final class IndentedCodeBlockParser: AbstractBlockParser {
     }
 
     final class Factory: AbstractBlockParserFactory {
-        override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        override func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             // An indented code block cannot interrupt a paragraph.
             if state.indent >= Parsing.codeBlockIndent
                 && !state.isBlank

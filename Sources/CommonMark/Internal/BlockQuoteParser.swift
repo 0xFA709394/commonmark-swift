@@ -9,7 +9,7 @@ final class BlockQuoteParser: AbstractBlockParser {
 
     override var block: BlockQuote { blockQuoteBlock }
 
-    override func tryContinue(_ parserState: ParserState) -> BlockContinue? {
+    override func continueParsing(_ parserState: ParserState) -> BlockContinue? {
         let nextNonSpace = parserState.nextNonSpaceIndex
         if BlockQuoteParser.isMarker(parserState, nextNonSpace) {
             var newColumn = parserState.column + parserState.indent + 1
@@ -31,7 +31,7 @@ final class BlockQuoteParser: AbstractBlockParser {
     }
 
     final class Factory: AbstractBlockParserFactory {
-        override func tryStart(_ state: ParserState, _ matchedBlockParser: MatchedBlockParser) -> BlockStart? {
+        override func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser) -> BlockStart? {
             let nextNonSpace = state.nextNonSpaceIndex
             if BlockQuoteParser.isMarker(state, nextNonSpace) {
                 var newColumn = state.column + state.indent + 1

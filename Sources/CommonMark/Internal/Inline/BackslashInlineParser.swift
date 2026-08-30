@@ -10,7 +10,7 @@ final class BackslashInlineParser: InlineContentParser {
     /// Java: Pattern.compile('^' + Escaping.ESCAPABLE)
     private static let escapable = try! NSRegularExpression(pattern: "^" + Escaping.escapable)
 
-    func tryParse(_ inlineParserState: InlineParserState) -> ParsedInline? {
+    func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
         let scanner = inlineParserState.scanner()
         // Backslash
         scanner.next()

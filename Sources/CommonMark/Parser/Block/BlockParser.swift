@@ -21,7 +21,10 @@ public protocol BlockParser {
 
     var block: Block { get }
 
+    @available(*, deprecated, renamed: "continueParsing(_:)")
     func tryContinue(_ parserState: ParserState) -> BlockContinue?
+
+    func continueParsing(_ parserState: ParserState) -> BlockContinue?
 
     /// Add the part of a line that belongs to this block parser to parse (i.e. without any
     /// container block markers). Note that the line will only include a source span if source

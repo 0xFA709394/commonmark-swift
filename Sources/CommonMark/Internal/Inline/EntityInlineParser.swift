@@ -11,7 +11,7 @@ final class EntityInlineParser: InlineContentParser {
     private static let entityContinue =
         entityStart.newBuilder().range("0", "9").build()
 
-    func tryParse(_ inlineParserState: InlineParserState) -> ParsedInline? {
+    func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
         let scanner = inlineParserState.scanner()
         let start = scanner.position()
         // Skip `&`

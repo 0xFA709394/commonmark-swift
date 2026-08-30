@@ -34,7 +34,7 @@ public final class HeadingAnchorExtension: HtmlRendererExtension {
     }
 
     public func extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.attributeProviderFactory(AttributeProviderFactoryImpl(defaultId: defaultId, idPrefix: idPrefix, idSuffix: idSuffix))
+        rendererBuilder._appendAttributeProviderFactory(AttributeProviderFactoryImpl(defaultId: defaultId, idPrefix: idPrefix, idSuffix: idSuffix))
     }
 
     public final class Builder {

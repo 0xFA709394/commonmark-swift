@@ -46,7 +46,7 @@ public final class StrikethroughExtension: ParserExtension, HtmlRendererExtensio
     }
 
     public func extend(rendererBuilder: HtmlRenderer.Builder) {
-        rendererBuilder.nodeRendererFactory(HtmlNodeRendererFactoryImpl())
+        rendererBuilder._appendNodeRendererFactory(HtmlNodeRendererFactoryImpl())
     }
 
     public func extend(rendererBuilder: TextContentRenderer.Builder) {

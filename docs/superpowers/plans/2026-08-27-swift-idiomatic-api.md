@@ -86,11 +86,11 @@ extension CharSequenceLike {
 
 注意 `isBlank`/`hasNonSpace` 由函数变属性后调用点去掉括号。
 
-- [ ] **Step 1:** 在 Characters.swift 加扩展并迁移实现体;旧静态方法改为 deprecated 转发
-- [ ] **Step 2:** `swift build` 通过,框架调用点仍有 deprecation warnings
-- [ ] **Step 3:** 按 migration pattern 迁移 Sources/ 与 Tests/ 全部调用点;`swift build 2>&1 | grep -c "deprecated"` 应只剩 Task 6 预留的 0 处(本任务无协议改名)
-- [ ] **Step 4:** `swift test` 全绿
-- [ ] **Step 5:** Commit: `refactor(core): Characters 静态工具迁移为 CharSequenceLike 扩展`
+- [x] **Step 1:** 在 Characters.swift 加扩展并迁移实现体;旧静态方法改为 deprecated 转发
+- [x] **Step 2:** `swift build` 通过,框架调用点仍有 deprecation warnings
+- [x] **Step 3:** 按 migration pattern 迁移 Sources/ 与 Tests/ 全部调用点;`swift build 2>&1 | grep -c "deprecated"` 应只剩 Task 6 预留的 0 处(本任务无协议改名)
+- [x] **Step 4:** `swift test` 全绿
+- [x] **Step 5:** Commit: `refactor(core): Characters 静态工具迁移为 CharSequenceLike 扩展`
 
 ---
 
@@ -125,10 +125,10 @@ extension OrderedMap {
 
 **Migration pattern:** `map.put(k, v)` → `map[k] = v`;`map.get(k)` → `map[k]`;`map.getKeySet()` → `map.keys`。
 
-- [ ] **Step 1:** 实现下标与 keys(注意 `remove` 现有签名,若无返回值则下标 setter 里直接调用)
-- [ ] **Step 2:** 迁移全部调用点,`swift build` 无 deprecation warning
-- [ ] **Step 3:** `swift test` 全绿
-- [ ] **Step 4:** Commit: `refactor(core): OrderedMap 支持下标访问`
+- [x] **Step 1:** 实现下标与 keys(注意 `remove` 现有签名,若无返回值则下标 setter 里直接调用)
+- [x] **Step 2:** 迁移全部调用点,`swift build` 无 deprecation warning
+- [x] **Step 3:** `swift test` 全绿
+- [x] **Step 4:** Commit: `refactor(core): OrderedMap 支持下标访问`
 
 ---
 
@@ -162,10 +162,10 @@ public init(_ sourceLines: [SourceLine]) { ... }
 | `SourceLines.empty()` | `SourceLines()` |
 | `SourceLines.of(l)` / `SourceLines.of(ls)` | `SourceLines(l)` / `SourceLines(ls)` |
 
-- [ ] **Step 1:** 加 init + deprecated 静态转发
-- [ ] **Step 2:** 迁移全部调用点,build 无 warning
-- [ ] **Step 3:** `swift test` 全绿
-- [ ] **Step 4:** Commit: `refactor(core): SourceSpan/SourceLine/SourceLines 改用初始化器`
+- [x] **Step 1:** 加 init + deprecated 静态转发
+- [x] **Step 2:** 迁移全部调用点,build 无 warning
+- [x] **Step 3:** `swift test` 全绿
+- [x] **Step 4:** Commit: `refactor(core): SourceSpan/SourceLine/SourceLines 改用初始化器`
 
 ---
 
@@ -216,10 +216,10 @@ case nil:
 
 **Migration pattern:** `return BlockContinue.atIndex(i)` → `return .atIndex(i)`;`return BlockContinue.none()` → `return nil`;`BlockContinue.finished()` → `.finished`。生产端返回类型已是 `BlockContinue?`,enum case 直接可用。
 
-- [ ] **Step 1:** 改写 BlockContinue.swift(struct → enum + deprecated 扩展)
-- [ ] **Step 2:** 迁移 DocumentParser switch 与全部生产端;`swift build` 无 warning
-- [ ] **Step 3:** `swift test` 全绿
-- [ ] **Step 4:** Commit: `refactor(core): BlockContinue 改为 enum`
+- [x] **Step 1:** 改写 BlockContinue.swift(struct → enum + deprecated 扩展)
+- [x] **Step 2:** 迁移 DocumentParser switch 与全部生产端;`swift build` 无 warning
+- [x] **Step 3:** `swift test` 全绿
+- [x] **Step 4:** Commit: `refactor(core): BlockContinue 改为 enum`
 
 ---
 
@@ -279,10 +279,10 @@ extension BlockStart {
 
 **Migration pattern:** `BlockStart.of(p)` → `BlockStart(p)`;`BlockStart.none()` → `nil`;`.atIndex(i)`/`.atColumn(c)`/`.replaceParagraphLines(n)` 链式调用形式不变(只是从 class 变 struct 副本)。
 
-- [ ] **Step 1:** 改写 BlockStart.swift
-- [ ] **Step 2:** 迁移全部生产端;build 无 warning
-- [ ] **Step 3:** `swift test` 全绿(关注 HeadingParser/Alerts 的 replaceParagraphLines/replacingActiveBlockParser 路径)
-- [ ] **Step 4:** Commit: `refactor(core): BlockStart 改为值类型`
+- [x] **Step 1:** 改写 BlockStart.swift
+- [x] **Step 2:** 迁移全部生产端;build 无 warning
+- [x] **Step 3:** `swift test` 全绿(关注 HeadingParser/Alerts 的 replaceParagraphLines/replacingActiveBlockParser 路径)
+- [x] **Step 4:** Commit: `refactor(core): BlockStart 改为值类型`
 
 ---
 
@@ -332,10 +332,10 @@ open class AbstractBlockParser: BlockParser {
 
 **Migration pattern:** 所有 `override func tryContinue(` → `override func continueParsing(`;`func tryStart(` → `func start(_ state: ParserState, matched matchedBlockParser: MatchedBlockParser)`;`func tryParse(` → `func parse(`。调用点 `parser.tryContinue(state)` → `parser.continueParsing(state)`;`factory.tryStart(state, matched)` → `factory.start(state, matched: matched)`;`p.tryParse(state)` → `p.parse(state)`。
 
-- [ ] **Step 1:** 三个协议 + 基类按上述结构改写
-- [ ] **Step 2:** 迁移 29 个实现者文件与引擎调用点
-- [ ] **Step 3:** `swift build` 仅剩 3 处预期 trampoline warning;`swift test` 全绿
-- [ ] **Step 4:** Commit: `refactor(core): 协议方法改名 continueParsing/start/parse`
+- [x] **Step 1:** 三个协议 + 基类按上述结构改写
+- [x] **Step 2:** 迁移 29 个实现者文件与引擎调用点
+- [x] **Step 3:** `swift build` 仅剩 3 处预期 trampoline warning;`swift test` 全绿
+- [x] **Step 4:** Commit: `refactor(core): 协议方法改名 continueParsing/start/parse`
 
 ---
 
@@ -410,10 +410,10 @@ extension Parser {
 
 渲染器扩展协议(`HtmlRendererExtension` 等)同理处理。
 
-- [ ] **Step 1:** 实现 Configuration + 3 个 init;Builder 标 deprecated;Builder 各 public 方法拆出 internal 实现供框架内扩展使用
-- [ ] **Step 2:** 迁移框架内所有 `Parser.builder()` 调用点(扩展的 extend 实现改用 internal 追加方法)
-- [ ] **Step 3:** build 无新增 warning;`swift test` 全绿
-- [ ] **Step 4:** Commit: `feat(core): Parser.Configuration 与新初始化器,Builder 转 deprecated`
+- [x] **Step 1:** 实现 Configuration + 3 个 init;Builder 标 deprecated;Builder 各 public 方法拆出 internal 实现供框架内扩展使用
+- [x] **Step 2:** 迁移框架内所有 `Parser.builder()` 调用点(扩展的 extend 实现改用 internal 追加方法)
+- [x] **Step 3:** build 无新增 warning;`swift test` 全绿
+- [x] **Step 4:** Commit: `feat(core): Parser.Configuration 与新初始化器,Builder 转 deprecated`
 
 ---
 
@@ -464,8 +464,8 @@ extension HtmlRenderer {
 
 `builder()`/`Builder` 标 deprecated;`HtmlRendererExtension.extend(rendererBuilder:)` 的框架内实现改用 Builder 的 internal 追加方法(同 Task 7 对策)。
 
-- [ ] **Step 1-4:** 同 Task 7 节奏;`swift test` 全绿
-- [ ] **Step 5:** Commit: `feat(core): HtmlRenderer.Configuration 与新初始化器`
+- [x] **Step 1-4:** 同 Task 7 节奏;`swift test` 全绿
+- [x] **Step 5:** Commit: `feat(core): HtmlRenderer.Configuration 与新初始化器`
 
 ---
 
@@ -482,8 +482,8 @@ extension HtmlRenderer {
 
 注意 `TextContentRenderer.Builder.stripNewlines(_:)` 已是 deprecated,原样保留。
 
-- [ ] **Step 1-4:** 同 Task 8;`swift test` 全绿
-- [ ] **Step 5:** Commit: `feat(core): Markdown/TextContent Renderer Configuration`
+- [x] **Step 1-4:** 同 Task 8;`swift test` 全绿
+- [x] **Step 5:** Commit: `feat(core): Markdown/TextContent Renderer Configuration`
 
 ---
 
@@ -509,10 +509,10 @@ extension HtmlRenderer {
 - 扩展的 `extend(parserBuilder:)` 等实现若在本任务前已改用 Task 7/8/9 的 internal 方法,本任务不需再动。
 - 迁移 Sources/Tests/ 内所有 `XxxExtension.create()` 与 builder 链调用点。
 
-- [ ] **Step 1:** 10 个扩展改造
-- [ ] **Step 2:** 迁移调用点;build 无新增 warning
-- [ ] **Step 3:** `swift test` 全绿
-- [ ] **Step 4:** Commit: `feat(ext): 扩展入口改为初始化器,create()/builder 转 deprecated`
+- [x] **Step 1:** 10 个扩展改造
+- [x] **Step 2:** 迁移调用点;build 无新增 warning
+- [x] **Step 3:** `swift test` 全绿
+- [x] **Step 4:** Commit: `feat(ext): 扩展入口改为初始化器,create()/builder 转 deprecated`
 
 ---
 
@@ -590,9 +590,9 @@ final class DeprecationShimsTests: XCTestCase {
 
 (Deprecated 调用在测试里会产生 build warning——属预期,不消音;在计划头部说明。)
 
-- [ ] **Step 1:** 迁移全部测试到新 API(注意:spec 测试驱动文件不动语义只换调用形式)
-- [ ] **Step 2:** 新增 DeprecationShimsTests;`swift test` 全绿
-- [ ] **Step 3:** Commit: `test: 测试迁移到新 API,新增 deprecation shim 锁定测试`
+- [x] **Step 1:** 迁移全部测试到新 API(注意:spec 测试驱动文件不动语义只换调用形式)
+- [x] **Step 2:** 新增 DeprecationShimsTests;`swift test` 全绿
+- [x] **Step 3:** Commit: `test: 测试迁移到新 API,新增 deprecation shim 锁定测试`
 
 ---
 
@@ -603,11 +603,11 @@ final class DeprecationShimsTests: XCTestCase {
 - Modify: `Architecture.md`(示例代码改新 API)、各扩展文件头注释中的示例
 - Modify: `docs/superpowers/specs/2026-08-27-swift-idiomatic-api-design.md` 状态行(若有偏差回填)
 
-- [ ] **Step 1:** Demo/CocoaPodsTests 迁移;`swift build` 全包无 warning(Task 6 的 3 处 trampoline + DeprecationShimsTests 的预期 warning 除外)
-- [ ] **Step 2:** `swift test` 全绿
-- [ ] **Step 3:** iOS 模拟器 `xcodebuild test ... -only-testing:CommonMarkUITests` 全绿(UI 层引用了 core API,需验证)
-- [ ] **Step 4:** Architecture.md 示例更新
-- [ ] **Step 5:** Commit: `docs+chore: demo/文档迁移到新 API`
+- [x] **Step 1:** Demo/CocoaPodsTests 迁移;`swift build` 全包无 warning(Task 6 的 3 处 trampoline + DeprecationShimsTests 的预期 warning 除外)
+- [x] **Step 2:** `swift test` 全绿
+- [x] **Step 3:** iOS 模拟器 `xcodebuild test ... -only-testing:CommonMarkUITests` 全绿(UI 层引用了 core API,需验证)
+- [x] **Step 4:** Architecture.md 示例更新
+- [x] **Step 5:** Commit: `docs+chore: demo/文档迁移到新 API`
 
 ---
 

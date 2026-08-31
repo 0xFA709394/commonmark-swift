@@ -4,7 +4,7 @@ import CommonMark
 
 /// Extension for automatically turning plain URLs and email addresses into links.
 ///
-/// Create it with `create()` and then configure it on the builders.
+/// Create it with `AutolinkExtension(linkTypes:)` and then configure it on the parser.
 ///
 /// The parsed links are turned into normal `Link` nodes.
 ///
@@ -14,16 +14,21 @@ public final class AutolinkExtension: ParserExtension {
 
     private let linkTypes: Set<AutolinkType>
 
-    private init(_ builder: Builder) {
-        self.linkTypes = builder.linkTypes
+    /// - Parameter linkTypes: the link types that should be converted. By default, all
+    ///   `AutolinkType`s are converted. Must not be empty.
+    public init(linkTypes: Set<AutolinkType> = Set(AutolinkType.allCases)) {
+        precondition(!linkTypes.isEmpty, "linkTypes must not be empty")
+        self.linkTypes = linkTypes
     }
 
     /// the extension with default options
+    @available(*, deprecated, message: "use AutolinkExtension(linkTypes:)")
     public static func create() -> any Extension {
-        builder().build()
+        AutolinkExtension()
     }
 
     /// a builder to configure the behavior of the extension.
+    @available(*, deprecated, message: "use AutolinkExtension(linkTypes:)")
     public static func builder() -> Builder {
         Builder()
     }
@@ -32,6 +37,7 @@ public final class AutolinkExtension: ParserExtension {
         parserBuilder._appendPostProcessor(AutolinkPostProcessor(linkTypes))
     }
 
+    @available(*, deprecated, message: "use AutolinkExtension(linkTypes:)")
     public final class Builder {
 
         var linkTypes: Set<AutolinkType> = Set(AutolinkType.allCases)
@@ -56,7 +62,7 @@ public final class AutolinkExtension: ParserExtension {
 
         /// - Returns: a configured extension
         public func build() -> any Extension {
-            AutolinkExtension(self)
+            AutolinkExtension(linkTypes: linkTypes)
         }
     }
 }

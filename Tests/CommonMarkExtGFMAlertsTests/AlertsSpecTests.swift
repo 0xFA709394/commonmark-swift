@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-gfm-alerts/.../AlertsSpecTest.java
 final class AlertsSpecTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [AlertsExtension.create()]
+    private static let extensions: [any Extension] = [AlertsExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     // Use softbreak("<br>") to match GitHub's rendering for easier comparison with GitHub API
     // output.

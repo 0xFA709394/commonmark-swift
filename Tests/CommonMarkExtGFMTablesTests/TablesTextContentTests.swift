@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-gfm-tables/.../TablesTextContentTest.java
 final class TablesTextContentTests: XCTestCase {
 
-    private static let extensions: [any Extension] = [TablesExtension.create()]
+    private static let extensions: [any Extension] = [TablesExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let compactRenderer = TextContentRenderer.builder().extensions(extensions).build()
     private static let separateRenderer =

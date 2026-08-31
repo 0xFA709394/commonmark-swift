@@ -9,7 +9,7 @@ import CommonMarkTestUtil
 /// IllegalArgumentException;Swift 版为 preconditionFailure(不可捕获),不移植。
 final class AlertsTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [AlertsExtension.create()]
+    private static let extensions: [any Extension] = [AlertsExtension()]
     private static let parser =
         Parser.builder()
         .extensions(extensions)
@@ -18,7 +18,7 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
     private static let htmlRenderer = HtmlRenderer.builder().extensions(extensions).build()
 
     private static let extensionsCustomTitles: [any Extension] = [
-        AlertsExtension.builder().allowCustomTitles(true).build()
+        AlertsExtension(allowsCustomTitles: true)
     ]
     private static let parserCustomTitles =
         Parser.builder()
@@ -39,7 +39,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
     // Custom types
 
     func testCustomType() {
-        let ext = AlertsExtension.builder().addCustomType("INFO", "Information").build()
+        let ext = AlertsExtension(
+            allowedTypes: AlertsExtension.standardTypes.merging(["INFO": "Information"]) { _, new in new })
 
         let parser = Parser.builder().extensions([ext]).build()
         let renderer = HtmlRenderer.builder().extensions([ext]).build()
@@ -56,12 +57,12 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
     }
 
     func testMultipleCustomTypes() {
-        let ext =
-            AlertsExtension.builder()
-            .addCustomType("INFO", "Information")
-            .addCustomType("SUCCESS", "Success!")
-            .addCustomType("DANGER", "Danger!")
-            .build()
+        let ext = AlertsExtension(
+            allowedTypes: AlertsExtension.standardTypes.merging([
+                "INFO": "Information",
+                "SUCCESS": "Success!",
+                "DANGER": "Danger!",
+            ]) { _, new in new })
 
         let parser = Parser.builder().extensions([ext]).build()
         let renderer = HtmlRenderer.builder().extensions([ext]).build()
@@ -96,7 +97,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
     }
 
     func testStandardTypesWithCustomConfigured() {
-        let ext = AlertsExtension.builder().addCustomType("INFO", "Information").build()
+        let ext = AlertsExtension(
+            allowedTypes: AlertsExtension.standardTypes.merging(["INFO": "Information"]) { _, new in new })
 
         let parser = Parser.builder().extensions([ext]).build()
         let renderer = HtmlRenderer.builder().extensions([ext]).build()
@@ -114,7 +116,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
     }
 
     func testOverrideStandardTypeTitle() {
-        let ext = AlertsExtension.builder().addCustomType("NOTE", "Nota").build()
+        let ext = AlertsExtension(
+            allowedTypes: AlertsExtension.standardTypes.merging(["NOTE": "Nota"]) { _, new in new })
 
         let parser = Parser.builder().extensions([ext]).build()
         let renderer = HtmlRenderer.builder().extensions([ext]).build()
@@ -135,11 +138,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
 
     func testOverwriteStandardTypes() {
         let allowedTypes = ["IMPORTANT": "Important"]
-        let ext =
-            AlertsExtension.builder()
-            .setAllowedTypes(allowedTypes)
-            .addCustomType("BUG", "Known Bug")
-            .build()
+        let ext = AlertsExtension(
+            allowedTypes: allowedTypes.merging(["BUG": "Known Bug"]) { _, new in new })
         let parser = Parser.builder().extensions([ext]).build()
         let renderer = HtmlRenderer.builder().extensions([ext]).build()
 
@@ -453,7 +453,7 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
     }
 
     func testNestedAlerts() {
-        let ext = AlertsExtension.builder().allowNestedAlerts(true).build()
+        let ext = AlertsExtension(allowsNestedAlerts: true)
         let parser = Parser.builder().extensions([ext]).build()
         let renderer = HtmlRenderer.builder().extensions([ext]).build()
 
@@ -514,7 +514,7 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let document = Document()
         document.appendChild(alert)
 
-        let ext = AlertsExtension.create()
+        let ext = AlertsExtension()
         let renderer = HtmlRenderer.builder().extensions([ext]).build()
         XCTAssertEqual(
             renderer.render(document),
@@ -536,7 +536,7 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let document = Document()
         document.appendChild(alert)
 
-        let ext = AlertsExtension.create()
+        let ext = AlertsExtension()
         let renderer = TextContentRenderer.builder().extensions([ext]).build()
         XCTAssertEqual(renderer.render(document), "CUSTOM\nBody text")
     }
@@ -552,7 +552,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
     }
 
     func testCustomTypeParsedAsAlertNode() {
-        let ext = AlertsExtension.builder().addCustomType("INFO", "Information").build()
+        let ext = AlertsExtension(
+            allowedTypes: AlertsExtension.standardTypes.merging(["INFO": "Information"]) { _, new in new })
         let parser = Parser.builder().extensions([ext]).build()
 
         let document = parser.parse("> [!INFO]\n> Custom alert")

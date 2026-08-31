@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-gfm-strikethrough/src/test/java/.../StrikethroughTest.java
 final class StrikethroughTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [StrikethroughExtension.create()]
+    private static let extensions: [any Extension] = [StrikethroughExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let htmlRenderer = HtmlRenderer.builder().extensions(extensions).build()
     private static let contentRenderer = TextContentRenderer.builder().extensions(extensions).build()
@@ -72,7 +72,7 @@ final class StrikethroughTests: XCTestCase, RenderingTestCase {
     func testRequireTwoTildesOption() {
         let parser =
             Parser.builder()
-            .extensions([StrikethroughExtension.builder().requireTwoTildes(true).build()])
+            .extensions([StrikethroughExtension(requiresTwoTildes: true)])
             .customDelimiterProcessor(SubscriptDelimiterProcessor())
             .build()
 

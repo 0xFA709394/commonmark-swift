@@ -6,12 +6,12 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-autolink/src/test/java/org/commonmark/ext/autolink/AutolinkTest.java
 final class AutolinkTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [AutolinkExtension.create()]
+    private static let extensions: [any Extension] = [AutolinkExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
 
     private static let noWwwExtensions: [any Extension] = [
-        AutolinkExtension.builder().linkTypes(.url, .email).build()
+        AutolinkExtension(linkTypes: [.url, .email])
     ]
     private static let noWwwParser = Parser.builder().extensions(noWwwExtensions).build()
     private static let noWwwRenderer = HtmlRenderer.builder().extensions(noWwwExtensions).build()

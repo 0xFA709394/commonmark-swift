@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-ins/src/test/java/org/commonmark/ext/ins/InsTest.java
 final class InsTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [InsExtension.create()]
+    private static let extensions: [any Extension] = [InsExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
     private static let contentRenderer = TextContentRenderer.builder().extensions(extensions).build()

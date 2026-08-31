@@ -5,7 +5,7 @@ import CommonMarkExtFootnotes
 /// 移植自 commonmark-ext-footnotes/src/test/java/org/commonmark/ext/footnotes/FootnotesTest.java
 final class FootnotesTests: XCTestCase {
 
-    private static let extensions: [any Extension] = [FootnotesExtension.create()]
+    private static let extensions: [any Extension] = [FootnotesExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
 
     func testDefBlockStart() {
@@ -250,7 +250,7 @@ final class FootnotesTests: XCTestCase {
     }
 
     func testInlineFootnote() {
-        let ext = FootnotesExtension.builder().inlineFootnotes(true).build()
+        let ext = FootnotesExtension(inlineFootnotes: true)
         let parser = Parser.builder().extensions([ext]).build()
 
         do {

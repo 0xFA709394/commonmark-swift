@@ -19,8 +19,8 @@ import CommonMark
 /// label). The footnote reference is a link to the footnote, and from the footnote there is a
 /// link back to the reference (or multiple).
 ///
-/// There is also optional support for inline footnotes, use `builder()` and then set
-/// `Builder.inlineFootnotes`.
+/// There is also optional support for inline footnotes: create the extension with
+/// `FootnotesExtension(inlineFootnotes: true)`.
 ///
 /// See [GitHub docs for footnotes](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes)
 ///
@@ -31,15 +31,19 @@ public final class FootnotesExtension: ParserExtension, HtmlRendererExtension,
 
     private let inlineFootnotes: Bool
 
-    private init(_ inlineFootnotes: Bool) {
+    /// - Parameter inlineFootnotes: Enable support for inline footnotes without definitions,
+    ///   e.g. `Some text^[this is an inline footnote]`. Default is `false`.
+    public init(inlineFootnotes: Bool = false) {
         self.inlineFootnotes = inlineFootnotes
     }
 
     /// The extension with the default configuration (no support for inline footnotes).
+    @available(*, deprecated, message: "use FootnotesExtension(inlineFootnotes:)")
     public static func create() -> any Extension {
-        builder().build()
+        FootnotesExtension()
     }
 
+    @available(*, deprecated, message: "use FootnotesExtension(inlineFootnotes:)")
     public static func builder() -> Builder {
         Builder()
     }
@@ -60,6 +64,7 @@ public final class FootnotesExtension: ParserExtension, HtmlRendererExtension,
         rendererBuilder._appendNodeRendererFactory(MarkdownFactoryImpl())
     }
 
+    @available(*, deprecated, message: "use FootnotesExtension(inlineFootnotes:)")
     public final class Builder {
 
         var inlineFootnotes = false
@@ -76,7 +81,7 @@ public final class FootnotesExtension: ParserExtension, HtmlRendererExtension,
         }
 
         public func build() -> FootnotesExtension {
-            FootnotesExtension(inlineFootnotes)
+            FootnotesExtension(inlineFootnotes: inlineFootnotes)
         }
     }
 }

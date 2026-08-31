@@ -5,7 +5,7 @@ import CommonMarkExtGFMTables
 /// 移植自 commonmark-ext-gfm-tables/.../TableMarkdownRendererTest.java
 final class TableMarkdownRendererTests: XCTestCase {
 
-    private static let extensions: [any Extension] = [TablesExtension.create()]
+    private static let extensions: [any Extension] = [TablesExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = MarkdownRenderer.builder().extensions(extensions).build()
 

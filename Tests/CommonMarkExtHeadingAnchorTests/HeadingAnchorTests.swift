@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-heading-anchor/.../HeadingAnchorTest.java
 final class HeadingAnchorTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [HeadingAnchorExtension.create()]
+    private static let extensions: [any Extension] = [HeadingAnchorExtension()]
     private static let parser = Parser.builder().build()
     private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
 

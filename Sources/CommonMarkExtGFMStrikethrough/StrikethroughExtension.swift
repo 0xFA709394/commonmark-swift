@@ -7,15 +7,16 @@ import CommonMark
 /// Example input: `~foo~ or ~~bar~~`
 /// Example output (HTML): `<del>foo</del> or <del>bar</del>`
 ///
-/// Create the extension with `StrikethroughExtension.create()` and then add it to the parser
-/// and renderer builders (`Parser.Builder.extensions`, `HtmlRenderer.Builder.extensions`).
+/// Create the extension with `StrikethroughExtension(requiresTwoTildes:)` and then add it to
+/// the parser and renderer configurations (`Parser.Configuration.extensions`,
+/// `HtmlRenderer.Configuration.extensions`).
 ///
 /// The parsed strikethrough text regions are turned into `Strikethrough` nodes.
 ///
 /// If you have another extension that only uses a single tilde (`~`) syntax, you will have to
 /// configure this `StrikethroughExtension` to only accept the double tilde syntax, like this:
 ///
-///     StrikethroughExtension.builder().requireTwoTildes(true).build()
+///     StrikethroughExtension(requiresTwoTildes: true)
 ///
 /// If you don't do that, there's a conflict between the two extensions and you will get a
 /// precondition failure when constructing the parser.
@@ -27,16 +28,21 @@ public final class StrikethroughExtension: ParserExtension, HtmlRendererExtensio
 
     private let requireTwoTildes: Bool
 
-    private init(_ builder: Builder) {
-        self.requireTwoTildes = builder.requireTwoTildes
+    /// - Parameter requiresTwoTildes: Whether two tilde characters (`~~`) are required for
+    ///   strikethrough or whether one is also enough. Default is `false`; both a single
+    ///   tilde and two tildes can be used for strikethrough.
+    public init(requiresTwoTildes: Bool = false) {
+        self.requireTwoTildes = requiresTwoTildes
     }
 
     /// the extension with default options
+    @available(*, deprecated, message: "use StrikethroughExtension(requiresTwoTildes:)")
     public static func create() -> any Extension {
-        builder().build()
+        StrikethroughExtension()
     }
 
     /// a builder to configure the behavior of the extension
+    @available(*, deprecated, message: "use StrikethroughExtension(requiresTwoTildes:)")
     public static func builder() -> Builder {
         Builder()
     }
@@ -57,6 +63,7 @@ public final class StrikethroughExtension: ParserExtension, HtmlRendererExtensio
         rendererBuilder._appendNodeRendererFactory(MarkdownNodeRendererFactoryImpl())
     }
 
+    @available(*, deprecated, message: "use StrikethroughExtension(requiresTwoTildes:)")
     public final class Builder {
 
         var requireTwoTildes = false
@@ -74,7 +81,7 @@ public final class StrikethroughExtension: ParserExtension, HtmlRendererExtensio
 
         /// - Returns: a configured extension
         public func build() -> any Extension {
-            StrikethroughExtension(self)
+            StrikethroughExtension(requiresTwoTildes: requireTwoTildes)
         }
     }
 }

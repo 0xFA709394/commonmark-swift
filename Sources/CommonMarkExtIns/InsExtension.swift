@@ -4,7 +4,7 @@ import CommonMark
 
 /// Extension for ins using `++`.
 ///
-/// Create it with `InsExtension.create()` and then configure it on the builders.
+/// Create it with `InsExtension()` and then configure it on the parser and renderer.
 /// The parsed ins text regions are turned into `Ins` nodes.
 ///
 /// 移植自 org.commonmark.ext.ins.InsExtension
@@ -12,8 +12,9 @@ public final class InsExtension: ParserExtension, HtmlRendererExtension,
     TextContentRendererExtension, MarkdownRendererExtension
 {
 
-    private init() {}
+    public init() {}
 
+    @available(*, deprecated, message: "use InsExtension()")
     public static func create() -> any Extension {
         InsExtension()
     }

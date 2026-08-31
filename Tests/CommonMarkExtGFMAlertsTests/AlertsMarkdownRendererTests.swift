@@ -5,12 +5,12 @@ import CommonMarkExtGFMAlerts
 /// 移植自 commonmark-ext-gfm-alerts/.../AlertsMarkdownRendererTest.java
 final class AlertsMarkdownRendererTests: XCTestCase {
 
-    private static let extensions: [any Extension] = [AlertsExtension.create()]
+    private static let extensions: [any Extension] = [AlertsExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = MarkdownRenderer.builder().extensions(extensions).build()
 
     private static let extensionsCustomTitles: [any Extension] = [
-        AlertsExtension.builder().allowCustomTitles(true).build()
+        AlertsExtension(allowsCustomTitles: true)
     ]
     private static let parserCustomTitles = Parser.builder().extensions(extensionsCustomTitles).build()
     private static let rendererCustomTitles = MarkdownRenderer.builder().extensions(extensionsCustomTitles).build()
@@ -47,7 +47,8 @@ final class AlertsMarkdownRendererTests: XCTestCase {
     }
 
     func testCustomTypeRoundTrip() {
-        let ext = AlertsExtension.builder().addCustomType("INFO", "Information").build()
+        let ext = AlertsExtension(
+            allowedTypes: AlertsExtension.standardTypes.merging(["INFO": "Information"]) { _, new in new })
 
         let parser = Parser.builder().extensions([ext]).build()
         let renderer = MarkdownRenderer.builder().extensions([ext]).build()

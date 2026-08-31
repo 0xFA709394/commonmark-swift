@@ -228,13 +228,13 @@ final class CMKCoreTextRegressionTests: XCTestCase {
 
   /// 空列表项(无子块)也要为 marker 行收尾,否则 marker 与下一个块粘连在同一行。
   func testEmptyListItemMarkerGetsOwnLine() {
-    let doc = Parser.builder().build().parse("- \n\nnext\n")
+    let doc = Parser().parse("- \n\nnext\n")
     let rendered = AttributedStringRenderer(style: MarkdownStyle()).render(doc)
     XCTAssertEqual(rendered.string, "• \nnext")
   }
 
   func testMiddleEmptyListItemKeepsLineBreaks() {
-    let doc = Parser.builder().build().parse("- a\n- \n- b\n")
+    let doc = Parser().parse("- a\n- \n- b\n")
     let rendered = AttributedStringRenderer(style: MarkdownStyle()).render(doc)
     XCTAssertEqual(rendered.string, "• a\n• \n• b")
   }
@@ -243,7 +243,7 @@ final class CMKCoreTextRegressionTests: XCTestCase {
   func testHeadingFontLookupClampsToAvailableFonts() {
     let style = MarkdownStyle()
     style.headingFonts = [style.bodyFont]
-    let doc = Parser.builder().build().parse("## Hi\n")
+    let doc = Parser().parse("## Hi\n")
     let rendered = AttributedStringRenderer(style: style).render(doc)
     XCTAssertEqual(rendered.string, "Hi")
   }

@@ -7,276 +7,276 @@ import XCTest
 /// parseReader 未移植,仅保留 parse(String) 路径。
 final class SourceSpansTests: XCTestCase {
 
-    private static let parser = Parser.builder().includeSourceSpans(.blocks).build()
-    private static let inlinesParser = Parser.builder().includeSourceSpans(.blocksAndInlines).build()
+    private static let parser = Parser { $0.includeSourceSpans = .blocks }
+    private static let inlinesParser = Parser { $0.includeSourceSpans = .blocksAndInlines }
 
     func testParagraph() {
-        assertSpans("foo\n", Paragraph.self, SourceSpan.of(0, 0, 0, 3))
+        assertSpans("foo\n", Paragraph.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3))
         assertSpans(
             "foo\nbar\n",
             Paragraph.self,
-            SourceSpan.of(0, 0, 0, 3),
-            SourceSpan.of(1, 0, 4, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 4, length: 3))
         assertSpans(
             "  foo\n  bar\n",
             Paragraph.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 5))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 5))
         assertSpans(
             "> foo\n> bar\n",
             Paragraph.self,
-            SourceSpan.of(0, 2, 2, 3),
-            SourceSpan.of(1, 2, 8, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 8, length: 3))
         assertSpans(
             "* foo\n  bar\n",
             Paragraph.self,
-            SourceSpan.of(0, 2, 2, 3),
-            SourceSpan.of(1, 2, 8, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 8, length: 3))
         assertSpans(
             "* foo\nbar\n",
             Paragraph.self,
-            SourceSpan.of(0, 2, 2, 3),
-            SourceSpan.of(1, 0, 6, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 3))
     }
 
     func testThematicBreak() {
-        assertSpans("---\n", ThematicBreak.self, SourceSpan.of(0, 0, 0, 3))
-        assertSpans("  ---\n", ThematicBreak.self, SourceSpan.of(0, 0, 0, 5))
-        assertSpans("> ---\n", ThematicBreak.self, SourceSpan.of(0, 2, 2, 3))
+        assertSpans("---\n", ThematicBreak.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3))
+        assertSpans("  ---\n", ThematicBreak.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
+        assertSpans("> ---\n", ThematicBreak.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3))
     }
 
     func testAtxHeading() {
-        assertSpans("# foo", Heading.self, SourceSpan.of(0, 0, 0, 5))
-        assertSpans(" # foo", Heading.self, SourceSpan.of(0, 0, 0, 6))
-        assertSpans("## foo ##", Heading.self, SourceSpan.of(0, 0, 0, 9))
-        assertSpans("> # foo", Heading.self, SourceSpan.of(0, 2, 2, 5))
+        assertSpans("# foo", Heading.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
+        assertSpans(" # foo", Heading.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 6))
+        assertSpans("## foo ##", Heading.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 9))
+        assertSpans("> # foo", Heading.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 5))
     }
 
     func testSetextHeading() {
         assertSpans(
-            "foo\n===\n", Heading.self, SourceSpan.of(0, 0, 0, 3), SourceSpan.of(1, 0, 4, 3))
+            "foo\n===\n", Heading.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 4, length: 3))
         assertSpans(
             "foo\nbar\n====\n",
             Heading.self,
-            SourceSpan.of(0, 0, 0, 3),
-            SourceSpan.of(1, 0, 4, 3),
-            SourceSpan.of(2, 0, 8, 4))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 4, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 8, length: 4))
         assertSpans(
             "  foo\n  ===\n",
             Heading.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 5))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 5))
         assertSpans(
             "> foo\n> ===\n",
             Heading.self,
-            SourceSpan.of(0, 2, 2, 3),
-            SourceSpan.of(1, 2, 8, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 8, length: 3))
     }
 
     func testIndentedCodeBlock() {
-        assertSpans("    foo\n", IndentedCodeBlock.self, SourceSpan.of(0, 0, 0, 7))
-        assertSpans("     foo\n", IndentedCodeBlock.self, SourceSpan.of(0, 0, 0, 8))
-        assertSpans("\tfoo\n", IndentedCodeBlock.self, SourceSpan.of(0, 0, 0, 4))
-        assertSpans(" \tfoo\n", IndentedCodeBlock.self, SourceSpan.of(0, 0, 0, 5))
-        assertSpans("  \tfoo\n", IndentedCodeBlock.self, SourceSpan.of(0, 0, 0, 6))
-        assertSpans("   \tfoo\n", IndentedCodeBlock.self, SourceSpan.of(0, 0, 0, 7))
-        assertSpans("    \tfoo\n", IndentedCodeBlock.self, SourceSpan.of(0, 0, 0, 8))
-        assertSpans("    \t foo\n", IndentedCodeBlock.self, SourceSpan.of(0, 0, 0, 9))
-        assertSpans("\t foo\n", IndentedCodeBlock.self, SourceSpan.of(0, 0, 0, 5))
-        assertSpans("\t  foo\n", IndentedCodeBlock.self, SourceSpan.of(0, 0, 0, 6))
+        assertSpans("    foo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7))
+        assertSpans("     foo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 8))
+        assertSpans("\tfoo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 4))
+        assertSpans(" \tfoo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
+        assertSpans("  \tfoo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 6))
+        assertSpans("   \tfoo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7))
+        assertSpans("    \tfoo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 8))
+        assertSpans("    \t foo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 9))
+        assertSpans("\t foo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
+        assertSpans("\t  foo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 6))
         assertSpans(
             "    foo\n     bar\n",
             IndentedCodeBlock.self,
-            SourceSpan.of(0, 0, 0, 7),
-            SourceSpan.of(1, 0, 8, 8))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 8, length: 8))
         assertSpans(
             "    foo\n\tbar\n",
             IndentedCodeBlock.self,
-            SourceSpan.of(0, 0, 0, 7),
-            SourceSpan.of(1, 0, 8, 4))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 8, length: 4))
         assertSpans(
             "    foo\n    \n     \n",
             IndentedCodeBlock.self,
-            SourceSpan.of(0, 0, 0, 7),
-            SourceSpan.of(1, 0, 8, 4),
-            SourceSpan.of(2, 0, 13, 5))
-        assertSpans(">     foo\n", IndentedCodeBlock.self, SourceSpan.of(0, 2, 2, 7))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 8, length: 4),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 13, length: 5))
+        assertSpans(">     foo\n", IndentedCodeBlock.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 7))
     }
 
     func testFencedCodeBlock() {
         assertSpans(
             "```\nfoo\n```\n",
             FencedCodeBlock.self,
-            SourceSpan.of(0, 0, 0, 3),
-            SourceSpan.of(1, 0, 4, 3),
-            SourceSpan.of(2, 0, 8, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 4, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 8, length: 3))
         assertSpans(
             "```\n foo\n```\n",
             FencedCodeBlock.self,
-            SourceSpan.of(0, 0, 0, 3),
-            SourceSpan.of(1, 0, 4, 4),
-            SourceSpan.of(2, 0, 9, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 4, length: 4),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 9, length: 3))
         assertSpans(
             "```\nfoo\nbar\n```\n",
             FencedCodeBlock.self,
-            SourceSpan.of(0, 0, 0, 3),
-            SourceSpan.of(1, 0, 4, 3),
-            SourceSpan.of(2, 0, 8, 3),
-            SourceSpan.of(3, 0, 12, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 4, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 8, length: 3),
+            SourceSpan(lineIndex: 3, columnIndex: 0, inputIndex: 12, length: 3))
         assertSpans(
             "   ```\n   foo\n   ```\n",
             FencedCodeBlock.self,
-            SourceSpan.of(0, 0, 0, 6),
-            SourceSpan.of(1, 0, 7, 6),
-            SourceSpan.of(2, 0, 14, 6))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 6),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 7, length: 6),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 14, length: 6))
         assertSpans(
             " ```\n foo\nfoo\n```\n",
             FencedCodeBlock.self,
-            SourceSpan.of(0, 0, 0, 4),
-            SourceSpan.of(1, 0, 5, 4),
-            SourceSpan.of(2, 0, 10, 3),
-            SourceSpan.of(3, 0, 14, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 4),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 5, length: 4),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 10, length: 3),
+            SourceSpan(lineIndex: 3, columnIndex: 0, inputIndex: 14, length: 3))
         assertSpans(
             "```info\nfoo\n```\n",
             FencedCodeBlock.self,
-            SourceSpan.of(0, 0, 0, 7),
-            SourceSpan.of(1, 0, 8, 3),
-            SourceSpan.of(2, 0, 12, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 8, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 12, length: 3))
         assertSpans(
             "* ```\n  foo\n  ```\n",
             FencedCodeBlock.self,
-            SourceSpan.of(0, 2, 2, 3),
-            SourceSpan.of(1, 2, 8, 3),
-            SourceSpan.of(2, 2, 14, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 8, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 2, inputIndex: 14, length: 3))
         assertSpans(
             "> ```\n> foo\n> ```\n",
             FencedCodeBlock.self,
-            SourceSpan.of(0, 2, 2, 3),
-            SourceSpan.of(1, 2, 8, 3),
-            SourceSpan.of(2, 2, 14, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 8, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 2, inputIndex: 14, length: 3))
 
         let document = Self.parser.parse("```\nfoo\n```\nbar\n")
         let paragraph = document.lastChild as! Paragraph
-        XCTAssertEqual(paragraph.sourceSpans, [SourceSpan.of(3, 0, 12, 3)])
+        XCTAssertEqual(paragraph.sourceSpans, [SourceSpan(lineIndex: 3, columnIndex: 0, inputIndex: 12, length: 3)])
     }
 
     func testHtmlBlock() {
-        assertSpans("<div>\n", HtmlBlock.self, SourceSpan.of(0, 0, 0, 5))
+        assertSpans("<div>\n", HtmlBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
         assertSpans(
             " <div>\n foo\n </div>\n",
             HtmlBlock.self,
-            SourceSpan.of(0, 0, 0, 6),
-            SourceSpan.of(1, 0, 7, 4),
-            SourceSpan.of(2, 0, 12, 7))
-        assertSpans("* <div>\n", HtmlBlock.self, SourceSpan.of(0, 2, 2, 5))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 6),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 7, length: 4),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 12, length: 7))
+        assertSpans("* <div>\n", HtmlBlock.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 5))
     }
 
     func testBlockQuote() {
-        assertSpans(">foo\n", BlockQuote.self, SourceSpan.of(0, 0, 0, 4))
-        assertSpans("> foo\n", BlockQuote.self, SourceSpan.of(0, 0, 0, 5))
-        assertSpans(">  foo\n", BlockQuote.self, SourceSpan.of(0, 0, 0, 6))
-        assertSpans(" > foo\n", BlockQuote.self, SourceSpan.of(0, 0, 0, 6))
+        assertSpans(">foo\n", BlockQuote.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 4))
+        assertSpans("> foo\n", BlockQuote.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
+        assertSpans(">  foo\n", BlockQuote.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 6))
+        assertSpans(" > foo\n", BlockQuote.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 6))
         assertSpans(
             "   > foo\n  > bar\n",
             BlockQuote.self,
-            SourceSpan.of(0, 0, 0, 8),
-            SourceSpan.of(1, 0, 9, 7))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 8),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 9, length: 7))
         // Lazy continuations
         assertSpans(
             "> foo\nbar\n",
             BlockQuote.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 3))
         assertSpans(
             "> foo\nbar\n> baz\n",
             BlockQuote.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 3),
-            SourceSpan.of(2, 0, 10, 5))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 10, length: 5))
         assertSpans(
             "> > foo\nbar\n",
             BlockQuote.self,
-            SourceSpan.of(0, 0, 0, 7),
-            SourceSpan.of(1, 0, 8, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 8, length: 3))
     }
 
     func testListBlock() {
-        assertSpans("* foo\n", ListBlock.self, SourceSpan.of(0, 0, 0, 5))
+        assertSpans("* foo\n", ListBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
         assertSpans(
             "* foo\n  bar\n",
             ListBlock.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 5))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 5))
         assertSpans(
             "* foo\n* bar\n",
             ListBlock.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 5))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 5))
         assertSpans(
             "* foo\n  # bar\n",
             ListBlock.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 7))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 7))
         assertSpans(
             "* foo\n  * bar\n",
             ListBlock.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 7))
-        assertSpans("* foo\n> bar\n", ListBlock.self, SourceSpan.of(0, 0, 0, 5))
-        assertSpans("> * foo\n", ListBlock.self, SourceSpan.of(0, 2, 2, 5))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 7))
+        assertSpans("* foo\n> bar\n", ListBlock.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
+        assertSpans("> * foo\n", ListBlock.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 5))
 
         // Lazy continuations
         assertSpans(
             "* foo\nbar\nbaz",
             ListBlock.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 3),
-            SourceSpan.of(2, 0, 10, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 10, length: 3))
         assertSpans(
             "* foo\nbar\n* baz",
             ListBlock.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 3),
-            SourceSpan.of(2, 0, 10, 5))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 10, length: 5))
         assertSpans(
             "* foo\n  * bar\nbaz",
             ListBlock.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 7),
-            SourceSpan.of(2, 0, 14, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 7),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 14, length: 3))
 
         let document = Self.parser.parse("* foo\n  * bar\n")
         let listBlock = document.firstChild!.firstChild!.lastChild as! ListBlock
-        XCTAssertEqual(listBlock.sourceSpans, [SourceSpan.of(1, 2, 8, 5)])
+        XCTAssertEqual(listBlock.sourceSpans, [SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 8, length: 5)])
     }
 
     func testListItem() {
-        assertSpans("* foo\n", ListItem.self, SourceSpan.of(0, 0, 0, 5))
-        assertSpans(" * foo\n", ListItem.self, SourceSpan.of(0, 0, 0, 6))
-        assertSpans("  * foo\n", ListItem.self, SourceSpan.of(0, 0, 0, 7))
-        assertSpans("   * foo\n", ListItem.self, SourceSpan.of(0, 0, 0, 8))
+        assertSpans("* foo\n", ListItem.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
+        assertSpans(" * foo\n", ListItem.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 6))
+        assertSpans("  * foo\n", ListItem.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7))
+        assertSpans("   * foo\n", ListItem.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 8))
         assertSpans(
-            "*\n  foo\n", ListItem.self, SourceSpan.of(0, 0, 0, 1), SourceSpan.of(1, 0, 2, 5))
+            "*\n  foo\n", ListItem.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 1), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 2, length: 5))
         assertSpans(
             "*\n  foo\n  bar\n",
             ListItem.self,
-            SourceSpan.of(0, 0, 0, 1),
-            SourceSpan.of(1, 0, 2, 5),
-            SourceSpan.of(2, 0, 8, 5))
-        assertSpans("> * foo\n", ListItem.self, SourceSpan.of(0, 2, 2, 5))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 1),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 2, length: 5),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 8, length: 5))
+        assertSpans("> * foo\n", ListItem.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 5))
 
         // Lazy continuations
         assertSpans(
             "* foo\nbar\n",
             ListItem.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 3))
         assertSpans(
             "* foo\nbar\nbaz\n",
             ListItem.self,
-            SourceSpan.of(0, 0, 0, 5),
-            SourceSpan.of(1, 0, 6, 3),
-            SourceSpan.of(2, 0, 10, 3))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 6, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 10, length: 3))
     }
 
     func testLinkReferenceDefinition() {
@@ -285,34 +285,34 @@ final class SourceSpansTests: XCTestCase {
         let document = Self.parser.parse("[foo]: /url\ntext\n")
 
         let linkReferenceDefinition = document.firstChild as! LinkReferenceDefinition
-        XCTAssertEqual(linkReferenceDefinition.sourceSpans, [SourceSpan.of(0, 0, 0, 11)])
+        XCTAssertEqual(linkReferenceDefinition.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 11)])
 
         let paragraph = document.lastChild as! Paragraph
-        XCTAssertEqual(paragraph.sourceSpans, [SourceSpan.of(1, 0, 12, 4)])
+        XCTAssertEqual(paragraph.sourceSpans, [SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 12, length: 4)])
     }
 
     func testLinkReferenceDefinitionMultiple() {
         let doc = Self.parser.parse("[foo]: /foo\n[bar]: /bar\n")
         let def1 = doc.firstChild as! LinkReferenceDefinition
         let def2 = doc.lastChild as! LinkReferenceDefinition
-        XCTAssertEqual(def1.sourceSpans, [SourceSpan.of(0, 0, 0, 11)])
-        XCTAssertEqual(def2.sourceSpans, [SourceSpan.of(1, 0, 12, 11)])
+        XCTAssertEqual(def1.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 11)])
+        XCTAssertEqual(def2.sourceSpans, [SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 12, length: 11)])
     }
 
     func testLinkReferenceDefinitionWithTitle() {
         let doc = Self.parser.parse("[1]: #not-code \"Text\"\n[foo]: /foo\n")
         let def1 = doc.firstChild as! LinkReferenceDefinition
         let def2 = doc.lastChild as! LinkReferenceDefinition
-        XCTAssertEqual(def1.sourceSpans, [SourceSpan.of(0, 0, 0, 21)])
-        XCTAssertEqual(def2.sourceSpans, [SourceSpan.of(1, 0, 22, 11)])
+        XCTAssertEqual(def1.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 21)])
+        XCTAssertEqual(def2.sourceSpans, [SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 22, length: 11)])
     }
 
     func testLinkReferenceDefinitionWithTitleInvalid() {
         let doc = Self.parser.parse("[foo]: /url\n\"title\" ok\n")
         let def: LinkReferenceDefinition = Nodes.find(doc, LinkReferenceDefinition.self)
         let paragraph: Paragraph = Nodes.find(doc, Paragraph.self)
-        XCTAssertEqual(def.sourceSpans, [SourceSpan.of(0, 0, 0, 11)])
-        XCTAssertEqual(paragraph.sourceSpans, [SourceSpan.of(1, 0, 12, 10)])
+        XCTAssertEqual(def.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 11)])
+        XCTAssertEqual(paragraph.sourceSpans, [SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 12, length: 10)])
     }
 
     func testLinkReferenceDefinitionHeading() {
@@ -321,12 +321,12 @@ final class SourceSpansTests: XCTestCase {
         let document = Self.parser.parse("[foo]: /url\nHeading\n===\n")
 
         let linkReferenceDefinition = document.firstChild as! LinkReferenceDefinition
-        XCTAssertEqual(linkReferenceDefinition.sourceSpans, [SourceSpan.of(0, 0, 0, 11)])
+        XCTAssertEqual(linkReferenceDefinition.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 11)])
 
         let heading = document.lastChild as! Heading
         XCTAssertEqual(
             heading.sourceSpans,
-            [SourceSpan.of(1, 0, 12, 7), SourceSpan.of(2, 0, 20, 3)])
+            [SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 12, length: 7), SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 20, length: 3)])
     }
 
     func testLazyContinuationLines() {
@@ -337,16 +337,16 @@ final class SourceSpansTests: XCTestCase {
 
             let bq1 = doc.lastChild as! BlockQuote
             XCTAssertEqual(
-                bq1.sourceSpans, [SourceSpan.of(0, 0, 0, 9), SourceSpan.of(1, 0, 10, 3)])
+                bq1.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 9), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 10, length: 3)])
             let bq2 = bq1.lastChild as! BlockQuote
             XCTAssertEqual(
-                bq2.sourceSpans, [SourceSpan.of(0, 2, 2, 7), SourceSpan.of(1, 0, 10, 3)])
+                bq2.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 7), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 10, length: 3)])
             let bq3 = bq2.lastChild as! BlockQuote
             XCTAssertEqual(
-                bq3.sourceSpans, [SourceSpan.of(0, 4, 4, 5), SourceSpan.of(1, 0, 10, 3)])
+                bq3.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 4, inputIndex: 4, length: 5), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 10, length: 3)])
             let paragraph = bq3.lastChild as! Paragraph
             XCTAssertEqual(
-                paragraph.sourceSpans, [SourceSpan.of(0, 6, 6, 3), SourceSpan.of(1, 0, 10, 3)])
+                paragraph.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 6, inputIndex: 6, length: 3), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 10, length: 3)])
         }
 
         do {
@@ -355,16 +355,16 @@ final class SourceSpansTests: XCTestCase {
 
             let bq1 = doc.lastChild as! BlockQuote
             XCTAssertEqual(
-                bq1.sourceSpans, [SourceSpan.of(0, 0, 0, 9), SourceSpan.of(1, 0, 10, 4)])
+                bq1.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 9), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 10, length: 4)])
             let bq2 = bq1.lastChild as! BlockQuote
             XCTAssertEqual(
-                bq2.sourceSpans, [SourceSpan.of(0, 2, 2, 7), SourceSpan.of(1, 0, 10, 4)])
+                bq2.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 7), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 10, length: 4)])
             let bq3 = bq2.lastChild as! BlockQuote
             XCTAssertEqual(
-                bq3.sourceSpans, [SourceSpan.of(0, 4, 4, 5), SourceSpan.of(1, 0, 10, 4)])
+                bq3.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 4, inputIndex: 4, length: 5), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 10, length: 4)])
             let paragraph = bq3.lastChild as! Paragraph
             XCTAssertEqual(
-                paragraph.sourceSpans, [SourceSpan.of(0, 6, 6, 3), SourceSpan.of(1, 0, 10, 4)])
+                paragraph.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 6, inputIndex: 6, length: 3), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 10, length: 4)])
         }
 
         do {
@@ -373,19 +373,19 @@ final class SourceSpansTests: XCTestCase {
 
             let bq1 = doc.lastChild as! BlockQuote
             XCTAssertEqual(
-                bq1.sourceSpans, [SourceSpan.of(0, 0, 0, 17), SourceSpan.of(1, 0, 18, 15)])
+                bq1.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 17), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 18, length: 15)])
             let orderedList = bq1.lastChild as! OrderedList
             XCTAssertEqual(
-                orderedList.sourceSpans, [SourceSpan.of(0, 2, 2, 15), SourceSpan.of(1, 0, 18, 15)])
+                orderedList.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 15), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 18, length: 15)])
             let listItem = orderedList.lastChild as! ListItem
             XCTAssertEqual(
-                listItem.sourceSpans, [SourceSpan.of(0, 2, 2, 15), SourceSpan.of(1, 0, 18, 15)])
+                listItem.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 15), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 18, length: 15)])
             let bq2 = listItem.lastChild as! BlockQuote
             XCTAssertEqual(
-                bq2.sourceSpans, [SourceSpan.of(0, 5, 5, 12), SourceSpan.of(1, 0, 18, 15)])
+                bq2.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 5, inputIndex: 5, length: 12), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 18, length: 15)])
             let paragraph = bq2.lastChild as! Paragraph
             XCTAssertEqual(
-                paragraph.sourceSpans, [SourceSpan.of(0, 7, 7, 10), SourceSpan.of(1, 0, 18, 15)])
+                paragraph.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 7, inputIndex: 7, length: 10), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 18, length: 15)])
         }
 
         do {
@@ -394,13 +394,13 @@ final class SourceSpansTests: XCTestCase {
 
             let bq1 = doc.lastChild as! BlockQuote
             XCTAssertEqual(
-                bq1.sourceSpans, [SourceSpan.of(0, 0, 0, 7), SourceSpan.of(1, 0, 8, 5)])
+                bq1.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 8, length: 5)])
             let bq2 = bq1.lastChild as! BlockQuote
             XCTAssertEqual(
-                bq2.sourceSpans, [SourceSpan.of(0, 2, 2, 5), SourceSpan.of(1, 2, 10, 3)])
+                bq2.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 5), SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 10, length: 3)])
             let paragraph = bq2.lastChild as! Paragraph
             XCTAssertEqual(
-                paragraph.sourceSpans, [SourceSpan.of(0, 4, 4, 3), SourceSpan.of(1, 2, 10, 3)])
+                paragraph.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 4, inputIndex: 4, length: 3), SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 10, length: 3)])
         }
     }
 
@@ -414,88 +414,88 @@ final class SourceSpansTests: XCTestCase {
     }
 
     func testInlineText() {
-        assertInlineSpans("foo", Text.self, SourceSpan.of(0, 0, 0, 3))
-        assertInlineSpans("> foo", Text.self, SourceSpan.of(0, 2, 2, 3))
-        assertInlineSpans("* foo", Text.self, SourceSpan.of(0, 2, 2, 3))
+        assertInlineSpans("foo", Text.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3))
+        assertInlineSpans("> foo", Text.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3))
+        assertInlineSpans("* foo", Text.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3))
 
         // SourceSpans should be merged: ` is a separate Text node while inline parsing and gets
         // merged at the end
-        assertInlineSpans("foo`bar", Text.self, SourceSpan.of(0, 0, 0, 7))
-        assertInlineSpans("foo[bar", Text.self, SourceSpan.of(0, 0, 0, 7))
-        assertInlineSpans("> foo`bar", Text.self, SourceSpan.of(0, 2, 2, 7))
+        assertInlineSpans("foo`bar", Text.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7))
+        assertInlineSpans("foo[bar", Text.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7))
+        assertInlineSpans("> foo`bar", Text.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 7))
 
-        assertInlineSpans("[foo](/url)", Text.self, SourceSpan.of(0, 1, 1, 3))
-        assertInlineSpans("*foo*", Text.self, SourceSpan.of(0, 1, 1, 3))
+        assertInlineSpans("[foo](/url)", Text.self, SourceSpan(lineIndex: 0, columnIndex: 1, inputIndex: 1, length: 3))
+        assertInlineSpans("*foo*", Text.self, SourceSpan(lineIndex: 0, columnIndex: 1, inputIndex: 1, length: 3))
     }
 
     func testInlineHeading() {
-        assertInlineSpans("# foo", Text.self, SourceSpan.of(0, 2, 2, 3))
-        assertInlineSpans(" # foo", Text.self, SourceSpan.of(0, 3, 3, 3))
-        assertInlineSpans("> # foo", Text.self, SourceSpan.of(0, 4, 4, 3))
+        assertInlineSpans("# foo", Text.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3))
+        assertInlineSpans(" # foo", Text.self, SourceSpan(lineIndex: 0, columnIndex: 3, inputIndex: 3, length: 3))
+        assertInlineSpans("> # foo", Text.self, SourceSpan(lineIndex: 0, columnIndex: 4, inputIndex: 4, length: 3))
     }
 
     func testInlineAutolink() {
-        assertInlineSpans("see <https://example.org>", Link.self, SourceSpan.of(0, 4, 4, 21))
+        assertInlineSpans("see <https://example.org>", Link.self, SourceSpan(lineIndex: 0, columnIndex: 4, inputIndex: 4, length: 21))
     }
 
     func testInlineBackslash() {
-        assertInlineSpans("\\!", Text.self, SourceSpan.of(0, 0, 0, 2))
+        assertInlineSpans("\\!", Text.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 2))
     }
 
     func testInlineBackticks() {
-        assertInlineSpans("see `code`", Code.self, SourceSpan.of(0, 4, 4, 6))
+        assertInlineSpans("see `code`", Code.self, SourceSpan(lineIndex: 0, columnIndex: 4, inputIndex: 4, length: 6))
         assertInlineSpans(
-            "`multi\nline`", Code.self, SourceSpan.of(0, 0, 0, 6), SourceSpan.of(1, 0, 7, 5))
-        assertInlineSpans("text ```", Text.self, SourceSpan.of(0, 0, 0, 8))
+            "`multi\nline`", Code.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 6), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 7, length: 5))
+        assertInlineSpans("text ```", Text.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 8))
     }
 
     func testInlineEntity() {
-        assertInlineSpans("&amp;", Text.self, SourceSpan.of(0, 0, 0, 5))
+        assertInlineSpans("&amp;", Text.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
     }
 
     func testInlineHtml() {
-        assertInlineSpans("hi <strong>there</strong>", HtmlInline.self, SourceSpan.of(0, 3, 3, 8))
+        assertInlineSpans("hi <strong>there</strong>", HtmlInline.self, SourceSpan(lineIndex: 0, columnIndex: 3, inputIndex: 3, length: 8))
     }
 
     func testLinks() {
-        assertInlineSpans("\n[text](/url)", Link.self, SourceSpan.of(1, 0, 1, 12))
-        assertInlineSpans("\n[text](/url)", Text.self, SourceSpan.of(1, 1, 2, 4))
+        assertInlineSpans("\n[text](/url)", Link.self, SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 1, length: 12))
+        assertInlineSpans("\n[text](/url)", Text.self, SourceSpan(lineIndex: 1, columnIndex: 1, inputIndex: 2, length: 4))
 
-        assertInlineSpans("\n[text]\n\n[text]: /url", Link.self, SourceSpan.of(1, 0, 1, 6))
-        assertInlineSpans("\n[text]\n\n[text]: /url", Text.self, SourceSpan.of(1, 1, 2, 4))
-        assertInlineSpans("\n[text][]\n\n[text]: /url", Link.self, SourceSpan.of(1, 0, 1, 8))
-        assertInlineSpans("\n[text][]\n\n[text]: /url", Text.self, SourceSpan.of(1, 1, 2, 4))
-        assertInlineSpans("\n[text][ref]\n\n[ref]: /url", Link.self, SourceSpan.of(1, 0, 1, 11))
-        assertInlineSpans("\n[text][ref]\n\n[ref]: /url", Text.self, SourceSpan.of(1, 1, 2, 4))
-        assertInlineSpans("\n[notalink]", Text.self, SourceSpan.of(1, 0, 1, 10))
+        assertInlineSpans("\n[text]\n\n[text]: /url", Link.self, SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 1, length: 6))
+        assertInlineSpans("\n[text]\n\n[text]: /url", Text.self, SourceSpan(lineIndex: 1, columnIndex: 1, inputIndex: 2, length: 4))
+        assertInlineSpans("\n[text][]\n\n[text]: /url", Link.self, SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 1, length: 8))
+        assertInlineSpans("\n[text][]\n\n[text]: /url", Text.self, SourceSpan(lineIndex: 1, columnIndex: 1, inputIndex: 2, length: 4))
+        assertInlineSpans("\n[text][ref]\n\n[ref]: /url", Link.self, SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 1, length: 11))
+        assertInlineSpans("\n[text][ref]\n\n[ref]: /url", Text.self, SourceSpan(lineIndex: 1, columnIndex: 1, inputIndex: 2, length: 4))
+        assertInlineSpans("\n[notalink]", Text.self, SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 1, length: 10))
     }
 
     func testInlineEmphasis() {
-        assertInlineSpans("\n*hey*", Emphasis.self, SourceSpan.of(1, 0, 1, 5))
-        assertInlineSpans("\n*hey*", Text.self, SourceSpan.of(1, 1, 2, 3))
-        assertInlineSpans("\n**hey**", StrongEmphasis.self, SourceSpan.of(1, 0, 1, 7))
-        assertInlineSpans("\n**hey**", Text.self, SourceSpan.of(1, 2, 3, 3))
+        assertInlineSpans("\n*hey*", Emphasis.self, SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 1, length: 5))
+        assertInlineSpans("\n*hey*", Text.self, SourceSpan(lineIndex: 1, columnIndex: 1, inputIndex: 2, length: 3))
+        assertInlineSpans("\n**hey**", StrongEmphasis.self, SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 1, length: 7))
+        assertInlineSpans("\n**hey**", Text.self, SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 3, length: 3))
 
         // This is an interesting one. It renders like this:
         // <p>*<em>hey</em></p>
         // The delimiter processor only uses one of the asterisks.
         // So the first Text node should be the `*` at the beginning with the correct span.
-        assertInlineSpans("\n**hey*", Text.self, SourceSpan.of(1, 0, 1, 1))
-        assertInlineSpans("\n**hey*", Emphasis.self, SourceSpan.of(1, 1, 2, 5))
+        assertInlineSpans("\n**hey*", Text.self, SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 1, length: 1))
+        assertInlineSpans("\n**hey*", Emphasis.self, SourceSpan(lineIndex: 1, columnIndex: 1, inputIndex: 2, length: 5))
 
-        assertInlineSpans("\n***hey**", Text.self, SourceSpan.of(1, 0, 1, 1))
-        assertInlineSpans("\n***hey**", StrongEmphasis.self, SourceSpan.of(1, 1, 2, 7))
+        assertInlineSpans("\n***hey**", Text.self, SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 1, length: 1))
+        assertInlineSpans("\n***hey**", StrongEmphasis.self, SourceSpan(lineIndex: 1, columnIndex: 1, inputIndex: 2, length: 7))
 
         let document = Self.inlinesParser.parse("*hey**")
         let lastText = document.firstChild!.lastChild!
-        XCTAssertEqual(lastText.sourceSpans, [SourceSpan.of(0, 5, 5, 1)])
+        XCTAssertEqual(lastText.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 5, inputIndex: 5, length: 1)])
     }
 
     func testTabExpansion() {
-        assertInlineSpans(">\tfoo", BlockQuote.self, SourceSpan.of(0, 0, 0, 5))
-        assertInlineSpans(">\tfoo", Text.self, SourceSpan.of(0, 2, 2, 3))
+        assertInlineSpans(">\tfoo", BlockQuote.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 5))
+        assertInlineSpans(">\tfoo", Text.self, SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3))
 
-        assertInlineSpans("a\tb", Text.self, SourceSpan.of(0, 0, 0, 3))
+        assertInlineSpans("a\tb", Text.self, SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3))
     }
 
     func testDifferentLineTerminators() {
@@ -503,13 +503,13 @@ final class SourceSpansTests: XCTestCase {
         assertSpans(
             input,
             Paragraph.self,
-            SourceSpan.of(0, 0, 0, 3),
-            SourceSpan.of(1, 0, 4, 3),
-            SourceSpan.of(2, 0, 8, 3),
-            SourceSpan.of(3, 0, 13, 3))
-        assertSpans(input, BlockQuote.self, SourceSpan.of(5, 0, 20, 6))
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3),
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 4, length: 3),
+            SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 8, length: 3),
+            SourceSpan(lineIndex: 3, columnIndex: 0, inputIndex: 13, length: 3))
+        assertSpans(input, BlockQuote.self, SourceSpan(lineIndex: 5, columnIndex: 0, inputIndex: 20, length: 6))
 
-        assertInlineSpans(input, Emphasis.self, SourceSpan.of(5, 2, 22, 4))
+        assertInlineSpans(input, Emphasis.self, SourceSpan(lineIndex: 5, columnIndex: 2, inputIndex: 22, length: 4))
     }
 
     private func assertVisualize(_ source: String, _ expected: String) {

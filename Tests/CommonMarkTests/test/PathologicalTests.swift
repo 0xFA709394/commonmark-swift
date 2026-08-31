@@ -10,8 +10,8 @@ final class PathologicalTests: XCTestCase, RenderingTestCase {
 
     private var x = 100_000
 
-    private static let parser = Parser.builder().build()
-    private static let renderer = HtmlRenderer.builder().build()
+    private static let parser = Parser()
+    private static let renderer = HtmlRenderer()
 
     func testNestedStrongEmphasis() {
         // This is about parsing/rendering capacity, not about maxInlineNesting (which defaults
@@ -27,8 +27,8 @@ final class PathologicalTests: XCTestCase, RenderingTestCase {
             + String(repeating: " a</strong> a</em>", count: x)
             + "</p>\n"
 
-        let parser = Parser.builder().maxInlineNesting(Int.max).build()
-        let renderer = HtmlRenderer.builder().build()
+        let parser = Parser { $0.maxInlineNesting = Int.max }
+        let renderer = HtmlRenderer()
         Asserts.assertRendering(source, expected: expected, actual: renderer.render(parser.parse(source)))
     }
 
@@ -87,8 +87,8 @@ final class PathologicalTests: XCTestCase, RenderingTestCase {
             String(repeating: "<blockquote>\n", count: x) + "<p>a</p>\n"
             + String(repeating: "</blockquote>\n", count: x)
 
-        let parser = Parser.builder().maxOpenBlockParsers(Int.max).build()
-        let renderer = HtmlRenderer.builder().build()
+        let parser = Parser { $0.maxOpenBlockParsers = Int.max }
+        let renderer = HtmlRenderer()
         Asserts.assertRendering(source, expected: expected, actual: renderer.render(parser.parse(source)))
     }
 
@@ -211,12 +211,12 @@ final class PathologicalTests: XCTestCase, RenderingTestCase {
     /// resulting tree is not nested much deeper than the default `maxInlineNesting` of 100
     /// (a few levels of slack for the block nodes and for a limit being applied one level late).
     private func assertNestingLimited(_ source: String) {
-        let document = Parser.builder().build().parse(source)
+        let document = Parser().parse(source)
 
         XCTAssertLessThan(nesting(document), 110)
 
         // Doesn't crash (the renderer is recursive).
-        _ = HtmlRenderer.builder().build().render(document)
+        _ = HtmlRenderer().render(document)
     }
 
     /// The depth of the deepest node, determined without recursion.

@@ -173,6 +173,6 @@ final class ListTightLooseTests: XCTestCase, RenderingTestCase {
         Self.renderer.render(Self.parser.parse(source))
     }
 
-    private static let parser = Parser.builder().build()
-    private static let renderer = HtmlRenderer.builder().build()
+    private static let parser = Parser()
+    private static let renderer = HtmlRenderer()
 }

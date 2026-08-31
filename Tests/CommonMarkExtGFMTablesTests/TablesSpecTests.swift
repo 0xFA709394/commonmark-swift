@@ -7,8 +7,8 @@ import CommonMarkTestUtil
 final class TablesSpecTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [TablesExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = HtmlRenderer { $0.extensions = extensions }
 
     func testHtmlRendering() {
         for example in ExampleReader.readExamples(TestResources.gfmSpec(in: testResourceBundle), "table") {

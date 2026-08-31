@@ -6,7 +6,7 @@ import CommonMarkExtFootnotes
 final class FootnotesTests: XCTestCase {
 
     private static let extensions: [any Extension] = [FootnotesExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
 
     func testDefBlockStart() {
         for s in ["1", "a", "^", "*", "\\a", "\u{1F642}", "&0"] {
@@ -251,7 +251,7 @@ final class FootnotesTests: XCTestCase {
 
     func testInlineFootnote() {
         let ext = FootnotesExtension(inlineFootnotes: true)
-        let parser = Parser.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
 
         do {
             let doc = parser.parse("Test ^[inline footnote]")
@@ -294,18 +294,17 @@ final class FootnotesTests: XCTestCase {
     }
 
     func testSourcePositions() {
-        let parser =
-            Parser.builder()
-            .extensions(Self.extensions)
-            .includeSourceSpans(.blocksAndInlines)
-            .build()
+        let parser = Parser {
+            $0.extensions = Self.extensions
+            $0.includeSourceSpans = .blocksAndInlines
+        }
 
         let doc = parser.parse("Test [^foo]\n\n[^foo]: /url\n")
         let ref: FootnoteReference = find(doc, FootnoteReference.self)
-        XCTAssertEqual(ref.sourceSpans, [SourceSpan.of(0, 5, 5, 6)])
+        XCTAssertEqual(ref.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 5, inputIndex: 5, length: 6)])
 
         let def: FootnoteDefinition = find(doc, FootnoteDefinition.self)
-        XCTAssertEqual(def.sourceSpans, [SourceSpan.of(2, 0, 13, 12)])
+        XCTAssertEqual(def.sourceSpans, [SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 13, length: 12)])
     }
 
     // MARK: - helpers

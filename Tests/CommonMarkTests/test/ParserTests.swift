@@ -11,22 +11,22 @@ final class ParserTests: XCTestCase {
     func testEnabledBlockTypes() {
         let given = "# heading 1\n\nnot a heading"
 
-        var parser = Parser.builder().build()  // all core parsers by default
+        var parser = Parser()  // all core parsers by default
         var document = parser.parse(given)
         XCTAssertTrue(document.firstChild is Heading)
 
-        parser = Parser.builder().enabledBlockTypes([Heading.self]).build()
+        parser = Parser { $0.enabledBlockTypes = [Heading.self] }
         document = parser.parse(given)
         XCTAssertTrue(document.firstChild is Heading)
 
-        parser = Parser.builder().enabledBlockTypes([]).build()
+        parser = Parser { $0.enabledBlockTypes = [] }
         document = parser.parse(given)
         XCTAssertFalse(document.firstChild is Heading)
     }
 
     func testIndentation() {
         let given = " - 1 space\n   - 3 spaces\n     - 5 spaces\n\t - tab + space"
-        let parser = Parser.builder().build()
+        let parser = Parser()
         let document = parser.parse(given)
 
         XCTAssertTrue(document.firstChild is BulletList)
@@ -58,17 +58,17 @@ final class ParserTests: XCTestCase {
     }
 
     func testInlineParser() {
-        let parser = Parser.builder().inlineParserFactory(FakeInlineParserFactory()).build()
+        let parser = Parser { $0.inlineParserFactory = FakeInlineParserFactory() }
         let input = "**bold** **bold** ~~strikethrough~~"
 
         XCTAssertTrue(parser.parse(input).firstChild!.firstChild is ThematicBreak)
     }
 
     func testThreading() throws {
-        let parser = Parser.builder().build()
+        let parser = Parser()
         let spec = TestResources.readAsString(TestResources.spec(in: testResourceBundle))
 
-        let renderer = HtmlRenderer.builder().build()
+        let renderer = HtmlRenderer()
         let expectedRendering = renderer.render(parser.parse(spec))
 
         // Parse in parallel using the same Parser instance.
@@ -86,7 +86,7 @@ final class ParserTests: XCTestCase {
     }
 
     func testMaxOpenBlockParsersIsOptIn() {
-        let parser = Parser.builder().build()
+        let parser = Parser()
 
         let document = parser.parse(alternatingNestedList(9))
 
@@ -94,7 +94,7 @@ final class ParserTests: XCTestCase {
     }
 
     func testMaxOpenBlockParsersPreservesSevenLogicalListLevelsAtSeventeenBlocks() {
-        let parser = Parser.builder().maxOpenBlockParsers(17).build()
+        let parser = Parser { $0.maxOpenBlockParsers = 17 }
 
         let document = parser.parse(alternatingNestedList(7))
 
@@ -102,7 +102,7 @@ final class ParserTests: XCTestCase {
     }
 
     func testMaxOpenBlockParsersPreservesEightLogicalListLevelsAtSeventeenBlocks() {
-        let parser = Parser.builder().maxOpenBlockParsers(17).build()
+        let parser = Parser { $0.maxOpenBlockParsers = 17 }
 
         let document = parser.parse(alternatingNestedList(8))
 
@@ -110,7 +110,7 @@ final class ParserTests: XCTestCase {
     }
 
     func testMaxOpenBlockParsersDegradesTheNinthLogicalListLevelToPlainText() {
-        let parser = Parser.builder().maxOpenBlockParsers(17).build()
+        let parser = Parser { $0.maxOpenBlockParsers = 17 }
 
         let document = parser.parse(alternatingNestedList(9))
         let deepestParagraph = deepestStructuredParagraph(document, 8)
@@ -120,7 +120,7 @@ final class ParserTests: XCTestCase {
     }
 
     func testMaxOpenBlockParsersAlsoLimitsMixedListAndBlockQuoteNesting() {
-        let parser = Parser.builder().maxOpenBlockParsers(5).build()
+        let parser = Parser { $0.maxOpenBlockParsers = 5 }
 
         let document =
             parser.parse(
@@ -143,7 +143,7 @@ final class ParserTests: XCTestCase {
     }
 
     func testMaxInlineNestingLimitsEmphasisNestingDepth() {
-        let parser = Parser.builder().maxInlineNesting(3).build()
+        let parser = Parser { $0.maxInlineNesting = 3 }
 
         let document = parser.parse(String(repeating: "*", count: 20) + "x" + String(repeating: "*", count: 20))
 
@@ -169,8 +169,8 @@ final class ParserTests: XCTestCase {
     }
 
     func testMaxInlineNestingZeroTreatsAllInlineStructureAsText() {
-        let parser = Parser.builder().maxInlineNesting(0).build()
-        let renderer = HtmlRenderer.builder().build()
+        let parser = Parser { $0.maxInlineNesting = 0 }
+        let renderer = HtmlRenderer()
 
         XCTAssertEqual(renderer.render(parser.parse("*a*")), "<p>*a*</p>\n")
         XCTAssertEqual(renderer.render(parser.parse("[a](u)")), "<p>[a](u)</p>\n")
@@ -178,8 +178,8 @@ final class ParserTests: XCTestCase {
     }
 
     func testMaxInlineNestingTreatsBracketsOverLimitAsText() {
-        let parser = Parser.builder().maxInlineNesting(1).build()
-        let renderer = HtmlRenderer.builder().build()
+        let parser = Parser { $0.maxInlineNesting = 1 }
+        let renderer = HtmlRenderer()
 
         // The inner image is within the limit; the outer one would nest a level deeper, so its
         // brackets are treated as plain text.
@@ -194,8 +194,8 @@ final class ParserTests: XCTestCase {
         // for anything wrapping the link). That means brackets can exceed the limit by one level:
         // documenting, not prescribing, this behavior. Note the asymmetry with emphasis on the
         // outside, where the link's depth is visible and the emphasis is treated as text.
-        let parser = Parser.builder().maxInlineNesting(1).build()
-        let renderer = HtmlRenderer.builder().build()
+        let parser = Parser { $0.maxInlineNesting = 1 }
+        let renderer = HtmlRenderer()
 
         XCTAssertEqual(
             renderer.render(parser.parse("[*a*](u)")), "<p><a href=\"u\"><em>a</em></a></p>\n")
@@ -212,7 +212,7 @@ final class ParserTests: XCTestCase {
         let n = 50_000
         let md = String(repeating: "*", count: n) + "x" + String(repeating: "*", count: n)
 
-        let document = Parser.builder().maxInlineNesting(Int.max).build().parse(md)
+        let document = Parser { $0.maxInlineNesting = Int.max }.parse(md)
 
         // Confirm the tree really is deeply nested, descending iteratively (no recursion).
         var nesting = 0
@@ -248,7 +248,7 @@ final class ParserTests: XCTestCase {
     }
 
     private func renderText(_ node: Node) -> String {
-        MarkdownRenderer.builder().build().render(node).trimmingCharacters(in: .whitespacesAndNewlines)
+        MarkdownRenderer().render(node).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func alternatingNestedList(_ levels: Int) -> String {

@@ -102,7 +102,7 @@ final class LinkReferenceDefinitionNodeTests: XCTestCase {
     }
 
     private func parse(_ input: String) -> Node {
-        Parser.builder().build().parse(input)
+        Parser().parse(input)
     }
 
     @discardableResult

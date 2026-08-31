@@ -7,14 +7,14 @@ import XCTest
 final class UsageExampleTests: XCTestCase {
 
     func testParseAndRender() {
-        let parser = Parser.builder().build()
+        let parser = Parser()
         let document = parser.parse("This is *Markdown*")
-        let renderer = HtmlRenderer.builder().escapeHtml(true).build()
+        let renderer = HtmlRenderer { $0.escapeHtml = true }
         XCTAssertEqual(renderer.render(document), "<p>This is <em>Markdown</em></p>\n")
     }
 
     func testRenderToMarkdown() {
-        let renderer = MarkdownRenderer.builder().build()
+        let renderer = MarkdownRenderer()
         let document = Document()
         let heading = Heading()
         heading.level = 2
@@ -25,7 +25,7 @@ final class UsageExampleTests: XCTestCase {
     }
 
     func testVisitor() {
-        let parser = Parser.builder().build()
+        let parser = Parser()
         let node = parser.parse("Example\n=======\n\nSome more text")
         let visitor = WordCountVisitor()
         node.accept(visitor)
@@ -34,7 +34,7 @@ final class UsageExampleTests: XCTestCase {
 
     func testSourcePositions() {
         let parser =
-            Parser.builder().includeSourceSpans(.blocksAndInlines).build()
+            Parser { $0.includeSourceSpans = .blocksAndInlines }
 
         let source = "foo\n\nbar *baz*"
         let doc = parser.parse(source)
@@ -49,11 +49,11 @@ final class UsageExampleTests: XCTestCase {
     }
 
     func testAddAttributes() {
-        let parser = Parser.builder().build()
+        let parser = Parser()
         let renderer =
-            HtmlRenderer.builder()
-            .attributeProviderFactory(ImageAttributeProviderFactory())
-            .build()
+            HtmlRenderer {
+                $0.attributeProviderFactories = [ImageAttributeProviderFactory()]
+            }
 
         let document = parser.parse("![text](/url.png)")
         XCTAssertEqual(
@@ -61,11 +61,11 @@ final class UsageExampleTests: XCTestCase {
     }
 
     func testCustomizeRendering() {
-        let parser = Parser.builder().build()
+        let parser = Parser()
         let renderer =
-            HtmlRenderer.builder()
-            .nodeRendererFactory(IndentedCodeBlockNodeRendererFactory())
-            .build()
+            HtmlRenderer {
+                $0.nodeRendererFactories = [IndentedCodeBlockNodeRendererFactory()]
+            }
 
         let document = parser.parse("Example:\n\n    code")
         XCTAssertEqual(renderer.render(document), "<p>Example:</p>\n<pre>code\n</pre>\n")
@@ -92,7 +92,7 @@ final class UsageExampleTests: XCTestCase {
     final class ImageAttributeProvider: AttributeProvider {
         func setAttributes(_ node: Node, _ tagName: String, _ attributes: OrderedMap) {
             if node is Image {
-                attributes.put("class", "border")
+                attributes["class"] = "border"
             }
         }
     }

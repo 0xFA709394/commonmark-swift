@@ -5,8 +5,8 @@ import CommonMarkTestUtil
 /// 移植自 commonmark/src/test/java/org/commonmark/test/HtmlInlineParserTest.java
 final class HtmlInlineParserTests: XCTestCase, RenderingTestCase {
 
-    private static let parser = Parser.builder().build()
-    private static let renderer = HtmlRenderer.builder().build()
+    private static let parser = Parser()
+    private static let renderer = HtmlRenderer()
 
     func testComment() {
         assertRendering("inline <!---->", "<p>inline <!----></p>\n")

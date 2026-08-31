@@ -4,7 +4,7 @@ import XCTest
 /// 移植自 commonmark/src/test/java/org/commonmark/test/ListBlockParserTest.java
 final class ListBlockParserTests: XCTestCase {
 
-    private static let parser = Parser.builder().build()
+    private static let parser = Parser()
 
     func testBulletListIndents() {
         assertListItemIndents("* foo", 0, 2)

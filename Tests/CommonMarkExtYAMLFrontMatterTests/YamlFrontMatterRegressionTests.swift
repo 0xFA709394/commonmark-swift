@@ -6,7 +6,7 @@ import CommonMarkExtYAMLFrontMatter
 final class YamlFrontMatterRegressionTests: XCTestCase {
 
     private static let extensions: [any Extension] = [YamlFrontMatterExtension()]
-    private let parser = Parser.builder().extensions(YamlFrontMatterRegressionTests.extensions).build()
+    private let parser = Parser { $0.extensions = YamlFrontMatterRegressionTests.extensions }
 
     private func getFrontMatterData(_ input: String) -> [String: [String]] {
         let document = parser.parse(input)

@@ -8,26 +8,26 @@ import XCTest
 final class SourceSpanTests: XCTestCase {
 
     func testSubSpan() {
-        let span = SourceSpan.of(1, 2, 3, 5)
+        let span = SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 3, length: 5)
 
         XCTAssertEqual(span.subSpan(0), span)
         XCTAssertEqual(span.subSpan(0, 5), span)
 
-        XCTAssertEqual(span.subSpan(1), SourceSpan.of(1, 3, 4, 4))
-        XCTAssertEqual(span.subSpan(2), SourceSpan.of(1, 4, 5, 3))
-        XCTAssertEqual(span.subSpan(3), SourceSpan.of(1, 5, 6, 2))
-        XCTAssertEqual(span.subSpan(4), SourceSpan.of(1, 6, 7, 1))
+        XCTAssertEqual(span.subSpan(1), SourceSpan(lineIndex: 1, columnIndex: 3, inputIndex: 4, length: 4))
+        XCTAssertEqual(span.subSpan(2), SourceSpan(lineIndex: 1, columnIndex: 4, inputIndex: 5, length: 3))
+        XCTAssertEqual(span.subSpan(3), SourceSpan(lineIndex: 1, columnIndex: 5, inputIndex: 6, length: 2))
+        XCTAssertEqual(span.subSpan(4), SourceSpan(lineIndex: 1, columnIndex: 6, inputIndex: 7, length: 1))
         // Not sure if empty spans are useful, but it probably makes sense to mirror how substrings work
-        XCTAssertEqual(span.subSpan(5), SourceSpan.of(1, 7, 8, 0))
+        XCTAssertEqual(span.subSpan(5), SourceSpan(lineIndex: 1, columnIndex: 7, inputIndex: 8, length: 0))
 
-        XCTAssertEqual(span.subSpan(0, 5), SourceSpan.of(1, 2, 3, 5))
-        XCTAssertEqual(span.subSpan(0, 4), SourceSpan.of(1, 2, 3, 4))
-        XCTAssertEqual(span.subSpan(0, 3), SourceSpan.of(1, 2, 3, 3))
-        XCTAssertEqual(span.subSpan(0, 2), SourceSpan.of(1, 2, 3, 2))
-        XCTAssertEqual(span.subSpan(0, 1), SourceSpan.of(1, 2, 3, 1))
-        XCTAssertEqual(span.subSpan(0, 0), SourceSpan.of(1, 2, 3, 0))
+        XCTAssertEqual(span.subSpan(0, 5), SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 3, length: 5))
+        XCTAssertEqual(span.subSpan(0, 4), SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 3, length: 4))
+        XCTAssertEqual(span.subSpan(0, 3), SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 3, length: 3))
+        XCTAssertEqual(span.subSpan(0, 2), SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 3, length: 2))
+        XCTAssertEqual(span.subSpan(0, 1), SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 3, length: 1))
+        XCTAssertEqual(span.subSpan(0, 0), SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 3, length: 0))
 
-        XCTAssertEqual(span.subSpan(1, 4), SourceSpan.of(1, 3, 4, 3))
-        XCTAssertEqual(span.subSpan(2, 3), SourceSpan.of(1, 4, 5, 1))
+        XCTAssertEqual(span.subSpan(1, 4), SourceSpan(lineIndex: 1, columnIndex: 3, inputIndex: 4, length: 3))
+        XCTAssertEqual(span.subSpan(2, 3), SourceSpan(lineIndex: 1, columnIndex: 4, inputIndex: 5, length: 1))
     }
 }

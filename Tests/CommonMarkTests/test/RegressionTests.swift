@@ -5,9 +5,9 @@ import CommonMarkTestUtil
 /// 移植自 commonmark/src/test/java/org/commonmark/test/RegressionTest.java
 final class RegressionTests: XCTestCase, RenderingTestCase {
 
-    private static let parser = Parser.builder().build()
+    private static let parser = Parser()
     // The spec says URL-escaping is optional, but the examples assume that it's enabled.
-    private static let renderer = HtmlRenderer.builder().percentEncodeUrls(true).build()
+    private static let renderer = HtmlRenderer { $0.percentEncodeUrls = true }
 
     // The only difference is that we don't change `%28` and `%29` to `(` and `)` (percent
     // encoding is preserved)

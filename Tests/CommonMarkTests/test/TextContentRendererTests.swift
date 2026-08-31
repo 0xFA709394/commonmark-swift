@@ -5,13 +5,14 @@ import CommonMarkTestUtil
 /// 移植自 commonmark/src/test/java/org/commonmark/test/TextContentRendererTest.java
 final class TextContentRendererTests: XCTestCase {
 
-    private static let parser = Parser.builder().build()
-    private static let compactRenderer = TextContentRenderer.builder().build()
+    private static let parser = Parser()
+    private static let compactRenderer = TextContentRenderer()
     private static let separateRenderer =
-        TextContentRenderer.builder()
-        .lineBreakRendering(.separateBlocks).build()
+        TextContentRenderer {
+            $0.lineBreakRendering = .separateBlocks
+        }
     private static let strippedRenderer =
-        TextContentRenderer.builder().lineBreakRendering(.strip).build()
+        TextContentRenderer { $0.lineBreakRendering = .strip }
 
     func testTextContentText() {
         var s = "foo bar"
@@ -210,8 +211,9 @@ final class TextContentRendererTests: XCTestCase {
 
     func testOverrideNodeRendering() {
         let renderer =
-            TextContentRenderer.builder()
-            .nodeRendererFactory(QuotingLinkNodeRendererFactory()).build()
+            TextContentRenderer {
+                $0.nodeRendererFactories = [QuotingLinkNodeRendererFactory()]
+            }
         let source = "Hi [Example](https://example.com)"
         Asserts.assertRendering(
             source, expected: "Hi \"Example\"", actual: renderer.render(Self.parser.parse(source)))

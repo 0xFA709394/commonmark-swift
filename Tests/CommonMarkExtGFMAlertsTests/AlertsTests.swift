@@ -10,23 +10,21 @@ import CommonMarkTestUtil
 final class AlertsTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [AlertsExtension()]
-    private static let parser =
-        Parser.builder()
-        .extensions(extensions)
-        .includeSourceSpans(.blocksAndInlines)
-        .build()
-    private static let htmlRenderer = HtmlRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser {
+        $0.extensions = extensions
+        $0.includeSourceSpans = .blocksAndInlines
+    }
+    private static let htmlRenderer = HtmlRenderer { $0.extensions = extensions }
 
     private static let extensionsCustomTitles: [any Extension] = [
         AlertsExtension(allowsCustomTitles: true)
     ]
-    private static let parserCustomTitles =
-        Parser.builder()
-        .extensions(extensionsCustomTitles)
-        .includeSourceSpans(.blocksAndInlines)
-        .build()
+    private static let parserCustomTitles = Parser {
+        $0.extensions = extensionsCustomTitles
+        $0.includeSourceSpans = .blocksAndInlines
+    }
     private static let htmlRendererCustomTitles =
-        HtmlRenderer.builder().extensions(extensionsCustomTitles).build()
+        HtmlRenderer { $0.extensions = extensionsCustomTitles }
 
     func render(_ source: String) -> String {
         Self.htmlRenderer.render(Self.parser.parse(source))
@@ -42,8 +40,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let ext = AlertsExtension(
             allowedTypes: AlertsExtension.standardTypes.merging(["INFO": "Information"]) { _, new in new })
 
-        let parser = Parser.builder().extensions([ext]).build()
-        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
+        let renderer = HtmlRenderer { $0.extensions = [ext] }
 
         XCTAssertEqual(
             renderer.render(parser.parse("> [!INFO]\n> Custom alert")),
@@ -64,8 +62,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
                 "DANGER": "Danger!",
             ]) { _, new in new })
 
-        let parser = Parser.builder().extensions([ext]).build()
-        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
+        let renderer = HtmlRenderer { $0.extensions = [ext] }
 
         let s = """
             > [!INFO]
@@ -100,8 +98,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let ext = AlertsExtension(
             allowedTypes: AlertsExtension.standardTypes.merging(["INFO": "Information"]) { _, new in new })
 
-        let parser = Parser.builder().extensions([ext]).build()
-        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
+        let renderer = HtmlRenderer { $0.extensions = [ext] }
 
         let s = "> [!NOTE]\n> Standard type\n"
         XCTAssertEqual(
@@ -119,8 +117,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let ext = AlertsExtension(
             allowedTypes: AlertsExtension.standardTypes.merging(["NOTE": "Nota"]) { _, new in new })
 
-        let parser = Parser.builder().extensions([ext]).build()
-        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
+        let renderer = HtmlRenderer { $0.extensions = [ext] }
 
         let s = "> [!NOTE]\n> Localized title\n"
         XCTAssertEqual(
@@ -140,8 +138,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let allowedTypes = ["IMPORTANT": "Important"]
         let ext = AlertsExtension(
             allowedTypes: allowedTypes.merging(["BUG": "Known Bug"]) { _, new in new })
-        let parser = Parser.builder().extensions([ext]).build()
-        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
+        let renderer = HtmlRenderer { $0.extensions = [ext] }
 
         var s = "> [!NOTE]\n> Regular block quote\n"
         XCTAssertEqual(
@@ -454,8 +452,8 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
 
     func testNestedAlerts() {
         let ext = AlertsExtension(allowsNestedAlerts: true)
-        let parser = Parser.builder().extensions([ext]).build()
-        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
+        let renderer = HtmlRenderer { $0.extensions = [ext] }
 
         let source = """
             > [!TIP]
@@ -515,7 +513,7 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         document.appendChild(alert)
 
         let ext = AlertsExtension()
-        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        let renderer = HtmlRenderer { $0.extensions = [ext] }
         XCTAssertEqual(
             renderer.render(document),
             """
@@ -537,7 +535,7 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         document.appendChild(alert)
 
         let ext = AlertsExtension()
-        let renderer = TextContentRenderer.builder().extensions([ext]).build()
+        let renderer = TextContentRenderer { $0.extensions = [ext] }
         XCTAssertEqual(renderer.render(document), "CUSTOM\nBody text")
     }
 
@@ -554,7 +552,7 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
     func testCustomTypeParsedAsAlertNode() {
         let ext = AlertsExtension(
             allowedTypes: AlertsExtension.standardTypes.merging(["INFO": "Information"]) { _, new in new })
-        let parser = Parser.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
 
         let document = parser.parse("> [!INFO]\n> Custom alert")
         let alert = document.firstChild as! Alert
@@ -571,7 +569,7 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let title = alert.firstChild as! AlertTitle
 
         // "Custom title" is at column 10, length 12 in line 0
-        XCTAssertEqual(title.sourceSpans, [SourceSpan.of(0, 10, 10, 12)])
+        XCTAssertEqual(title.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 10, inputIndex: 10, length: 12)])
     }
 
     func testTitleSourcePositionPreservedBetweenBlocks() {
@@ -581,7 +579,7 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let title = alert.firstChild as! AlertTitle
 
         // "Custom title" is at column 10, length 12 in line 2
-        XCTAssertEqual(title.sourceSpans, [SourceSpan.of(2, 10, 18, 12)])
+        XCTAssertEqual(title.sourceSpans, [SourceSpan(lineIndex: 2, columnIndex: 10, inputIndex: 18, length: 12)])
     }
 
     func testTitleSourcePositionWithLeadingAndTrailingSpaces() {
@@ -591,7 +589,7 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let title = alert.firstChild as! AlertTitle
 
         // Both leading and trailing spaces are trimmed
-        XCTAssertEqual(title.sourceSpans, [SourceSpan.of(0, 13, 13, 12)])
+        XCTAssertEqual(title.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 13, inputIndex: 13, length: 12)])
     }
 
     func testTitleWithInlineFormattingSourcePosition() {
@@ -601,24 +599,24 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let title = alert.firstChild as! AlertTitle
 
         // "Custom _title_" is at column 10, length 14
-        XCTAssertEqual(title.sourceSpans, [SourceSpan.of(0, 10, 10, 14)])
+        XCTAssertEqual(title.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 10, inputIndex: 10, length: 14)])
 
         // First child: "Custom " text node
         let firstText = title.firstChild
         XCTAssertTrue(firstText is Text)
         XCTAssertEqual((firstText as! Text).literal, "Custom ")
-        XCTAssertEqual(firstText!.sourceSpans, [SourceSpan.of(0, 10, 10, 7)])
+        XCTAssertEqual(firstText!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 10, inputIndex: 10, length: 7)])
 
         // Second child: emphasis node containing "title"
         let emphasis = firstText!.next
         XCTAssertTrue(emphasis is Emphasis)
-        XCTAssertEqual(emphasis!.sourceSpans, [SourceSpan.of(0, 17, 17, 7)])
+        XCTAssertEqual(emphasis!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 17, inputIndex: 17, length: 7)])
 
         // Text inside emphasis: "title"
         let titleText = emphasis!.firstChild
         XCTAssertTrue(titleText is Text)
         XCTAssertEqual((titleText as! Text).literal, "title")
-        XCTAssertEqual(titleText!.sourceSpans, [SourceSpan.of(0, 18, 18, 5)])
+        XCTAssertEqual(titleText!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 18, inputIndex: 18, length: 5)])
     }
 
     func testTitleWithNestedInlineFormattingSourcePosition() {
@@ -627,35 +625,35 @@ final class AlertsTests: XCTestCase, RenderingTestCase {
         let alert = document.firstChild as! Alert
         let title = alert.firstChild as! AlertTitle
 
-        XCTAssertEqual(title.sourceSpans, [SourceSpan.of(0, 10, 10, 31)])
+        XCTAssertEqual(title.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 10, inputIndex: 10, length: 31)])
 
         // First child: "Text with " text node
         let firstText = title.firstChild
         XCTAssertTrue(firstText is Text)
         XCTAssertEqual((firstText as! Text).literal, "Text with ")
-        XCTAssertEqual(firstText!.sourceSpans, [SourceSpan.of(0, 10, 10, 10)])
+        XCTAssertEqual(firstText!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 10, inputIndex: 10, length: 10)])
 
         // Second child: strong emphasis node
         let strong = firstText!.next
         XCTAssertTrue(strong is StrongEmphasis)
-        XCTAssertEqual(strong!.sourceSpans, [SourceSpan.of(0, 20, 20, 21)])
+        XCTAssertEqual(strong!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 20, inputIndex: 20, length: 21)])
 
         // Inside strong: "bold " text
         let boldText = strong!.firstChild
         XCTAssertTrue(boldText is Text)
         XCTAssertEqual((boldText as! Text).literal, "bold ")
-        XCTAssertEqual(boldText!.sourceSpans, [SourceSpan.of(0, 22, 22, 5)])
+        XCTAssertEqual(boldText!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 22, inputIndex: 22, length: 5)])
 
         // Inside strong: emphasis node with "and italic"
         let emphasis = boldText!.next
         XCTAssertTrue(emphasis is Emphasis)
-        XCTAssertEqual(emphasis!.sourceSpans, [SourceSpan.of(0, 27, 27, 12)])
+        XCTAssertEqual(emphasis!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 27, inputIndex: 27, length: 12)])
 
         // Text inside emphasis: "and italic"
         let italicText = emphasis!.firstChild
         XCTAssertTrue(italicText is Text)
         XCTAssertEqual((italicText as! Text).literal, "and italic")
-        XCTAssertEqual(italicText!.sourceSpans, [SourceSpan.of(0, 28, 28, 10)])
+        XCTAssertEqual(italicText!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 28, inputIndex: 28, length: 10)])
     }
 
     /// `>` 后紧跟 tab:GitHub 语义下 `[!TYPE]` 不在引用内容行首,不构成 alert。

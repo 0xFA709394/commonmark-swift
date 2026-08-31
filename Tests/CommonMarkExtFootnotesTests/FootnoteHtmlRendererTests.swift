@@ -7,8 +7,8 @@ import CommonMarkTestUtil
 final class FootnoteHtmlRendererTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [FootnotesExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = HtmlRenderer { $0.extensions = extensions }
 
     func testOne() {
         assertRendering(
@@ -349,8 +349,8 @@ final class FootnoteHtmlRendererTests: XCTestCase, RenderingTestCase {
 
     private func assertRenderingInline(_ source: String, _ expected: String) {
         let ext = FootnotesExtension(inlineFootnotes: true)
-        let parser = Parser.builder().extensions([ext]).build()
-        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
+        let renderer = HtmlRenderer { $0.extensions = [ext] }
         Asserts.assertRendering(source, expected: expected, actual: renderer.render(parser.parse(source)))
     }
 }

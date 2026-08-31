@@ -38,15 +38,15 @@ final class RendererLifecycleTests: XCTestCase {
         }
     }
 
-    private lazy var document: Node = Parser.builder().build().parse("hello *world*")
+    private lazy var document: Node = Parser().parse("hello *world*")
 
     func testHtmlRenderDoesNotLeakNodeRenderers() {
         weak var weakProbe: ProbeNodeRenderer?
         var created = false
         autoreleasepool {
-            let renderer = HtmlRenderer.builder()
-                .nodeRendererFactory(HtmlProbeFactory { weakProbe = $0; created = true })
-                .build()
+            let renderer = HtmlRenderer {
+                $0.nodeRendererFactories = [HtmlProbeFactory { weakProbe = $0; created = true }]
+            }
             _ = renderer.render(document)
         }
         XCTAssertTrue(created, "工厂应被调用")
@@ -57,9 +57,9 @@ final class RendererLifecycleTests: XCTestCase {
         weak var weakProbe: ProbeNodeRenderer?
         var created = false
         autoreleasepool {
-            let renderer = MarkdownRenderer.builder()
-                .nodeRendererFactory(MarkdownProbeFactory { weakProbe = $0; created = true })
-                .build()
+            let renderer = MarkdownRenderer {
+                $0.nodeRendererFactories = [MarkdownProbeFactory { weakProbe = $0; created = true }]
+            }
             _ = renderer.render(document)
         }
         XCTAssertTrue(created, "工厂应被调用")
@@ -70,9 +70,9 @@ final class RendererLifecycleTests: XCTestCase {
         weak var weakProbe: ProbeNodeRenderer?
         var created = false
         autoreleasepool {
-            let renderer = TextContentRenderer.builder()
-                .nodeRendererFactory(TextContentProbeFactory { weakProbe = $0; created = true })
-                .build()
+            let renderer = TextContentRenderer {
+                $0.nodeRendererFactories = [TextContentProbeFactory { weakProbe = $0; created = true }]
+            }
             _ = renderer.render(document)
         }
         XCTAssertTrue(created, "工厂应被调用")
@@ -80,7 +80,7 @@ final class RendererLifecycleTests: XCTestCase {
     }
 
     func testRepeatedRendersStillWork() {
-        let renderer = HtmlRenderer.builder().build()
+        let renderer = HtmlRenderer()
         XCTAssertEqual(renderer.render(document), "<p>hello <em>world</em></p>\n")
         XCTAssertEqual(renderer.render(document), "<p>hello <em>world</em></p>\n")
     }

@@ -28,7 +28,7 @@ final class BlockParserFactoryTests: XCTestCase {
 
     func testCustomBlockParserFactory() {
         let parser =
-            Parser.builder().customBlockParserFactory(DashBlockParser.Factory()).build()
+            Parser { $0.customBlockParserFactories = [DashBlockParser.Factory()] }
 
         // The dashes would normally be a ThematicBreak
         let doc = parser.parse("hey\n\n---\n")
@@ -74,10 +74,10 @@ final class BlockParserFactoryTests: XCTestCase {
 
     func testReplaceActiveBlockParser() {
         let parser =
-            Parser.builder()
-            .customBlockParserFactory(StarHeadingBlockParser.Factory())
-            .includeSourceSpans(.blocksAndInlines)
-            .build()
+            Parser {
+                $0.customBlockParserFactories = [StarHeadingBlockParser.Factory()]
+                $0.includeSourceSpans = .blocksAndInlines
+            }
 
         let doc = parser.parse("a\nbc\n***\n")
 
@@ -95,11 +95,11 @@ final class BlockParserFactoryTests: XCTestCase {
         XCTAssertEqual(
             heading!.sourceSpans,
             [
-                SourceSpan.of(0, 0, 0, 1),
-                SourceSpan.of(1, 0, 2, 2),
-                SourceSpan.of(2, 0, 5, 3),
+                SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 1),
+                SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 2, length: 2),
+                SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 5, length: 3),
             ])
-        XCTAssertEqual(a!.sourceSpans, [SourceSpan.of(0, 0, 0, 1)])
-        XCTAssertEqual(bc!.sourceSpans, [SourceSpan.of(1, 0, 2, 2)])
+        XCTAssertEqual(a!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 1)])
+        XCTAssertEqual(bc!.sourceSpans, [SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 2, length: 2)])
     }
 }

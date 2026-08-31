@@ -12,9 +12,9 @@ import CommonMarkTestUtil
 ///    expected elements were preserved in the Markdown rendering
 final class SpecMarkdownRendererTests: XCTestCase {
 
-    private static let markdownRenderer = MarkdownRenderer.builder().build()
+    private static let markdownRenderer = MarkdownRenderer()
     // The spec says URL-escaping is optional, but the examples assume that it's enabled.
-    private static let htmlRenderer = HtmlRenderer.builder().percentEncodeUrls(true).build()
+    private static let htmlRenderer = HtmlRenderer { $0.percentEncodeUrls = true }
 
     func testCoverage() {
         let examples = ExampleReader.readExamples(TestResources.spec(in: testResourceBundle))
@@ -48,7 +48,7 @@ final class SpecMarkdownRendererTests: XCTestCase {
     }
 
     private func parse(_ source: String) -> Node {
-        Parser.builder().build().parse(source)
+        Parser().parse(source)
     }
 
     private func renderMarkdown(_ source: String) -> String {

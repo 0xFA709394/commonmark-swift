@@ -6,16 +6,18 @@ import CommonMarkTestUtil
 final class DelimiterProcessorTests: XCTestCase, RenderingTestCase {
 
     private static let parser =
-        Parser.builder().customDelimiterProcessor(AsymmetricDelimiterProcessor()).build()
+        Parser { $0.customDelimiterProcessors = [AsymmetricDelimiterProcessor()] }
     private static let renderer =
-        HtmlRenderer.builder().nodeRendererFactory(UpperCaseNodeRendererFactory()).build()
+        HtmlRenderer { $0.nodeRendererFactories = [UpperCaseNodeRendererFactory()] }
 
     func testDelimiterProcessorWithInvalidDelimiterUse() {
         let parser =
-            Parser.builder()
-            .customDelimiterProcessor(CustomDelimiterProcessor(":", 0))
-            .customDelimiterProcessor(CustomDelimiterProcessor(";", -1))
-            .build()
+            Parser {
+                $0.customDelimiterProcessors = [
+                    CustomDelimiterProcessor(":", 0),
+                    CustomDelimiterProcessor(";", -1),
+                ]
+            }
         XCTAssertEqual(Self.renderer.render(parser.parse(":test:")), "<p>:test:</p>\n")
         XCTAssertEqual(Self.renderer.render(parser.parse(";test;")), "<p>;test;</p>\n")
     }
@@ -36,10 +38,12 @@ final class DelimiterProcessorTests: XCTestCase, RenderingTestCase {
 
     func testMultipleDelimitersWithDifferentLengths() {
         let parser =
-            Parser.builder()
-            .customDelimiterProcessor(OneDelimiterProcessor())
-            .customDelimiterProcessor(TwoDelimiterProcessor())
-            .build()
+            Parser {
+                $0.customDelimiterProcessors = [
+                    OneDelimiterProcessor(),
+                    TwoDelimiterProcessor(),
+                ]
+            }
         XCTAssertEqual(
             Self.renderer.render(parser.parse("+one+ ++two++")), "<p>(1)one(/1) (2)two(/2)</p>\n")
         XCTAssertEqual(
@@ -50,9 +54,9 @@ final class DelimiterProcessorTests: XCTestCase, RenderingTestCase {
     /// 此处验证正常注册不冲突的场景,冲突即 crash 的语义保留。
     func testMultipleDelimitersWithSameLengthNoConflictWhenDiffering() {
         let parser =
-            Parser.builder()
-            .customDelimiterProcessor(OneDelimiterProcessor())
-            .build()
+            Parser {
+                $0.customDelimiterProcessors = [OneDelimiterProcessor()]
+            }
         XCTAssertNotNil(parser)
     }
 

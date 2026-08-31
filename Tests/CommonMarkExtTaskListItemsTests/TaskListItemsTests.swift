@@ -9,8 +9,8 @@ final class TaskListItemsTests: XCTestCase, RenderingTestCase {
     private static let extensions: [any Extension] = [TaskListItemsExtension()]
     private static let htmlChecked = "<input type=\"checkbox\" disabled=\"\" checked=\"\">"
     private static let htmlUnchecked = "<input type=\"checkbox\" disabled=\"\">"
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = HtmlRenderer { $0.extensions = extensions }
 
     func testBaseCase() {
         assertRendering(

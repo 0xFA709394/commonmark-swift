@@ -7,14 +7,14 @@ import CommonMarkTestUtil
 final class AutolinkTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [AutolinkExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = HtmlRenderer { $0.extensions = extensions }
 
     private static let noWwwExtensions: [any Extension] = [
         AutolinkExtension(linkTypes: [.url, .email])
     ]
-    private static let noWwwParser = Parser.builder().extensions(noWwwExtensions).build()
-    private static let noWwwRenderer = HtmlRenderer.builder().extensions(noWwwExtensions).build()
+    private static let noWwwParser = Parser { $0.extensions = noWwwExtensions }
+    private static let noWwwRenderer = HtmlRenderer { $0.extensions = noWwwExtensions }
 
     func testOneTextNode() {
         assertRendering(
@@ -64,11 +64,10 @@ final class AutolinkTests: XCTestCase, RenderingTestCase {
     }
 
     func testSourceSpans() {
-        let parser =
-            Parser.builder()
-            .extensions(Self.extensions)
-            .includeSourceSpans(.blocksAndInlines)
-            .build()
+        let parser = Parser {
+            $0.extensions = Self.extensions
+            $0.includeSourceSpans = .blocksAndInlines
+        }
         let s = """
             abc
             http://example.com/one
@@ -80,37 +79,37 @@ final class AutolinkTests: XCTestCase, RenderingTestCase {
 
         let paragraph = document.firstChild as! Paragraph
         let abc = paragraph.firstChild as! Text
-        XCTAssertEqual(abc.sourceSpans, [SourceSpan.of(0, 0, 0, 3)])
+        XCTAssertEqual(abc.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3)])
 
         XCTAssertTrue(abc.next is SoftLineBreak)
 
         let one = abc.next!.next as! Link
         XCTAssertEqual(one.destination, "http://example.com/one")
-        XCTAssertEqual(one.sourceSpans, [SourceSpan.of(1, 0, 4, 22)])
+        XCTAssertEqual(one.sourceSpans, [SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 4, length: 22)])
 
         XCTAssertTrue(one.next is SoftLineBreak)
 
         let def = one.next!.next as! Text
         XCTAssertEqual(def.literal, "def ")
-        XCTAssertEqual(def.sourceSpans, [SourceSpan.of(2, 0, 27, 4)])
+        XCTAssertEqual(def.sourceSpans, [SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 27, length: 4)])
 
         let two = def.next as! Link
         XCTAssertEqual(two.destination, "http://example.com/two")
-        XCTAssertEqual(two.sourceSpans, [SourceSpan.of(2, 4, 31, 22)])
+        XCTAssertEqual(two.sourceSpans, [SourceSpan(lineIndex: 2, columnIndex: 4, inputIndex: 31, length: 22)])
 
         XCTAssertTrue(two.next is SoftLineBreak)
 
         let ghi = two.next!.next as! Text
         XCTAssertEqual(ghi.literal, "ghi ")
-        XCTAssertEqual(ghi.sourceSpans, [SourceSpan.of(3, 0, 54, 4)])
+        XCTAssertEqual(ghi.sourceSpans, [SourceSpan(lineIndex: 3, columnIndex: 0, inputIndex: 54, length: 4)])
 
         let three = ghi.next as! Link
         XCTAssertEqual(three.destination, "http://example.com/three")
-        XCTAssertEqual(three.sourceSpans, [SourceSpan.of(3, 4, 58, 24)])
+        XCTAssertEqual(three.sourceSpans, [SourceSpan(lineIndex: 3, columnIndex: 4, inputIndex: 58, length: 24)])
 
         let jkl = three.next as! Text
         XCTAssertEqual(jkl.literal, " jkl")
-        XCTAssertEqual(jkl.sourceSpans, [SourceSpan.of(3, 28, 82, 4)])
+        XCTAssertEqual(jkl.sourceSpans, [SourceSpan(lineIndex: 3, columnIndex: 28, inputIndex: 82, length: 4)])
     }
 
     func render(_ source: String) -> String {

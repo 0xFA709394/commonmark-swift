@@ -7,8 +7,8 @@ import CommonMarkTestUtil
 final class ImageAttributesTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [ImageAttributesExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = HtmlRenderer { $0.extensions = extensions }
 
     func testBaseCase() {
         assertRendering(
@@ -119,18 +119,17 @@ final class ImageAttributesTests: XCTestCase, RenderingTestCase {
     }
 
     func testSourceSpans() {
-        let parser =
-            Parser.builder()
-            .extensions(Self.extensions)
-            .includeSourceSpans(.blocksAndInlines)
-            .build()
+        let parser = Parser {
+            $0.extensions = Self.extensions
+            $0.includeSourceSpans = .blocksAndInlines
+        }
 
         // This doesn't result in image attributes, so source spans should be for the single
         // (merged) text node.
         let document = parser.parse("x{height=3 width=4}\n")
         let block = document.firstChild as! Paragraph
         let text = block.firstChild!
-        XCTAssertEqual(text.sourceSpans, [SourceSpan.of(0, 0, 0, 19)])
+        XCTAssertEqual(text.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 19)])
     }
 
     func testRenderingTwiceDoesNotConsumeAst() {
@@ -148,7 +147,7 @@ final class ImageAttributesTests: XCTestCase, RenderingTestCase {
         let paragraph = document.firstChild as! Paragraph
         let image = paragraph.firstChild as! Image
         XCTAssertTrue(image.lastChild is ImageAttributes)
-        XCTAssertEqual((image.lastChild as! ImageAttributes).attributes.get("width"), "100")
+        XCTAssertEqual((image.lastChild as! ImageAttributes).attributes["width"], "100")
     }
 
     // MARK: - 其他渲染后端对 ImageAttributes 节点的行为(去掉 unlink 后节点留在 AST 中)
@@ -158,20 +157,20 @@ final class ImageAttributesTests: XCTestCase, RenderingTestCase {
     // 属性原文不会出现在输出中。以下测试记录该行为。
 
     func testMarkdownRendererSkipsImageAttributesNode() {
-        let markdownRenderer = MarkdownRenderer.builder().build()
+        let markdownRenderer = MarkdownRenderer()
         let document = Self.parser.parse("![text](/url.png){width=100 height=5}\n")
         XCTAssertEqual(markdownRenderer.render(document), "![text](/url.png)\n")
     }
 
     func testTextContentRendererSkipsImageAttributesNode() {
-        let textRenderer = TextContentRenderer.builder().build()
+        let textRenderer = TextContentRenderer()
         let document = Self.parser.parse("![text](/url.png){width=100 height=5}\n")
         XCTAssertEqual(textRenderer.render(document), "\"text\" (/url.png)")
     }
 
     func testHtmlThenMarkdownRenderingIsStable() {
         // HTML 渲染(不再 unlink)之后再渲染 Markdown,行为与直接渲染 Markdown 一致
-        let markdownRenderer = MarkdownRenderer.builder().build()
+        let markdownRenderer = MarkdownRenderer()
         let document = Self.parser.parse("![text](/url.png){width=100}\n")
         _ = Self.renderer.render(document)
         XCTAssertEqual(markdownRenderer.render(document), "![text](/url.png)\n")

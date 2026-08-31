@@ -23,11 +23,11 @@ final class CharactersTests: XCTestCase {
     }
 
     func testIsBlank() {
-        XCTAssertTrue(Characters.isBlank(""))
-        XCTAssertTrue(Characters.isBlank(" "))
-        XCTAssertTrue(Characters.isBlank("\t"))
-        XCTAssertTrue(Characters.isBlank(" \t"))
-        XCTAssertFalse(Characters.isBlank("a"))
-        XCTAssertFalse(Characters.isBlank("\u{C}"))
+        XCTAssertTrue("".isBlank)
+        XCTAssertTrue(" ".isBlank)
+        XCTAssertTrue("\t".isBlank)
+        XCTAssertTrue(" \t".isBlank)
+        XCTAssertFalse("a".isBlank)
+        XCTAssertFalse("\u{C}".isBlank)
     }
 }

@@ -5,7 +5,7 @@ import XCTest
 final class ScannerTests: XCTestCase {
 
     func testNext() {
-        let scanner = Scanner([SourceLine.of("foo bar", nil)], 0, 4)
+        let scanner = Scanner([SourceLine(content: "foo bar", span: nil)], 0, 4)
         XCTAssertEqual(scanner.peek(), "b")
         scanner.next()
         XCTAssertEqual(scanner.peek(), "a")
@@ -16,7 +16,7 @@ final class ScannerTests: XCTestCase {
     }
 
     func testMultipleLines() {
-        let scanner = Scanner([SourceLine.of("ab", nil), SourceLine.of("cde", nil)], 0, 0)
+        let scanner = Scanner([SourceLine(content: "ab", span: nil), SourceLine(content: "cde", span: nil)], 0, 0)
         XCTAssertTrue(scanner.hasNext())
         XCTAssertEqual(scanner.peekPreviousCodePoint(), "\0")
         XCTAssertEqual(scanner.peek(), "a")
@@ -54,7 +54,7 @@ final class ScannerTests: XCTestCase {
 
     func testCodePoints() {
         // "😀" = 2 个 UTF-16 码元
-        let scanner = Scanner([SourceLine.of("\u{1F60A}", nil)], 0, 0)
+        let scanner = Scanner([SourceLine(content: "\u{1F60A}", span: nil)], 0, 0)
 
         XCTAssertTrue(scanner.hasNext())
         XCTAssertEqual(scanner.peekPreviousCodePoint(), "\0")
@@ -71,71 +71,71 @@ final class ScannerTests: XCTestCase {
     func testTextBetween() {
         let scanner = Scanner(
             [
-                SourceLine.of("ab", SourceSpan.of(10, 3, 13, 2)),
-                SourceLine.of("cde", SourceSpan.of(11, 4, 20, 3)),
+                SourceLine(content: "ab", span: SourceSpan(lineIndex: 10, columnIndex: 3, inputIndex: 13, length: 2)),
+                SourceLine(content: "cde", span: SourceSpan(lineIndex: 11, columnIndex: 4, inputIndex: 20, length: 3)),
             ], 0, 0)
 
         let start = scanner.position()
 
         scanner.next()
         assertSourceLines(
-            scanner.getSource(start, scanner.position()), "a", SourceSpan.of(10, 3, 13, 1))
+            scanner.getSource(start, scanner.position()), "a", SourceSpan(lineIndex: 10, columnIndex: 3, inputIndex: 13, length: 1))
 
         let afterA = scanner.position()
 
         scanner.next()
         assertSourceLines(
-            scanner.getSource(start, scanner.position()), "ab", SourceSpan.of(10, 3, 13, 2))
+            scanner.getSource(start, scanner.position()), "ab", SourceSpan(lineIndex: 10, columnIndex: 3, inputIndex: 13, length: 2))
 
         let afterB = scanner.position()
 
         scanner.next()
         assertSourceLines(
-            scanner.getSource(start, scanner.position()), "ab\n", SourceSpan.of(10, 3, 13, 2))
+            scanner.getSource(start, scanner.position()), "ab\n", SourceSpan(lineIndex: 10, columnIndex: 3, inputIndex: 13, length: 2))
 
         scanner.next()
         assertSourceLines(
             scanner.getSource(start, scanner.position()),
             "ab\nc",
-            SourceSpan.of(10, 3, 13, 2),
-            SourceSpan.of(11, 4, 20, 1))
+            SourceSpan(lineIndex: 10, columnIndex: 3, inputIndex: 13, length: 2),
+            SourceSpan(lineIndex: 11, columnIndex: 4, inputIndex: 20, length: 1))
 
         scanner.next()
         assertSourceLines(
             scanner.getSource(start, scanner.position()),
             "ab\ncd",
-            SourceSpan.of(10, 3, 13, 2),
-            SourceSpan.of(11, 4, 20, 2))
+            SourceSpan(lineIndex: 10, columnIndex: 3, inputIndex: 13, length: 2),
+            SourceSpan(lineIndex: 11, columnIndex: 4, inputIndex: 20, length: 2))
 
         scanner.next()
         assertSourceLines(
             scanner.getSource(start, scanner.position()),
             "ab\ncde",
-            SourceSpan.of(10, 3, 13, 2),
-            SourceSpan.of(11, 4, 20, 3))
+            SourceSpan(lineIndex: 10, columnIndex: 3, inputIndex: 13, length: 2),
+            SourceSpan(lineIndex: 11, columnIndex: 4, inputIndex: 20, length: 3))
 
         assertSourceLines(
             scanner.getSource(afterA, scanner.position()),
             "b\ncde",
-            SourceSpan.of(10, 4, 14, 1),
-            SourceSpan.of(11, 4, 20, 3))
+            SourceSpan(lineIndex: 10, columnIndex: 4, inputIndex: 14, length: 1),
+            SourceSpan(lineIndex: 11, columnIndex: 4, inputIndex: 20, length: 3))
 
         assertSourceLines(
             scanner.getSource(afterB, scanner.position()),
             "\ncde",
-            SourceSpan.of(11, 4, 20, 3))
+            SourceSpan(lineIndex: 11, columnIndex: 4, inputIndex: 20, length: 3))
     }
 
     private func assertSourceLines(
         _ sourceLines: SourceLines, _ expectedContent: String, _ expectedSourceSpans: SourceSpan...
     ) {
-        XCTAssertEqual(sourceLines.getContent(), expectedContent)
-        XCTAssertEqual(sourceLines.getSourceSpans(), expectedSourceSpans)
+        XCTAssertEqual(sourceLines.content, expectedContent)
+        XCTAssertEqual(sourceLines.sourceSpans, expectedSourceSpans)
     }
 
     func testNextString() {
-        let scanner = Scanner.of(
-            SourceLines.of([SourceLine.of("hey ya", nil), SourceLine.of("hi", nil)]))
+        let scanner = Scanner(
+            lines: SourceLines([SourceLine(content: "hey ya", span: nil), SourceLine(content: "hi", span: nil)]))
         XCTAssertFalse(scanner.next("hoy"))
         XCTAssertTrue(scanner.next("hey"))
         XCTAssertTrue(scanner.next(" "))

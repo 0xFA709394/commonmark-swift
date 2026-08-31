@@ -210,9 +210,9 @@ final class HtmlRendererTests: XCTestCase {
                 // Remove the default attribute for info
                 attributes.remove("class")
                 // Put info in custom attribute instead
-                attributes.put("data-custom", fencedCodeBlock.info)
+                attributes["data-custom"] = fencedCodeBlock.info
             } else if node is FencedCodeBlock && tagName == "pre" {
-                attributes.put("data-code-block", "fenced")
+                attributes["data-code-block"] = "fenced"
             }
         }
     }
@@ -225,8 +225,9 @@ final class HtmlRendererTests: XCTestCase {
 
     func testAttributeProviderForCodeBlock() {
         let renderer =
-            HtmlRenderer.builder()
-            .attributeProviderFactory(CodeBlockAttributeProviderFactory()).build()
+            HtmlRenderer {
+                $0.attributeProviderFactories = [CodeBlockAttributeProviderFactory()]
+            }
         let rendered = renderer.render(parse("```info\ncontent\n```"))
         XCTAssertEqual(
             rendered,
@@ -242,7 +243,7 @@ final class HtmlRendererTests: XCTestCase {
         func setAttributes(_ node: Node, _ tagName: String, _ attributes: OrderedMap) {
             if node is Image {
                 attributes.remove("alt")
-                attributes.put("test", "hey")
+                attributes["test"] = "hey"
             }
         }
     }
@@ -255,7 +256,7 @@ final class HtmlRendererTests: XCTestCase {
 
     func testAttributeProviderForImage() {
         let renderer =
-            HtmlRenderer.builder().attributeProviderFactory(ImageAttributeProviderFactory()).build()
+            HtmlRenderer { $0.attributeProviderFactories = [ImageAttributeProviderFactory()] }
         let rendered = renderer.render(parse("![foo](/url)\n"))
         XCTAssertEqual(rendered, "<p><img src=\"/url\" test=\"hey\" /></p>\n")
     }
@@ -264,7 +265,7 @@ final class HtmlRendererTests: XCTestCase {
         final class CountingAttributeProvider: AttributeProvider {
             var i = 0
             func setAttributes(_ node: Node, _ tagName: String, _ attributes: OrderedMap) {
-                attributes.put("key", "\(i)")
+                attributes["key"] = "\(i)"
                 i += 1
             }
         }
@@ -274,7 +275,7 @@ final class HtmlRendererTests: XCTestCase {
             }
         }
 
-        let renderer = HtmlRenderer.builder().attributeProviderFactory(Factory()).build()
+        let renderer = HtmlRenderer { $0.attributeProviderFactories = [Factory()] }
         let rendered = renderer.render(parse("text node"))
         let secondPass = renderer.render(parse("text node"))
         XCTAssertEqual(secondPass, rendered)
@@ -302,7 +303,7 @@ final class HtmlRendererTests: XCTestCase {
 
     func testOverrideNodeRender() {
         let renderer =
-            HtmlRenderer.builder().nodeRendererFactory(LinkTextNodeRendererFactory()).build()
+            HtmlRenderer { $0.nodeRendererFactories = [LinkTextNodeRendererFactory()] }
         let rendered = renderer.render(parse("foo [bar](/url)"))
         XCTAssertEqual(rendered, "<p>foo test</p>\n")
     }
@@ -359,17 +360,17 @@ final class HtmlRendererTests: XCTestCase {
     }
 
     func testOmitSingleParagraphP() {
-        let renderer = HtmlRenderer.builder().omitSingleParagraphP(true).build()
+        let renderer = HtmlRenderer { $0.omitSingleParagraphP = true }
         XCTAssertEqual(renderer.render(parse("hi *there*")), "hi <em>there</em>")
     }
 
     func testThreading() throws {
-        let parser = Parser.builder().build()
+        let parser = Parser()
         let specUrl = TestResources.spec(in: testResourceBundle)
         let spec = try String(contentsOf: specUrl, encoding: .utf8)
         let document = parser.parse(spec)
 
-        let htmlRenderer = HtmlRenderer.builder().build()
+        let htmlRenderer = HtmlRenderer()
         let expectedRendering = htmlRenderer.render(document)
 
         // Render in parallel using the same HtmlRenderer instance.
@@ -388,30 +389,33 @@ final class HtmlRendererTests: XCTestCase {
     }
 
     private func defaultRenderer() -> HtmlRenderer {
-        HtmlRenderer.builder().build()
+        HtmlRenderer()
     }
 
     private func htmlAllowingRenderer() -> HtmlRenderer {
-        HtmlRenderer.builder().escapeHtml(false).build()
+        HtmlRenderer { $0.escapeHtml = false }
     }
 
     private func sanitizeUrlsRenderer() -> HtmlRenderer {
-        HtmlRenderer.builder().sanitizeUrls(true).urlSanitizer(DefaultUrlSanitizer()).build()
+        HtmlRenderer {
+            $0.sanitizeUrls = true
+            $0.urlSanitizer = DefaultUrlSanitizer()
+        }
     }
 
     private func rawUrlsRenderer() -> HtmlRenderer {
-        HtmlRenderer.builder().sanitizeUrls(false).build()
+        HtmlRenderer { $0.sanitizeUrls = false }
     }
 
     private func htmlEscapingRenderer() -> HtmlRenderer {
-        HtmlRenderer.builder().escapeHtml(true).build()
+        HtmlRenderer { $0.escapeHtml = true }
     }
 
     private func percentEncodingRenderer() -> HtmlRenderer {
-        HtmlRenderer.builder().percentEncodeUrls(true).build()
+        HtmlRenderer { $0.percentEncodeUrls = true }
     }
 
     private func parse(_ source: String) -> Node {
-        Parser.builder().build().parse(source)
+        Parser().parse(source)
     }
 }

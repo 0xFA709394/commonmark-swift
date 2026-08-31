@@ -8,8 +8,8 @@ final class FootnoteMarkdownRendererTests: XCTestCase {
     private static let extensions: [any Extension] = [
         FootnotesExtension(inlineFootnotes: true)
     ]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = MarkdownRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = MarkdownRenderer { $0.extensions = extensions }
 
     func testSimple() {
         assertRoundTrip("Test [^foo]\n\n[^foo]: note\n")

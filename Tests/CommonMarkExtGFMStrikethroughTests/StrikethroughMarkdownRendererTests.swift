@@ -6,8 +6,8 @@ import CommonMarkExtGFMStrikethrough
 final class StrikethroughMarkdownRendererTests: XCTestCase {
 
     private static let extensions: [any Extension] = [StrikethroughExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = MarkdownRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = MarkdownRenderer { $0.extensions = extensions }
 
     func testStrikethrough() {
         assertRoundTrip("~foo~ ~bar~\n")

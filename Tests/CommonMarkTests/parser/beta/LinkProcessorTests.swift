@@ -11,7 +11,7 @@ final class LinkProcessorTests: XCTestCase {
         // than requiring them to opt out, because processors that look for a marker already
         // need to write some code to deal with the marker anyway, and will have tests ensuring
         // that the marker is part of the parsed node, not the text.
-        let parser = Parser.builder().linkMarker("^").build()
+        let parser = Parser { $0.linkMarkers = ["^"] }
         let doc = parser.parse("^[test](url)")
         let link: Link = Nodes.find(doc, Link.self)
         XCTAssertEqual(link.destination, "url")

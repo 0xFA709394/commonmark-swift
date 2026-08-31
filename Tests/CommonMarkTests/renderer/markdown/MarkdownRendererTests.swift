@@ -301,7 +301,7 @@ final class MarkdownRendererTests: XCTestCase {
     }
 
     func testCustomLineSeparator() {
-        let renderer = MarkdownRenderer.builder().lineSeparator("\r\n").build()
+        let renderer = MarkdownRenderer { $0.lineSeparator = "\r\n" }
         XCTAssertEqual(renderer.render(parse("# Heading\n\nBody\n")), "# Heading\r\n\r\nBody\r\n")
     }
 
@@ -329,8 +329,9 @@ final class MarkdownRendererTests: XCTestCase {
 
     func testOverrideNodeRender() {
         let renderer =
-            MarkdownRenderer.builder()
-            .nodeRendererFactory(CustomHeadingNodeRendererFactory()).build()
+            MarkdownRenderer {
+                $0.nodeRendererFactories = [CustomHeadingNodeRendererFactory()]
+            }
         let rendered = renderer.render(parse("# Hello"))
         XCTAssertEqual(rendered, "# Custom heading\n")
     }
@@ -345,10 +346,10 @@ final class MarkdownRendererTests: XCTestCase {
     }
 
     private func parse(_ source: String) -> Node {
-        Parser.builder().build().parse(source)
+        Parser().parse(source)
     }
 
     private func render(_ node: Node) -> String {
-        MarkdownRenderer.builder().build().render(node)
+        MarkdownRenderer().render(node)
     }
 }

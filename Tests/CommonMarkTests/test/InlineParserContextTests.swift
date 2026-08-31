@@ -7,10 +7,10 @@ final class InlineParserContextTests: XCTestCase {
     func testLabelShouldBeOriginalNotNormalized() {
         let inlineParserFactory = CapturingInlineParserFactory()
 
-        let parser = Parser.builder().inlineParserFactory(inlineParserFactory).build()
+        let parser = Parser { $0.inlineParserFactory = inlineParserFactory }
         let input = "[link with special label][FooBarBaz]\n\n[foobarbaz]: /url"
 
-        let rendered = HtmlRenderer.builder().build().render(parser.parse(input))
+        let rendered = HtmlRenderer().render(parser.parse(input))
 
         // Lookup should pass original label to context
         XCTAssertEqual(inlineParserFactory.lookups, ["FooBarBaz"])

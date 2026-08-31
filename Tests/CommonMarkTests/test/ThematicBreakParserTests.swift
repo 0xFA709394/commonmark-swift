@@ -4,7 +4,7 @@ import XCTest
 /// 移植自 commonmark/src/test/java/org/commonmark/test/ThematicBreakParserTest.java
 final class ThematicBreakParserTests: XCTestCase {
 
-    private static let parser = Parser.builder().build()
+    private static let parser = Parser()
 
     func testLiteral() {
         assertLiteral("***", "***")

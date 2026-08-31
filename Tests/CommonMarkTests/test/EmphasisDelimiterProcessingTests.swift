@@ -6,8 +6,8 @@ import CommonMarkTestUtil
 /// 其后的分隔符必须继续参与处理(此前 removeDelimiter 断开链后读到 nil,循环提前退出)。
 final class EmphasisDelimiterProcessingTests: XCTestCase, RenderingTestCase {
 
-    private static let parser = Parser.builder().build()
-    private static let renderer = HtmlRenderer.builder().build()
+    private static let parser = Parser()
+    private static let renderer = HtmlRenderer()
 
     func testEmphasisAfterUnmatchedCloserThatCannotOpen() {
         assertRendering("*a* b* c *d*", "<p><em>a</em> b* c <em>d</em></p>\n")

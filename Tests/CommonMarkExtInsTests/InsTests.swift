@@ -7,9 +7,9 @@ import CommonMarkTestUtil
 final class InsTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [InsExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
-    private static let contentRenderer = TextContentRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = HtmlRenderer { $0.extensions = extensions }
+    private static let contentRenderer = TextContentRenderer { $0.extensions = extensions }
 
     func testOnePlusIsNotEnough() {
         assertRendering("+foo+", "<p>+foo+</p>\n")
@@ -71,16 +71,15 @@ final class InsTests: XCTestCase, RenderingTestCase {
     }
 
     func testSourceSpans() {
-        let parser =
-            Parser.builder()
-            .extensions(Self.extensions)
-            .includeSourceSpans(.blocksAndInlines)
-            .build()
+        let parser = Parser {
+            $0.extensions = Self.extensions
+            $0.includeSourceSpans = .blocksAndInlines
+        }
 
         let document = parser.parse("hey ++there++\n")
         let block = document.firstChild as! Paragraph
         let ins = block.lastChild!
-        XCTAssertEqual(ins.sourceSpans, [SourceSpan.of(0, 4, 4, 9)])
+        XCTAssertEqual(ins.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 4, inputIndex: 4, length: 9)])
     }
 
     func render(_ source: String) -> String {

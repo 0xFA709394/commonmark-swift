@@ -9,8 +9,8 @@ final class YamlFrontMatterRawContentTests: XCTestCase, RenderingTestCase {
     private static let extensions: [any Extension] = [
         YamlFrontMatterExtension(parserFactory: RawContentParser.Factory())
     ]
-    private let parser = Parser.builder().extensions(YamlFrontMatterRawContentTests.extensions).build()
-    private let renderer = HtmlRenderer.builder().extensions(YamlFrontMatterRawContentTests.extensions).build()
+    private let parser = Parser { $0.extensions = YamlFrontMatterRawContentTests.extensions }
+    private let renderer = HtmlRenderer { $0.extensions = YamlFrontMatterRawContentTests.extensions }
 
     func render(_ source: String) -> String {
         renderer.render(parser.parse(source))

@@ -7,10 +7,13 @@ import CommonMarkTestUtil
 final class AlertsSpecTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [AlertsExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
     // Use softbreak("<br>") to match GitHub's rendering for easier comparison with GitHub API
     // output.
-    private static let renderer = HtmlRenderer.builder().extensions(extensions).softbreak("<br>\n").build()
+    private static let renderer = HtmlRenderer {
+        $0.extensions = extensions
+        $0.softbreak = "<br>\n"
+    }
 
     func testHtmlRendering() {
         let spec =

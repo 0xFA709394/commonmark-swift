@@ -6,14 +6,14 @@ import CommonMarkExtGFMAlerts
 final class AlertsMarkdownRendererTests: XCTestCase {
 
     private static let extensions: [any Extension] = [AlertsExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = MarkdownRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = MarkdownRenderer { $0.extensions = extensions }
 
     private static let extensionsCustomTitles: [any Extension] = [
         AlertsExtension(allowsCustomTitles: true)
     ]
-    private static let parserCustomTitles = Parser.builder().extensions(extensionsCustomTitles).build()
-    private static let rendererCustomTitles = MarkdownRenderer.builder().extensions(extensionsCustomTitles).build()
+    private static let parserCustomTitles = Parser { $0.extensions = extensionsCustomTitles }
+    private static let rendererCustomTitles = MarkdownRenderer { $0.extensions = extensionsCustomTitles }
 
     func testAlertRoundTrip() {
         assertRoundTrip("> [!WARNING]\n> Be careful\n")
@@ -50,8 +50,8 @@ final class AlertsMarkdownRendererTests: XCTestCase {
         let ext = AlertsExtension(
             allowedTypes: AlertsExtension.standardTypes.merging(["INFO": "Information"]) { _, new in new })
 
-        let parser = Parser.builder().extensions([ext]).build()
-        let renderer = MarkdownRenderer.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
+        let renderer = MarkdownRenderer { $0.extensions = [ext] }
         let input = "> [!INFO]\n> Custom type\n"
 
         assertRoundTrip(input, parser, renderer)

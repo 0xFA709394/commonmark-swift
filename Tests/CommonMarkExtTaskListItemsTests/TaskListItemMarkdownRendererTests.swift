@@ -6,8 +6,8 @@ import CommonMarkExtTaskListItems
 final class TaskListItemMarkdownRendererTests: XCTestCase {
 
     private static let extensions: [any Extension] = [TaskListItemsExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = MarkdownRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = MarkdownRenderer { $0.extensions = extensions }
 
     func testCheckedRoundTrip() {
         assertRoundTrip("- [x] I am checked\n")

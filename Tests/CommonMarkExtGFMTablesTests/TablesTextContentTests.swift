@@ -7,12 +7,16 @@ import CommonMarkTestUtil
 final class TablesTextContentTests: XCTestCase {
 
     private static let extensions: [any Extension] = [TablesExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let compactRenderer = TextContentRenderer.builder().extensions(extensions).build()
-    private static let separateRenderer =
-        TextContentRenderer.builder().extensions(extensions).lineBreakRendering(.separateBlocks).build()
-    private static let strippedRenderer =
-        TextContentRenderer.builder().extensions(extensions).lineBreakRendering(.strip).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let compactRenderer = TextContentRenderer { $0.extensions = extensions }
+    private static let separateRenderer = TextContentRenderer {
+        $0.extensions = extensions
+        $0.lineBreakRendering = .separateBlocks
+    }
+    private static let strippedRenderer = TextContentRenderer {
+        $0.extensions = extensions
+        $0.lineBreakRendering = .strip
+    }
 
     func testOneHeadNoBody() {
         assertCompact("Abc|Def\n---|---", "Abc| Def")

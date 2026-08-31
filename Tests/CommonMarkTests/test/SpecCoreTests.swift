@@ -7,9 +7,9 @@ import CommonMarkTestUtil
 /// XCTest 无参数化测试:遍历全部示例,逐例断言(失败信息含示例编号/章节)。
 final class SpecCoreTests: XCTestCase {
 
-    private static let parser = Parser.builder().build()
+    private static let parser = Parser()
     // The spec says URL-escaping is optional, but the examples assume that it's enabled.
-    private static let renderer = HtmlRenderer.builder().percentEncodeUrls(true).build()
+    private static let renderer = HtmlRenderer { $0.percentEncodeUrls = true }
 
     func testTextNodesContiguous() {
         for example in ExampleReader.readExamples(TestResources.spec(in: testResourceBundle)) {

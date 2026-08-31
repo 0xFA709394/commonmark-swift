@@ -5,8 +5,8 @@ import CommonMarkTestUtil
 /// 移植自 commonmark/src/test/java/org/commonmark/test/HeadingParserTest.java
 final class HeadingParserTests: XCTestCase, RenderingTestCase {
 
-    private static let parser = Parser.builder().build()
-    private static let renderer = HtmlRenderer.builder().build()
+    private static let parser = Parser()
+    private static let renderer = HtmlRenderer()
 
     func testAtxHeadingStart() {
         assertRendering("# test", "<h1>test</h1>\n")

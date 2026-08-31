@@ -7,8 +7,8 @@ import CommonMarkTestUtil
 final class YamlFrontMatterDataTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [YamlFrontMatterExtension()]
-    private let parser = Parser.builder().extensions(YamlFrontMatterDataTests.extensions).build()
-    private let renderer = HtmlRenderer.builder().extensions(YamlFrontMatterDataTests.extensions).build()
+    private let parser = Parser { $0.extensions = YamlFrontMatterDataTests.extensions }
+    private let renderer = HtmlRenderer { $0.extensions = YamlFrontMatterDataTests.extensions }
 
     func render(_ source: String) -> String {
         renderer.render(parser.parse(source))

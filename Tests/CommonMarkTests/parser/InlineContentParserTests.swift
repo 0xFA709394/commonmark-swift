@@ -6,9 +6,9 @@ final class InlineContentParserTests: XCTestCase {
 
     func testCustomInlineContentParser() {
         let parser =
-            Parser.builder()
-            .customInlineContentParserFactory(DollarInlineParser.Factory())
-            .build()
+            Parser {
+                $0.customInlineContentParserFactories = [DollarInlineParser.Factory()]
+            }
         let doc = parser.parse("Test: $hey *there*$ $you$\n\n# Heading $heading$\n")
         let inline1: DollarInline = Nodes.find(doc, DollarInline.self)
         XCTAssertEqual(inline1.literal, "hey *there*")
@@ -32,9 +32,9 @@ final class InlineContentParserTests: XCTestCase {
         // ![] is used for images, but if it's not followed by a [, it should be possible to
         // parse it differently.
         let parser =
-            Parser.builder()
-            .customInlineContentParserFactory(BangInlineParser.Factory())
-            .build()
+            Parser {
+                $0.customInlineContentParserFactories = [BangInlineParser.Factory()]
+            }
         let doc = parser.parse("![image](url) !notimage")
         let image: Image = Nodes.find(doc, Image.self)
         XCTAssertEqual(image.destination, "url")
@@ -66,7 +66,7 @@ final class InlineContentParserTests: XCTestCase {
             if end == -1 {
                 return ParsedInline.none()
             }
-            let content = scanner.getSource(pos, scanner.position()).getContent()
+            let content = scanner.getSource(pos, scanner.position()).content
             scanner.next()
             defer { index += 1 }
             return ParsedInline.of(DollarInline(content, index), scanner.position())

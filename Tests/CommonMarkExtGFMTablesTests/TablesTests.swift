@@ -11,8 +11,8 @@ import CommonMarkTestUtil
 final class TablesTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [TablesExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let renderer = HtmlRenderer { $0.extensions = extensions }
 
     func testMustHaveHeaderAndSeparator() {
         assertRendering("Abc|Def", "<p>Abc|Def</p>\n")
@@ -701,8 +701,8 @@ final class TablesTests: XCTestCase, RenderingTestCase {
         // maxCells = 3:表头 Abc/Def 占 2 个,第一行体单元格只剩 1 个名额("2" 被丢弃),
         // 第二行体单元格全部丢弃(空行)。
         let ext = TablesExtension(maxCells: 3)
-        let parser = Parser.builder().extensions([ext]).build()
-        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
+        let renderer = HtmlRenderer { $0.extensions = [ext] }
         XCTAssertEqual(
             renderer.render(parser.parse("Abc|Def\n---|---\n1|2\n3|4\n")),
             """
@@ -727,8 +727,8 @@ final class TablesTests: XCTestCase, RenderingTestCase {
     func testMaxCellsNotExceededRendersFullTable() {
         // 恰好达到上限(4 个单元格)时不截断
         let ext = TablesExtension(maxCells: 4)
-        let parser = Parser.builder().extensions([ext]).build()
-        let renderer = HtmlRenderer.builder().extensions([ext]).build()
+        let parser = Parser { $0.extensions = [ext] }
+        let renderer = HtmlRenderer { $0.extensions = [ext] }
         XCTAssertEqual(
             renderer.render(parser.parse("Abc|Def\n---|---\n1|2\n")),
             """
@@ -753,15 +753,15 @@ final class TablesTests: XCTestCase, RenderingTestCase {
     private final class TableAttributeProvider: AttributeProvider {
         func setAttributes(_ node: Node, _ tagName: String, _ attributes: OrderedMap) {
             if node is TableBlock {
-                attributes.put("test", "block")
+                attributes["test"] = "block"
             } else if node is TableHead {
-                attributes.put("test", "head")
+                attributes["test"] = "head"
             } else if node is TableBody {
-                attributes.put("test", "body")
+                attributes["test"] = "body"
             } else if node is TableRow {
-                attributes.put("test", "row")
+                attributes["test"] = "row"
             } else if node is TableCell {
-                attributes.put("test", "cell")
+                attributes["test"] = "cell"
             }
         }
     }
@@ -773,11 +773,10 @@ final class TablesTests: XCTestCase, RenderingTestCase {
     }
 
     func testAttributeProviderIsApplied() {
-        let renderer =
-            HtmlRenderer.builder()
-            .attributeProviderFactory(TableAttributeProviderFactory())
-            .extensions(Self.extensions)
-            .build()
+        let renderer = HtmlRenderer {
+            $0.attributeProviderFactories = [TableAttributeProviderFactory()]
+            $0.extensions = Self.extensions
+        }
         let rendered = renderer.render(Self.parser.parse("Abc|Def\n---|---\n1|2"))
         XCTAssertEqual(
             rendered,
@@ -803,7 +802,7 @@ final class TablesTests: XCTestCase, RenderingTestCase {
     private final class WidthAttributeProvider: AttributeProvider {
         func setAttributes(_ node: Node, _ tagName: String, _ attributes: OrderedMap) {
             if let cell = node as? TableCell, tagName == "th" {
-                attributes.put("width", "\(cell.width)em")
+                attributes["width"] = "\(cell.width)em"
             }
         }
     }
@@ -815,11 +814,10 @@ final class TablesTests: XCTestCase, RenderingTestCase {
     }
 
     func testColumnWidthIsRecorded() {
-        let renderer =
-            HtmlRenderer.builder()
-            .attributeProviderFactory(WidthAttributeProviderFactory())
-            .extensions(Self.extensions)
-            .build()
+        let renderer = HtmlRenderer {
+            $0.attributeProviderFactories = [WidthAttributeProviderFactory()]
+            $0.extensions = Self.extensions
+        }
         let rendered = renderer.render(Self.parser.parse("Abc|Def\n-----|---\n1|2"))
         XCTAssertEqual(
             rendered,
@@ -843,65 +841,64 @@ final class TablesTests: XCTestCase, RenderingTestCase {
     }
 
     func testSourceSpans() {
-        let parser =
-            Parser.builder()
-            .extensions(Self.extensions)
-            .includeSourceSpans(.blocksAndInlines)
-            .build()
+        let parser = Parser {
+            $0.extensions = Self.extensions
+            $0.includeSourceSpans = .blocksAndInlines
+        }
         let document = parser.parse("Abc|Def\n---|---\n|1|2\n 3|four|\n|||\n")
 
         let block = document.firstChild as! TableBlock
         XCTAssertEqual(
             block.sourceSpans,
             [
-                SourceSpan.of(0, 0, 0, 7),
-                SourceSpan.of(1, 0, 8, 7),
-                SourceSpan.of(2, 0, 16, 4),
-                SourceSpan.of(3, 0, 21, 8),
-                SourceSpan.of(4, 0, 30, 3),
+                SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7),
+                SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 8, length: 7),
+                SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 16, length: 4),
+                SourceSpan(lineIndex: 3, columnIndex: 0, inputIndex: 21, length: 8),
+                SourceSpan(lineIndex: 4, columnIndex: 0, inputIndex: 30, length: 3),
             ])
 
         let head = block.firstChild as! TableHead
-        XCTAssertEqual(head.sourceSpans, [SourceSpan.of(0, 0, 0, 7)])
+        XCTAssertEqual(head.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7)])
 
         let headRow = head.firstChild as! TableRow
-        XCTAssertEqual(headRow.sourceSpans, [SourceSpan.of(0, 0, 0, 7)])
+        XCTAssertEqual(headRow.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 7)])
         let headRowCell1 = headRow.firstChild as! TableCell
         let headRowCell2 = headRow.lastChild as! TableCell
-        XCTAssertEqual(headRowCell1.sourceSpans, [SourceSpan.of(0, 0, 0, 3)])
-        XCTAssertEqual(headRowCell1.firstChild!.sourceSpans, [SourceSpan.of(0, 0, 0, 3)])
-        XCTAssertEqual(headRowCell2.sourceSpans, [SourceSpan.of(0, 4, 4, 3)])
-        XCTAssertEqual(headRowCell2.firstChild!.sourceSpans, [SourceSpan.of(0, 4, 4, 3)])
+        XCTAssertEqual(headRowCell1.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3)])
+        XCTAssertEqual(headRowCell1.firstChild!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3)])
+        XCTAssertEqual(headRowCell2.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 4, inputIndex: 4, length: 3)])
+        XCTAssertEqual(headRowCell2.firstChild!.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 4, inputIndex: 4, length: 3)])
 
         let body = block.lastChild as! TableBody
         XCTAssertEqual(
             body.sourceSpans,
             [
-                SourceSpan.of(2, 0, 16, 4),
-                SourceSpan.of(3, 0, 21, 8),
-                SourceSpan.of(4, 0, 30, 3),
+                SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 16, length: 4),
+                SourceSpan(lineIndex: 3, columnIndex: 0, inputIndex: 21, length: 8),
+                SourceSpan(lineIndex: 4, columnIndex: 0, inputIndex: 30, length: 3),
             ])
 
         let bodyRow1 = body.firstChild as! TableRow
-        XCTAssertEqual(bodyRow1.sourceSpans, [SourceSpan.of(2, 0, 16, 4)])
+        XCTAssertEqual(bodyRow1.sourceSpans, [SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 16, length: 4)])
         let bodyRow1Cell1 = bodyRow1.firstChild as! TableCell
         let bodyRow1Cell2 = bodyRow1.lastChild as! TableCell
-        XCTAssertEqual(bodyRow1Cell1.sourceSpans, [SourceSpan.of(2, 1, 17, 1)])
-        XCTAssertEqual(bodyRow1Cell1.firstChild!.sourceSpans, [SourceSpan.of(2, 1, 17, 1)])
-        XCTAssertEqual(bodyRow1Cell2.sourceSpans, [SourceSpan.of(2, 3, 19, 1)])
-        XCTAssertEqual(bodyRow1Cell2.firstChild!.sourceSpans, [SourceSpan.of(2, 3, 19, 1)])
+        XCTAssertEqual(bodyRow1Cell1.sourceSpans, [SourceSpan(lineIndex: 2, columnIndex: 1, inputIndex: 17, length: 1)])
+        XCTAssertEqual(bodyRow1Cell1.firstChild!.sourceSpans, [SourceSpan(lineIndex: 2, columnIndex: 1, inputIndex: 17, length: 1)])
+        XCTAssertEqual(bodyRow1Cell2.sourceSpans, [SourceSpan(lineIndex: 2, columnIndex: 3, inputIndex: 19, length: 1)])
+        XCTAssertEqual(bodyRow1Cell2.firstChild!.sourceSpans, [SourceSpan(lineIndex: 2, columnIndex: 3, inputIndex: 19, length: 1)])
 
         let bodyRow2 = body.firstChild!.next as! TableRow
-        XCTAssertEqual(bodyRow2.sourceSpans, [SourceSpan.of(3, 0, 21, 8)])
+        XCTAssertEqual(bodyRow2.sourceSpans, [SourceSpan(lineIndex: 3, columnIndex: 0, inputIndex: 21, length: 8)])
         let bodyRow2Cell1 = bodyRow2.firstChild as! TableCell
         let bodyRow2Cell2 = bodyRow2.lastChild as! TableCell
-        XCTAssertEqual(bodyRow2Cell1.sourceSpans, [SourceSpan.of(3, 1, 22, 1)])
-        XCTAssertEqual(bodyRow2Cell1.firstChild!.sourceSpans, [SourceSpan.of(3, 1, 22, 1)])
-        XCTAssertEqual(bodyRow2Cell2.sourceSpans, [SourceSpan.of(3, 3, 24, 4)])
-        XCTAssertEqual(bodyRow2Cell2.firstChild!.sourceSpans, [SourceSpan.of(3, 3, 24, 4)])
+        XCTAssertEqual(bodyRow2Cell1.sourceSpans, [SourceSpan(lineIndex: 3, columnIndex: 1, inputIndex: 22, length: 1)])
+        XCTAssertEqual(bodyRow2Cell1.firstChild!.sourceSpans, [SourceSpan(lineIndex: 3, columnIndex: 1, inputIndex: 22, length: 1)])
+        XCTAssertEqual(bodyRow2Cell2.sourceSpans, [SourceSpan(lineIndex: 3, columnIndex: 3, inputIndex: 24, length: 4)])
+        XCTAssertEqual(bodyRow2Cell2.firstChild!.sourceSpans, [SourceSpan(lineIndex: 3, columnIndex: 3, inputIndex: 24, length: 4)])
 
         let bodyRow3 = body.lastChild as! TableRow
-        XCTAssertEqual(bodyRow3.sourceSpans, [SourceSpan.of(4, 0, 30, 3)])
+        XCTAssertEqual(bodyRow3.sourceSpans, [SourceSpan(lineIndex: 4, columnIndex: 0, inputIndex: 30, length: 3)])
         let bodyRow3Cell1 = bodyRow3.firstChild as! TableCell
         let bodyRow3Cell2 = bodyRow3.lastChild as! TableCell
         XCTAssertEqual(bodyRow3Cell1.sourceSpans, [])
@@ -909,11 +906,10 @@ final class TablesTests: XCTestCase, RenderingTestCase {
     }
 
     func testSourceSpansWhenInterrupting() {
-        let parser =
-            Parser.builder()
-            .extensions(Self.extensions)
-            .includeSourceSpans(.blocksAndInlines)
-            .build()
+        let parser = Parser {
+            $0.extensions = Self.extensions
+            $0.includeSourceSpans = .blocksAndInlines
+        }
         let document = parser.parse("a\nbc\n|de|\n|---|\n|fg|\n")
 
         let paragraph = document.firstChild as! Paragraph
@@ -925,15 +921,15 @@ final class TablesTests: XCTestCase, RenderingTestCase {
 
         XCTAssertEqual(
             paragraph.sourceSpans,
-            [SourceSpan.of(0, 0, 0, 1), SourceSpan.of(1, 0, 2, 2)])
+            [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 1), SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 2, length: 2)])
 
         let table = document.lastChild as! TableBlock
         XCTAssertEqual(
             table.sourceSpans,
             [
-                SourceSpan.of(2, 0, 5, 4),
-                SourceSpan.of(3, 0, 10, 5),
-                SourceSpan.of(4, 0, 16, 4),
+                SourceSpan(lineIndex: 2, columnIndex: 0, inputIndex: 5, length: 4),
+                SourceSpan(lineIndex: 3, columnIndex: 0, inputIndex: 10, length: 5),
+                SourceSpan(lineIndex: 4, columnIndex: 0, inputIndex: 16, length: 4),
             ])
     }
 

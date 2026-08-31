@@ -5,16 +5,16 @@ import CommonMarkExtHeadingAnchor
 /// 移植自 commonmark-ext-heading-anchor/.../HeadingAnchorConfigurationTest.java
 final class HeadingAnchorConfigurationTests: XCTestCase {
 
-    private static let parser = Parser.builder().build()
+    private static let parser = Parser()
 
     private func buildRenderer(_ defaultId: String, _ prefix: String, _ suffix: String) -> HtmlRenderer {
         let ext = HeadingAnchorExtension(defaultId: defaultId, idPrefix: prefix, idSuffix: suffix)
-        return HtmlRenderer.builder().extensions([ext]).build()
+        return HtmlRenderer { $0.extensions = [ext] }
     }
 
     func testDefaultConfigurationHasNoAdditions() {
         let renderer =
-            HtmlRenderer.builder().extensions([HeadingAnchorExtension()]).build()
+            HtmlRenderer { $0.extensions = [HeadingAnchorExtension()] }
         XCTAssertEqual(doRender(renderer, "# "), "<h1 id=\"id\"></h1>\n")
     }
 

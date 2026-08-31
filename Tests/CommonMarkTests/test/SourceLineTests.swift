@@ -8,18 +8,18 @@ import XCTest
 final class SourceLineTests: XCTestCase {
 
     func testSubstring() {
-        let line = SourceLine.of("abcd", SourceSpan.of(3, 10, 13, 4))
+        let line = SourceLine(content: "abcd", span: SourceSpan(lineIndex: 3, columnIndex: 10, inputIndex: 13, length: 4))
 
-        assertSourceLine(line.substring(0, 4), "abcd", SourceSpan.of(3, 10, 13, 4))
-        assertSourceLine(line.substring(0, 3), "abc", SourceSpan.of(3, 10, 13, 3))
-        assertSourceLine(line.substring(0, 2), "ab", SourceSpan.of(3, 10, 13, 2))
-        assertSourceLine(line.substring(0, 1), "a", SourceSpan.of(3, 10, 13, 1))
+        assertSourceLine(line.substring(0, 4), "abcd", SourceSpan(lineIndex: 3, columnIndex: 10, inputIndex: 13, length: 4))
+        assertSourceLine(line.substring(0, 3), "abc", SourceSpan(lineIndex: 3, columnIndex: 10, inputIndex: 13, length: 3))
+        assertSourceLine(line.substring(0, 2), "ab", SourceSpan(lineIndex: 3, columnIndex: 10, inputIndex: 13, length: 2))
+        assertSourceLine(line.substring(0, 1), "a", SourceSpan(lineIndex: 3, columnIndex: 10, inputIndex: 13, length: 1))
         assertSourceLine(line.substring(0, 0), "", nil)
 
-        assertSourceLine(line.substring(1, 4), "bcd", SourceSpan.of(3, 11, 14, 3))
-        assertSourceLine(line.substring(1, 3), "bc", SourceSpan.of(3, 11, 14, 2))
+        assertSourceLine(line.substring(1, 4), "bcd", SourceSpan(lineIndex: 3, columnIndex: 11, inputIndex: 14, length: 3))
+        assertSourceLine(line.substring(1, 3), "bc", SourceSpan(lineIndex: 3, columnIndex: 11, inputIndex: 14, length: 2))
 
-        assertSourceLine(line.substring(3, 4), "d", SourceSpan.of(3, 13, 16, 1))
+        assertSourceLine(line.substring(3, 4), "d", SourceSpan(lineIndex: 3, columnIndex: 13, inputIndex: 16, length: 1))
         assertSourceLine(line.substring(4, 4), "", nil)
     }
 

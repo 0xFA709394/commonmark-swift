@@ -155,7 +155,7 @@ final class LinkReferenceDefinitionParserTests: XCTestCase {
     }
 
     private func parse(_ content: String) {
-        parser.parse(SourceLine.of(content, nil))
+        parser.parse(SourceLine(content: content, span: nil))
     }
 
     private func assertParagraph(_ input: String) {
@@ -166,7 +166,7 @@ final class LinkReferenceDefinitionParserTests: XCTestCase {
         _ input: String, _ state: LinkReferenceDefinitionParser.State, _ paragraphContent: String
     ) {
         let parser = LinkReferenceDefinitionParser()
-        parser.parse(SourceLine.of(input, nil))
+        parser.parse(SourceLine(content: input, span: nil))
         XCTAssertEqual(parser.state, state)
         assertParagraphLines(paragraphContent, parser)
     }
@@ -180,7 +180,7 @@ final class LinkReferenceDefinitionParserTests: XCTestCase {
     }
 
     private func assertParagraphLines(_ expectedContent: String, _ parser: LinkReferenceDefinitionParser) {
-        let actual = parser.getParagraphLines().getContent()
+        let actual = parser.getParagraphLines().content
         XCTAssertEqual(actual, expectedContent)
     }
 }

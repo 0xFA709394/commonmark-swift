@@ -7,7 +7,7 @@ final class DelimitedTests: XCTestCase {
     func testEmphasisDelimiters() {
         let input = "* *emphasis* \n* **strong** \n* _important_ \n* __CRITICAL__ \n"
 
-        let parser = Parser.builder().build()
+        let parser = Parser()
         let document = parser.parse(input)
 
         final class CollectVisitor: AbstractVisitor {

@@ -8,8 +8,8 @@ final class YamlFrontMatterMarkdownRendererRawContentTests: XCTestCase {
     private static let extensions: [any Extension] = [
         YamlFrontMatterExtension(parserFactory: RawContentParser.Factory())
     ]
-    private let parser = Parser.builder().extensions(YamlFrontMatterMarkdownRendererRawContentTests.extensions).build()
-    private let renderer = MarkdownRenderer.builder().extensions(YamlFrontMatterMarkdownRendererRawContentTests.extensions).build()
+    private let parser = Parser { $0.extensions = YamlFrontMatterMarkdownRendererRawContentTests.extensions }
+    private let renderer = MarkdownRenderer { $0.extensions = YamlFrontMatterMarkdownRendererRawContentTests.extensions }
 
     func testRoundTripSimple() {
         assertRoundTrip("---\ntitle: My Document\n---\n\nMarkdown content\n")

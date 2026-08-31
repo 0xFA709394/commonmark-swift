@@ -7,9 +7,9 @@ import CommonMarkTestUtil
 /// 与 SpecCoreTests 相同,但解析前把换行符转换为 Windows 风格 CR+LF。
 final class SpecCrLfCoreTests: XCTestCase {
 
-    private static let parser = Parser.builder().build()
+    private static let parser = Parser()
     // The spec says URL-escaping is optional, but the examples assume that it's enabled.
-    private static let renderer = HtmlRenderer.builder().percentEncodeUrls(true).build()
+    private static let renderer = HtmlRenderer { $0.percentEncodeUrls = true }
 
     func testHtmlRendering() {
         for example in ExampleReader.readExamples(TestResources.spec(in: testResourceBundle)) {

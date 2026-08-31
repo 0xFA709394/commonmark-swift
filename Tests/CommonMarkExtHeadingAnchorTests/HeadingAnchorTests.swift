@@ -7,8 +7,8 @@ import CommonMarkTestUtil
 final class HeadingAnchorTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [HeadingAnchorExtension()]
-    private static let parser = Parser.builder().build()
-    private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser()
+    private static let renderer = HtmlRenderer { $0.extensions = extensions }
 
     func testBaseCaseSingleHeader() {
         assertRendering("# Heading here\n", "<h1 id=\"heading-here\">Heading here</h1>\n")

@@ -7,9 +7,9 @@ import CommonMarkTestUtil
 final class StrikethroughTests: XCTestCase, RenderingTestCase {
 
     private static let extensions: [any Extension] = [StrikethroughExtension()]
-    private static let parser = Parser.builder().extensions(extensions).build()
-    private static let htmlRenderer = HtmlRenderer.builder().extensions(extensions).build()
-    private static let contentRenderer = TextContentRenderer.builder().extensions(extensions).build()
+    private static let parser = Parser { $0.extensions = extensions }
+    private static let htmlRenderer = HtmlRenderer { $0.extensions = extensions }
+    private static let contentRenderer = TextContentRenderer { $0.extensions = extensions }
 
     func testOneTildeIsEnough() {
         assertRendering("~foo~", "<p><del>foo</del></p>\n")
@@ -70,27 +70,25 @@ final class StrikethroughTests: XCTestCase, RenderingTestCase {
     }
 
     func testRequireTwoTildesOption() {
-        let parser =
-            Parser.builder()
-            .extensions([StrikethroughExtension(requiresTwoTildes: true)])
-            .customDelimiterProcessor(SubscriptDelimiterProcessor())
-            .build()
+        let parser = Parser {
+            $0.extensions = [StrikethroughExtension(requiresTwoTildes: true)]
+            $0.customDelimiterProcessors = [SubscriptDelimiterProcessor()]
+        }
 
         let document = parser.parse("~foo~ ~~bar~~")
         XCTAssertEqual(Self.contentRenderer.render(document), "(sub)foo(/sub) /bar/")
     }
 
     func testSourceSpans() {
-        let parser =
-            Parser.builder()
-            .extensions(Self.extensions)
-            .includeSourceSpans(.blocksAndInlines)
-            .build()
+        let parser = Parser {
+            $0.extensions = Self.extensions
+            $0.includeSourceSpans = .blocksAndInlines
+        }
 
         let document = parser.parse("hey ~~there~~\n")
         let block = document.firstChild as! Paragraph
         let strikethrough = block.lastChild!
-        XCTAssertEqual(strikethrough.sourceSpans, [SourceSpan.of(0, 4, 4, 9)])
+        XCTAssertEqual(strikethrough.sourceSpans, [SourceSpan(lineIndex: 0, columnIndex: 4, inputIndex: 4, length: 9)])
     }
 
     func render(_ source: String) -> String {

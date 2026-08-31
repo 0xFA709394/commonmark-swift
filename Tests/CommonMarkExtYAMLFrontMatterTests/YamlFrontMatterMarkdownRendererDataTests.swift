@@ -6,8 +6,8 @@ import CommonMarkExtYAMLFrontMatter
 final class YamlFrontMatterMarkdownRendererDataTests: XCTestCase {
 
     private static let extensions: [any Extension] = [YamlFrontMatterExtension()]
-    private let parser = Parser.builder().extensions(YamlFrontMatterMarkdownRendererDataTests.extensions).build()
-    private let renderer = MarkdownRenderer.builder().extensions(YamlFrontMatterMarkdownRendererDataTests.extensions).build()
+    private let parser = Parser { $0.extensions = YamlFrontMatterMarkdownRendererDataTests.extensions }
+    private let renderer = MarkdownRenderer { $0.extensions = YamlFrontMatterMarkdownRendererDataTests.extensions }
 
     // ===== Round-trip tests (parse string -> render -> compare to input) =====
 

@@ -4,15 +4,16 @@ import CommonMark
 
 /// Extension for adding task list items.
 ///
-/// Create it with `create()` and then configure it on the builders.
+/// Create it with `TaskListItemsExtension()` and then configure it on the parser and renderer.
 ///
 /// 移植自 org.commonmark.ext.task.list.items.TaskListItemsExtension
 public final class TaskListItemsExtension: ParserExtension, HtmlRendererExtension,
     MarkdownRendererExtension
 {
 
-    private init() {}
+    public init() {}
 
+    @available(*, deprecated, message: "use TaskListItemsExtension()")
     public static func create() -> any Extension {
         TaskListItemsExtension()
     }

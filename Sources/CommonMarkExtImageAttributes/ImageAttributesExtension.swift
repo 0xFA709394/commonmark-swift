@@ -4,13 +4,14 @@ import CommonMark
 
 /// Extension for adding attributes to image nodes.
 ///
-/// Create it with `create()` and then configure it on the builders.
+/// Create it with `ImageAttributesExtension()` and then configure it on the parser and renderer.
 ///
 /// 移植自 org.commonmark.ext.image.attributes.ImageAttributesExtension
 public final class ImageAttributesExtension: ParserExtension, HtmlRendererExtension {
 
-    private init() {}
+    public init() {}
 
+    @available(*, deprecated, message: "use ImageAttributesExtension()")
     public static func create() -> any Extension {
         ImageAttributesExtension()
     }

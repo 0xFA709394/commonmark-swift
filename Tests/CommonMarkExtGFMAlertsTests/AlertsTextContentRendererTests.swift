@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-gfm-alerts/.../AlertsTextContentRendererTest.java
 final class AlertsTextContentRendererTests: XCTestCase {
 
-    private static let extensions: [any Extension] = [AlertsExtension.create()]
+    private static let extensions: [any Extension] = [AlertsExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
 
     private static let compactRenderer = TextContentRenderer.builder().extensions(extensions).build()
@@ -16,7 +16,7 @@ final class AlertsTextContentRendererTests: XCTestCase {
         TextContentRenderer.builder().extensions(extensions).lineBreakRendering(.strip).build()
 
     private static let extensionsCustomTitles: [any Extension] = [
-        AlertsExtension.builder().allowCustomTitles(true).allowNestedAlerts(true).build()
+        AlertsExtension(allowsCustomTitles: true, allowsNestedAlerts: true)
     ]
     private static let parserCustomTitles = Parser.builder().extensions(extensionsCustomTitles).build()
 

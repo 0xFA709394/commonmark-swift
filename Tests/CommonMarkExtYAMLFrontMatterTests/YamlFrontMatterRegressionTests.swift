@@ -5,7 +5,7 @@ import CommonMarkExtYAMLFrontMatter
 /// 回归测试:YAML front matter 扩展的缺陷修复
 final class YamlFrontMatterRegressionTests: XCTestCase {
 
-    private static let extensions: [any Extension] = [YamlFrontMatterExtension.create()]
+    private static let extensions: [any Extension] = [YamlFrontMatterExtension()]
     private let parser = Parser.builder().extensions(YamlFrontMatterRegressionTests.extensions).build()
 
     private func getFrontMatterData(_ input: String) -> [String: [String]] {

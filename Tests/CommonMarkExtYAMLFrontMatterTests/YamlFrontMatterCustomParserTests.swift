@@ -6,7 +6,9 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-yaml-front-matter/.../YamlFrontMatterCustomParserTest.java
 final class YamlFrontMatterCustomParserTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [YamlFrontMatterExtension.create(CustomParserFactory())]
+    private static let extensions: [any Extension] = [
+        YamlFrontMatterExtension(parserFactory: CustomParserFactory())
+    ]
     private lazy var parser = Parser.builder().extensions(YamlFrontMatterCustomParserTests.extensions).build()
     private lazy var renderer = HtmlRenderer.builder().extensions(YamlFrontMatterCustomParserTests.extensions).build()
 

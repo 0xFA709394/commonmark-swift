@@ -5,7 +5,9 @@ import CommonMarkExtYAMLFrontMatter
 /// 移植自 commonmark-ext-yaml-front-matter/.../YamlFrontMatterMarkdownRendererRawContentTest.java
 final class YamlFrontMatterMarkdownRendererRawContentTests: XCTestCase {
 
-    private static let extensions: [any Extension] = [YamlFrontMatterExtension.create(RawContentParser.Factory())]
+    private static let extensions: [any Extension] = [
+        YamlFrontMatterExtension(parserFactory: RawContentParser.Factory())
+    ]
     private let parser = Parser.builder().extensions(YamlFrontMatterMarkdownRendererRawContentTests.extensions).build()
     private let renderer = MarkdownRenderer.builder().extensions(YamlFrontMatterMarkdownRendererRawContentTests.extensions).build()
 

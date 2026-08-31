@@ -35,16 +35,16 @@ import CommonMarkExtYAMLFrontMatter
 @objc public final class MarkdownView: UITextView {
 
     private static let extensions: [any Extension] = [
-        StrikethroughExtension.create(),
-        InsExtension.create(),
-        HeadingAnchorExtension.create(),
-        TaskListItemsExtension.create(),
-        ImageAttributesExtension.create(),
-        AutolinkExtension.create(),
-        YamlFrontMatterExtension.create(),
-        TablesExtension.create(),
-        AlertsExtension.create(),
-        FootnotesExtension.create(),
+        StrikethroughExtension(),
+        InsExtension(),
+        HeadingAnchorExtension(),
+        TaskListItemsExtension(),
+        ImageAttributesExtension(),
+        AutolinkExtension(),
+        YamlFrontMatterExtension(),
+        TablesExtension(),
+        AlertsExtension(),
+        FootnotesExtension(),
     ]
     private static let parser = Parser { $0.extensions = extensions }
 

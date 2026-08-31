@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-gfm-strikethrough/.../StrikethroughSpecTest.java
 final class StrikethroughSpecTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [StrikethroughExtension.create()]
+    private static let extensions: [any Extension] = [StrikethroughExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
 

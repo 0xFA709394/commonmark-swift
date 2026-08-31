@@ -5,7 +5,7 @@ import CommonMarkExtIns
 /// 移植自 commonmark-ext-ins/src/test/java/org/commonmark/ext/ins/InsMarkdownRendererTest.java
 final class InsMarkdownRendererTests: XCTestCase {
 
-    private static let extensions: [any Extension] = [InsExtension.create()]
+    private static let extensions: [any Extension] = [InsExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = MarkdownRenderer.builder().extensions(extensions).build()
 

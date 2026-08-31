@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-image-attributes/.../ImageAttributesTest.java
 final class ImageAttributesTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [ImageAttributesExtension.create()]
+    private static let extensions: [any Extension] = [ImageAttributesExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
 

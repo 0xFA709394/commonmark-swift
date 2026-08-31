@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-gfm-tables/.../TablesSpecTest.java
 final class TablesSpecTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [TablesExtension.create()]
+    private static let extensions: [any Extension] = [TablesExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
 

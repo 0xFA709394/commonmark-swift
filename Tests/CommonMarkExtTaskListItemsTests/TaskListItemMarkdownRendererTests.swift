@@ -5,7 +5,7 @@ import CommonMarkExtTaskListItems
 /// 移植自 commonmark-ext-task-list-items/.../TaskListItemMarkdownRendererTest.java
 final class TaskListItemMarkdownRendererTests: XCTestCase {
 
-    private static let extensions: [any Extension] = [TaskListItemsExtension.create()]
+    private static let extensions: [any Extension] = [TaskListItemsExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = MarkdownRenderer.builder().extensions(extensions).build()
 

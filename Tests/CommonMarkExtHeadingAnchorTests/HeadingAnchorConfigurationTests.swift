@@ -8,18 +8,13 @@ final class HeadingAnchorConfigurationTests: XCTestCase {
     private static let parser = Parser.builder().build()
 
     private func buildRenderer(_ defaultId: String, _ prefix: String, _ suffix: String) -> HtmlRenderer {
-        let ext =
-            HeadingAnchorExtension.builder()
-            .defaultId(defaultId)
-            .idPrefix(prefix)
-            .idSuffix(suffix)
-            .build()
+        let ext = HeadingAnchorExtension(defaultId: defaultId, idPrefix: prefix, idSuffix: suffix)
         return HtmlRenderer.builder().extensions([ext]).build()
     }
 
     func testDefaultConfigurationHasNoAdditions() {
         let renderer =
-            HtmlRenderer.builder().extensions([HeadingAnchorExtension.create()]).build()
+            HtmlRenderer.builder().extensions([HeadingAnchorExtension()]).build()
         XCTAssertEqual(doRender(renderer, "# "), "<h1 id=\"id\"></h1>\n")
     }
 

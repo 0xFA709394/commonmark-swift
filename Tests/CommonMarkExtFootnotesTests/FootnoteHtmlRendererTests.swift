@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-footnotes/.../FootnoteHtmlRendererTest.java
 final class FootnoteHtmlRendererTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [FootnotesExtension.create()]
+    private static let extensions: [any Extension] = [FootnotesExtension()]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = HtmlRenderer.builder().extensions(extensions).build()
 
@@ -348,7 +348,7 @@ final class FootnoteHtmlRendererTests: XCTestCase, RenderingTestCase {
     }
 
     private func assertRenderingInline(_ source: String, _ expected: String) {
-        let ext = FootnotesExtension.builder().inlineFootnotes(true).build()
+        let ext = FootnotesExtension(inlineFootnotes: true)
         let parser = Parser.builder().extensions([ext]).build()
         let renderer = HtmlRenderer.builder().extensions([ext]).build()
         Asserts.assertRendering(source, expected: expected, actual: renderer.render(parser.parse(source)))

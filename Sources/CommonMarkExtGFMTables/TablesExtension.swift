@@ -4,7 +4,7 @@ import CommonMark
 
 /// Extension for GFM tables using "|" pipes (GitHub Flavored Markdown).
 ///
-/// Create it with `create()` and then configure it on the builders.
+/// Create it with `TablesExtension(maxCells:)` and then configure it on the parser and renderer.
 ///
 /// The parsed tables are turned into `TableBlock` blocks.
 ///
@@ -15,20 +15,27 @@ public final class TablesExtension: ParserExtension, HtmlRendererExtension,
     TextContentRendererExtension, MarkdownRendererExtension
 {
 
-    /// The default limit for the maximum number of cells, see `Builder.maxCells(_:)`.
+    /// The default limit for the maximum number of cells, see `init(maxCells:)`.
     public static let defaultMaxCells = 1_000_000
 
     private let maxCells: Int?
 
-    private init(_ builder: Builder) {
-        self.maxCells = builder.maxCells
+    /// Set the maximum number of cells that are parsed for a single table; once the limit
+    /// is reached, further cells are silently dropped (the table is truncated). This is to
+    /// guard against malicious input.
+    ///
+    /// The default is `TablesExtension.defaultMaxCells`; use `nil` for no limit.
+    public init(maxCells: Int? = TablesExtension.defaultMaxCells) {
+        self.maxCells = maxCells
     }
 
+    @available(*, deprecated, message: "use TablesExtension(maxCells:)")
     public static func create() -> any Extension {
-        builder().build()
+        TablesExtension()
     }
 
     /// a builder to configure the behavior of the extension.
+    @available(*, deprecated, message: "use TablesExtension(maxCells:)")
     public static func builder() -> Builder {
         Builder()
     }
@@ -49,6 +56,7 @@ public final class TablesExtension: ParserExtension, HtmlRendererExtension,
         rendererBuilder._appendNodeRendererFactory(MarkdownFactoryImpl())
     }
 
+    @available(*, deprecated, message: "use TablesExtension(maxCells:)")
     public final class Builder {
 
         var maxCells: Int? = TablesExtension.defaultMaxCells
@@ -68,7 +76,7 @@ public final class TablesExtension: ParserExtension, HtmlRendererExtension,
 
         /// - Returns: a configured extension
         public func build() -> any Extension {
-            TablesExtension(self)
+            TablesExtension(maxCells: maxCells)
         }
     }
 }

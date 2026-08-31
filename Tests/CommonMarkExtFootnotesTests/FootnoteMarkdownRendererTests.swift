@@ -6,7 +6,7 @@ import CommonMarkExtFootnotes
 final class FootnoteMarkdownRendererTests: XCTestCase {
 
     private static let extensions: [any Extension] = [
-        FootnotesExtension.builder().inlineFootnotes(true).build()
+        FootnotesExtension(inlineFootnotes: true)
     ]
     private static let parser = Parser.builder().extensions(extensions).build()
     private static let renderer = MarkdownRenderer.builder().extensions(extensions).build()

@@ -6,7 +6,7 @@ import CommonMarkTestUtil
 /// 移植自 commonmark-ext-yaml-front-matter/.../YamlFrontMatterDataTest.java
 final class YamlFrontMatterDataTests: XCTestCase, RenderingTestCase {
 
-    private static let extensions: [any Extension] = [YamlFrontMatterExtension.create()]
+    private static let extensions: [any Extension] = [YamlFrontMatterExtension()]
     private let parser = Parser.builder().extensions(YamlFrontMatterDataTests.extensions).build()
     private let renderer = HtmlRenderer.builder().extensions(YamlFrontMatterDataTests.extensions).build()
 

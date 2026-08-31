@@ -97,15 +97,15 @@ Node (open class)
 
 ### 3.3 解析流程(两阶段)
 
-入口:`Parser.builder()...build()` → `parser.parse(input:) -> Node`。`Parser` 线程安全,每次 parse 新建 `DocumentParser`。
+入口:`Parser { configuration in ... }` 或 `Parser(configuration:)` → `parser.parse(input:) -> Node`(旧 `Parser.builder()` 保留为 deprecated 转发)。`Parser` 线程安全,每次 parse 新建 `DocumentParser`。
 
 ```
 Markdown 文本
   │
   ▼ DocumentParser.parse (Internal/DocumentParser.swift)
 ┌─ 第一阶段: 逐行 Block 解析 ──────────────────────────────┐
-│ 切行 → 对已打开 block 依次 tryContinue 判断延续            │
-│ → 未匹配则遍历 blockParserFactories.tryStart               │
+│ 切行 → 对已打开 block 依次 continueParsing 判断延续        │
+│ → 未匹配则遍历 blockParserFactories.start                  │
 │   (自定义工厂在前, 核心 7 个工厂在后 → 扩展可覆盖核心语法)   │
 │ → 文本行 addLine 存入活动 parser                            │
 │ maxOpenBlockParsers 限制打开块数防 DoS                      │
@@ -168,17 +168,17 @@ Document AST
 
 ```swift
 // 解析
-let parser = Parser.builder()
-    .extensions([TablesExtension.create(), StrikethroughExtension.create()])
-    .build()
+let parser = Parser { configuration in
+    configuration.extensions = [TablesExtension(), StrikethroughExtension()]
+}
 let document = parser.parse("# heading 1\n\nnot a heading")
 
 // 渲染 HTML
-let html = HtmlRenderer.builder()
-    .escapeHtml(true)
-    .extensions([...])
-    .build()
-    .render(document)
+let html = HtmlRenderer { configuration in
+    configuration.escapeHtml = true
+    configuration.extensions = [...]
+}
+.render(document)
 ```
 
 AST 手工遍历:`document.firstChild` / `node.next` 下钻,或 `Visitor`/`Nodes.between(start:end:)`。

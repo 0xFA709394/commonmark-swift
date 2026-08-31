@@ -37,7 +37,7 @@ let renderer = HtmlRenderer(configuration: .init(escapeHtml: true, sanitizeUrls:
 - `Parser.Configuration`:struct,现有 Builder 的 12 个选项(extensions、enabledBlockTypes、includeSourceSpans、maxOpenBlockParsers、maxInlineNesting、customBlockParserFactories、customInlineContentParserFactories、customDelimiterProcessors、linkProcessors、linkMarkers、postProcessors、inlineParserFactory)全部变为有默认值的 public var,直接用 memberwise init。数组型选项为 `var [T]`,语义与 Builder 追加等价(Configuration 组装时顺序即追加顺序)。
 - `HtmlRenderer.Configuration`(9 项)、`MarkdownRenderer.Configuration`、`TextContentRenderer.Configuration` 同理。
 - 便捷 init:`init()`(默认配置)、`init(_ configure: (inout Configuration) -> Void)`。
-- 旧 `Parser.Builder`/`builder()` 及各渲染器 Builder 保留并标 deprecated;Builder 方法逐字段转发到 Configuration 后构造,行为与现状逐位一致。
+- 旧 `builder()` 与 Builder 各配置方法标 deprecated 并逐字段转发,行为与现状逐位一致。**实施偏差:Builder 类本身不标 deprecated**——`ParserExtension.extend(parserBuilder:)` 等协议签名引用该类型,标在类上会让所有扩展模块的 `extend` 实现产生无法在用例处消除的警告(详见 Parser.swift 注释)。
 
 ### 2. 扩展入口(create()/工厂 → init)
 
@@ -58,7 +58,7 @@ let renderer = HtmlRenderer(configuration: .init(escapeHtml: true, sanitizeUrls:
 
 ### 3. 解析器内部 / 扩展作者 API
 
-- **`BlockContinue` → 真 enum**:`case atIndex(Int)`、`case atColumn(Int)`、`case finished`;`nil` 表示 none。消除 `-1` 哨兵,`DocumentParser` 内部改 switch 匹配。旧 `none()`/`atIndex(_:)`/`atColumn(_:)`/`finished()` 静态方法保留为 deprecated 转发。
+- **`BlockContinue` → 真 enum**:`case atIndex(Int)`、`case atColumn(Int)`、`case finished`;`nil` 表示 none。消除 `-1` 哨兵,`DocumentParser` 内部改 switch 匹配。旧 `none()`/`atIndex(_:)`/`atColumn(_:)`/`finished()` 静态方法保留为 deprecated 转发。**实施细节:**`atIndex(_:)`/`atColumn(_:)` 与 enum case 同名同签名,转发方法须标 `@_disfavoredOverload`,否则重载解析恒选中静态方法导致无限递归/无法消音的 warning;标记后旧写法静默落到 case 上,语义不变。
 - **`BlockStart` → struct(值语义)**:`BlockStart(parsers:)` 取代 `BlockStart.of(...)`;`atIndex`/`atColumn`/`replaceParagraphLines` 返回修改后的副本(链式);`none()` → `nil`。`replaceActiveBlockParser` 保持为 public var。
 - **`SourceLine.of` → `SourceLine(content:span:)`;`SourceSpan.of(line, col, input, len)` → `SourceSpan(lineIndex:columnIndex:inputIndex:length:)`(标签顺序与原 `of` 实参一一对应,保证迁移是机械替换);`SourceLines.of` → init**。旧静态方法 deprecated 转发。
 - **`Characters` → `CharSequenceLike` 协议扩展**:`Characters.isSpaceOrTab(s, i)` → `s.isSpaceOrTab(at: i)`;`find`/`findLineBreak`/`isBlank`/`hasNonSpace`/`skip*`/`skipBackwards`/`skipSpaceTab*` 同步迁移。`Characters` 静态方法保留为 deprecated 转发。
@@ -67,7 +67,7 @@ let renderer = HtmlRenderer(configuration: .init(escapeHtml: true, sanitizeUrls:
   - `BlockParserFactory.tryStart(_:_:)` → 新增 `start(_:matched:)`,默认实现转发;旧方法 deprecated。
   - `InlineContentParser.tryParse` → `parse`(Beta 命名空间内,同模式)。
   - 框架内所有实现者(DocumentParser、各 block parser、扩展)迁移到新名字。
-- **`OrderedMap` 下标化**:`map["attr"] = "v"` / `map["attr"]`;`put`/`get`/`getKeySet` deprecated(`keys` 取代)。
+- **`OrderedMap` 下标化**:`map["attr"] = "v"` / `map["attr"]`;`put`/`get` deprecated。**实施偏差:移植版本无 `getKeySet`**(遍历键直接用 public `entries`),故未引入 `keys`;下标 setter 赋 nil 不表示移除(nil 值对应 HTML 裸属性,如 `<input disabled>`),移除用 `remove(_:)`。
 
 ### 4. 迁移与验证
 

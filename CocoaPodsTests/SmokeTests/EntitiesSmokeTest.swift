@@ -6,8 +6,8 @@ import CommonMark
 final class EntitiesSmokeTest: XCTestCase {
 
     func testNamedEntityDecoding() {
-        let parser = Parser.builder().build()
-        let renderer = HtmlRenderer.builder().build()
+        let parser = Parser()
+        let renderer = HtmlRenderer()
         let html = renderer.render(parser.parse("&amp; &copy;"))
         XCTAssertEqual(html, "<p>&amp; ©</p>\n")
     }

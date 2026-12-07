@@ -83,6 +83,7 @@ Pod::Spec.new do |s|
   end
 
   s.subspec 'UI' do |ss|
+    ss.ios.deployment_target = '16.0'
     ss.source_files = 'Sources/CommonMarkUI/**/*.swift'
     ss.resources    = 'Sources/CommonMarkUI/default.css'
     ss.dependency 'commonmark-swift/Core'

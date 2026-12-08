@@ -5,7 +5,7 @@ import Foundation
 /// 移植自 org.commonmark.internal.inline.AutolinkInlineParser
 final class AutolinkInlineParser: InlineContentParser {
 
-    private static let angleBrackets = AsciiMatcher.builder().c("<").c(">").build()
+    private static let angleBrackets = AsciiMatcher("<>")
 
     /// Java: "^[a-zA-Z][a-zA-Z0-9.+-]{1,31}:[^<>\u0000-\u0020]*$"
     private static let uri = try! NSRegularExpression(
@@ -20,13 +20,13 @@ final class AutolinkInlineParser: InlineContentParser {
     func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
         let scanner = inlineParserState.scanner()
         scanner.next()
-        let textStart = scanner.position()
+        let textStart = scanner.currentPosition
         if scanner.find(AutolinkInlineParser.angleBrackets) > 0 {
             if scanner.peek() != ">" {
-                return ParsedInline.none()
+                return nil
             }
 
-            let textSource = scanner.getSource(textStart, scanner.position())
+            let textSource = scanner.source(from: textStart, to: scanner.currentPosition)
             let content = textSource.content
             scanner.next()
 
@@ -46,12 +46,12 @@ final class AutolinkInlineParser: InlineContentParser {
             if let destination = destination {
                 let link = Link(destination, nil)
                 let text = Text(content)
-                text.setSourceSpans(textSource.sourceSpans)
+                text.sourceSpans = textSource.sourceSpans
                 link.appendChild(text)
-                return ParsedInline.of(link, scanner.position())
+                return ParsedInline(node: link, position: scanner.currentPosition)
             }
         }
-        return ParsedInline.none()
+        return nil
     }
 
     final class Factory: InlineContentParserFactory {

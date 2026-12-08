@@ -57,7 +57,7 @@ final class YamlFrontMatterRawContentTests: XCTestCase, RenderingTestCase {
         let visitor = YamlFrontMatterVisitor()
         document.accept(visitor)
 
-        let content = visitor.getRawContent()
+        let content = visitor.rawContent
         XCTAssertTrue(visitor.isFrontMatterPresent)
         XCTAssertEqual(content, "see: you\n")
     }
@@ -77,7 +77,7 @@ final class YamlFrontMatterRawContentTests: XCTestCase, RenderingTestCase {
         let visitor = YamlFrontMatterVisitor()
         document.accept(visitor)
 
-        XCTAssertFalse(visitor.getRawContent().isEmpty)
+        XCTAssertFalse(visitor.rawContent.isEmpty)
         XCTAssertTrue(visitor.isFrontMatterPresent)
     }
 
@@ -88,7 +88,7 @@ final class YamlFrontMatterRawContentTests: XCTestCase, RenderingTestCase {
         let visitor = YamlFrontMatterVisitor()
         document.accept(visitor)
 
-        XCTAssertTrue(visitor.getRawContent().isEmpty)
+        XCTAssertTrue(visitor.rawContent.isEmpty)
         XCTAssertFalse(visitor.isFrontMatterPresent)
     }
 }

@@ -13,11 +13,11 @@ public class CoreMarkdownNodeRenderer: AbstractVisitor, NodeRenderer {
     private let textEscape: AsciiMatcher
     private let textEscapeInHeading: any CharMatcher
     private let linkDestinationNeedsAngleBrackets: any CharMatcher =
-        AsciiMatcher.builder().c(" ").c("(").c(")").c("<").c(">").c("\n").c("\\").build()
+        AsciiMatcher(" ()<>\n\\")
     private let linkDestinationEscapeInAngleBrackets: any CharMatcher =
-        AsciiMatcher.builder().c("<").c(">").c("\n").c("\\").build()
+        AsciiMatcher("<>\n\\")
     private let linkTitleEscapeInQuotes: any CharMatcher =
-        AsciiMatcher.builder().c("\"").c("\n").c("\\").build()
+        AsciiMatcher("\"\n\\")
 
     /// Java: "^([0-9]{1,9})([.)])"
     private let orderedListMarkerPattern = try! NSRegularExpression(pattern: "^([0-9]{1,9})([.)])")
@@ -33,12 +33,8 @@ public class CoreMarkdownNodeRenderer: AbstractVisitor, NodeRenderer {
         self.context = context
         self.writer = context.writer
 
-        textEscape =
-            AsciiMatcher.builder()
-            .anyOf("[]<>`*_&\n\\")
-            .anyOf(context.specialCharacters)
-            .build()
-        textEscapeInHeading = AsciiMatcher.builder(textEscape).anyOf("#").build()
+        textEscape = AsciiMatcher("[]<>`*_&\n\\").including(context.specialCharacters)
+        textEscapeInHeading = AsciiMatcher(textEscape).including("#")
     }
 
     public var nodeTypes: [Node.Type] {

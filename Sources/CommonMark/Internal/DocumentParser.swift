@@ -247,7 +247,7 @@ final class DocumentParser: ParserState {
             for newBlockParser in blockStart.blockParsers {
                 addChild(OpenBlockParser(newBlockParser, sourceIndex))
                 if let replacedSourceSpans = replacedSourceSpans {
-                    newBlockParser.block.setSourceSpans(replacedSourceSpans)
+                    newBlockParser.block.sourceSpans = replacedSourceSpans
                 }
                 blockParser = newBlockParser
                 tryBlockStarts = newBlockParser.isContainer
@@ -399,9 +399,9 @@ final class DocumentParser: ParserState {
         if includeSourceSpans == .blocksAndInlines && index < line.sourceSpan!.length {
             // Note that if we're in a partially-consumed tab the length of the source span and
             // the content don't match.
-            sourceSpan = line.sourceSpan!.subSpan(index)
+            sourceSpan = line.sourceSpan!.subspan(from: index)
         }
-        activeBlockParser.addLine(SourceLine(content: content, span: sourceSpan))
+        activeBlockParser.appendLine(SourceLine(content: content, span: sourceSpan))
         addSourceSpans()
     }
 
@@ -416,8 +416,8 @@ final class DocumentParser: ParserState {
                 let blockIndex = min(openBlockParser.sourceIndex, index)
                 let length = line.content.utf16Count - blockIndex
                 if length != 0 {
-                    openBlockParser.blockParser.addSourceSpan(
-                        line.sourceSpan!.subSpan(blockIndex))
+                    openBlockParser.blockParser.appendSourceSpan(
+                        line.sourceSpan!.subspan(from: blockIndex))
                 }
             }
         }
@@ -517,7 +517,7 @@ final class DocumentParser: ParserState {
     }
 
     private func addDefinitionsFrom(_ blockParser: any BlockParser) {
-        for definitionMap in blockParser.getDefinitions() {
+        for definitionMap in blockParser.definitions {
             definitions.addDefinitions(definitionMap)
         }
     }

@@ -37,9 +37,9 @@ final class FootnoteBlockParser: AbstractBlockParser {
         }
     }
 
-    override func getDefinitions() -> [any AnyDefinitionMap] {
+    override var definitions: [any AnyDefinitionMap] {
         let map = DefinitionMap<FootnoteDefinition>(FootnoteDefinition.self)
-        map.putIfAbsent(footnoteBlock.label, footnoteBlock)
+        map.insertIfAbsent(footnoteBlock, for: footnoteBlock.label)
         return [map]
     }
 

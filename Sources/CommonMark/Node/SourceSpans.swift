@@ -22,13 +22,20 @@ public final class SourceSpans {
         sourceSpans
     }
 
-    public func addAllFrom(_ nodes: some Sequence<Node>) {
+    /// Append one source span, merging it with the previous span when they are adjacent.
+    public func append(_ sourceSpan: SourceSpan) {
+        append(contentsOf: [sourceSpan])
+    }
+
+    /// Append the source spans from a sequence of nodes.
+    public func append(contentsOf nodes: some Sequence<Node>) {
         for node in nodes {
-            addAll(node.sourceSpans)
+            append(contentsOf: node.sourceSpans)
         }
     }
 
-    public func addAll(_ other: [SourceSpan]) {
+    /// Append source spans, merging adjacent spans.
+    public func append(contentsOf other: [SourceSpan]) {
         if other.isEmpty {
             return
         }
@@ -50,5 +57,15 @@ public final class SourceSpans {
                 storage!.append(contentsOf: other)
             }
         }
+    }
+
+    @available(*, deprecated, renamed: "append(contentsOf:)")
+    public func addAllFrom(_ nodes: some Sequence<Node>) {
+        append(contentsOf: nodes)
+    }
+
+    @available(*, deprecated, renamed: "append(contentsOf:)")
+    public func addAll(_ other: [SourceSpan]) {
+        append(contentsOf: other)
     }
 }

@@ -26,20 +26,58 @@ public protocol BlockParser {
 
     func continueParsing(_ parserState: ParserState) -> BlockContinue?
 
-    /// Add the part of a line that belongs to this block parser to parse (i.e. without any
+    /// Append the part of a line that belongs to this block parser to parse (i.e. without any
     /// container block markers). Note that the line will only include a source span if source
     /// spans are enabled for inlines.
+    func appendLine(_ line: SourceLine)
+
+    @available(*, deprecated, renamed: "appendLine(_:)")
     func addLine(_ line: SourceLine)
 
-    /// Add a source span of the currently parsed block. The default implementation in
-    /// `AbstractBlockParser` adds it to the block.
+    /// Append a source span of the currently parsed block. The default implementation in
+    /// `AbstractBlockParser` appends it to the block.
+    func appendSourceSpan(_ sourceSpan: SourceSpan)
+
+    @available(*, deprecated, renamed: "appendSourceSpan(_:)")
     func addSourceSpan(_ sourceSpan: SourceSpan)
 
-    /// Return definitions parsed by this parser. The definitions returned here can later be
-    /// accessed during inline parsing via `InlineParserContext.getDefinition`.
+    /// Definitions parsed by this parser, available during inline parsing through
+    /// `InlineParserContext.definition(of:for:)`.
+    var definitions: [any AnyDefinitionMap] { get }
+
+    @available(*, deprecated, renamed: "definitions")
     func getDefinitions() -> [any AnyDefinitionMap]
 
     func closeBlock()
 
     func parseInlines(_ inlineParser: InlineParser)
+}
+
+extension BlockParser {
+    public func appendLine(_ line: SourceLine) {
+        addLine(line)
+    }
+
+    @available(*, deprecated, renamed: "appendLine(_:)")
+    public func addLine(_ line: SourceLine) {
+        appendLine(line)
+    }
+
+    public func appendSourceSpan(_ sourceSpan: SourceSpan) {
+        addSourceSpan(sourceSpan)
+    }
+
+    @available(*, deprecated, renamed: "appendSourceSpan(_:)")
+    public func addSourceSpan(_ sourceSpan: SourceSpan) {
+        appendSourceSpan(sourceSpan)
+    }
+
+    public var definitions: [any AnyDefinitionMap] {
+        getDefinitions()
+    }
+
+    @available(*, deprecated, renamed: "definitions")
+    public func getDefinitions() -> [any AnyDefinitionMap] {
+        definitions
+    }
 }

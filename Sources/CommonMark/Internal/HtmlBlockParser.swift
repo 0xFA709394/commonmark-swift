@@ -105,7 +105,7 @@ final class HtmlBlockParser: AbstractBlockParser {
         }
     }
 
-    override func addLine(_ line: SourceLine) {
+    override func appendLine(_ line: SourceLine) {
         content.add(line.content)
 
         if let closingPattern = closingPattern,

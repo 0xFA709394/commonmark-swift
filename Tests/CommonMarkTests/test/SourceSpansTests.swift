@@ -512,6 +512,35 @@ final class SourceSpansTests: XCTestCase {
         assertInlineSpans(input, Emphasis.self, SourceSpan(lineIndex: 5, columnIndex: 2, inputIndex: 22, length: 4))
     }
 
+    func testCollectionStyleAppendingMergesAdjacentSpans() {
+        let spans = SourceSpans()
+        spans.append(SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 2))
+        spans.append(SourceSpan(lineIndex: 0, columnIndex: 2, inputIndex: 2, length: 3))
+        spans.append(contentsOf: [
+            SourceSpan(lineIndex: 1, columnIndex: 0, inputIndex: 5, length: 1),
+            SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 7, length: 2),
+        ])
+
+        XCTAssertEqual(spans.sourceSpans, [
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 6),
+            SourceSpan(lineIndex: 1, columnIndex: 2, inputIndex: 7, length: 2),
+        ])
+    }
+
+    func testCollectionStyleAppendingFromNodesMergesAcrossNodes() {
+        let first = Text("first")
+        first.sourceSpans = [SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 1)]
+        let second = Text("second")
+        second.sourceSpans = [SourceSpan(lineIndex: 0, columnIndex: 1, inputIndex: 1, length: 2)]
+
+        let spans = SourceSpans()
+        spans.append(contentsOf: [first, second])
+
+        XCTAssertEqual(spans.sourceSpans, [
+            SourceSpan(lineIndex: 0, columnIndex: 0, inputIndex: 0, length: 3)
+        ])
+    }
+
     private func assertVisualize(_ source: String, _ expected: String) {
         let doc = Self.parser.parse(source)
         XCTAssertEqual(SourceSpanRenderer.renderWithLineColumn(doc, source), expected)

@@ -40,7 +40,7 @@ final class FencedCodeBlockParser: AbstractBlockParser {
         return .atIndex(newIndex)
     }
 
-    override func addLine(_ line: SourceLine) {
+    override func appendLine(_ line: SourceLine) {
         if firstLine == nil {
             firstLine = line.content
         } else {

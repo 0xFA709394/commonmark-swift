@@ -33,6 +33,23 @@ final class HeadingAnchorConfigurationTests: XCTestCase {
         XCTAssertEqual(doRender(renderer, "# text"), "<h1 id=\"text-post\">text</h1>\n")
     }
 
+    func testIdGeneratorDirectConfigurationAndUniqueness() {
+        let generator = IdGenerator(defaultId: "fallback", prefix: "pre-", suffix: "-post")
+
+        XCTAssertEqual(generator.generateID(for: "Hello world"), "pre-hello-world-post")
+        XCTAssertEqual(generator.generateID(for: "Hello world"), "pre-hello-world-1-post")
+        XCTAssertEqual(generator.generateID(for: ""), "pre-fallback-post")
+        XCTAssertEqual(generator.generateID(for: nil), "pre-fallback-1-post")
+    }
+
+    func testLegacyIdGeneratorAPI() {
+        let generator = IdGenerator.builder().defaultId("fallback").prefix("pre-").suffix("-post").build()
+
+        XCTAssertEqual(generator.generateId("Hello world"), "pre-hello-world-post")
+        XCTAssertEqual(generator.generateID(for: "Hello world"), "pre-hello-world-1-post")
+        XCTAssertEqual(generator.generateId(nil), "pre-fallback-post")
+    }
+
     private func doRender(_ renderer: HtmlRenderer, _ text: String) -> String {
         renderer.render(Self.parser.parse(text))
     }

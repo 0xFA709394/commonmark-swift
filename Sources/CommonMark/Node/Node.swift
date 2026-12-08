@@ -134,29 +134,42 @@ open class Node: CustomStringConvertible {
         }
     }
 
-    /// The source spans of this node if included by the parser, an empty list otherwise
+    /// The source spans of this node if included by the parser, an empty list otherwise.
     public var sourceSpans: [SourceSpan] {
-        sourceSpansStorage ?? []
+        get {
+            sourceSpansStorage ?? []
+        }
+        set {
+            sourceSpansStorage = newValue.isEmpty ? nil : newValue
+        }
     }
 
-    /// Replace the current source spans with the provided list.
+    @available(*, deprecated, renamed: "sourceSpans")
     public func setSourceSpans(_ spans: [SourceSpan]) {
-        sourceSpansStorage = spans.isEmpty ? nil : spans
+        sourceSpans = spans
     }
 
-    /// Add a source span to the end of the list.
-    public func addSourceSpan(_ sourceSpan: SourceSpan) {
+    /// Append a source span to the end of the list.
+    public func appendSourceSpan(_ sourceSpan: SourceSpan) {
         if sourceSpansStorage == nil {
             sourceSpansStorage = []
         }
         sourceSpansStorage!.append(sourceSpan)
     }
 
-    /// Java `toStringAttributes()`(protected)
+    @available(*, deprecated, renamed: "appendSourceSpan(_:)")
+    public func addSourceSpan(_ sourceSpan: SourceSpan) {
+        appendSourceSpan(sourceSpan)
+    }
+
+    /// Attributes included in `description` for debugging.
+    open var descriptionAttributes: String { toStringAttributes }
+
+    @available(*, deprecated, renamed: "descriptionAttributes")
     open var toStringAttributes: String { "" }
 
-    /// Java `toString()`:"ClassName{attributes}"
+    /// "ClassName{attributes}"
     open var description: String {
-        "\(String(describing: type(of: self))){\(toStringAttributes)}"
+        "\(String(describing: type(of: self))){\(descriptionAttributes)}"
     }
 }

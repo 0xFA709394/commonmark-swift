@@ -31,7 +31,7 @@ final class HeadingParser: AbstractBlockParser {
             let nextNonSpace = state.nextNonSpaceIndex
             if line.content.charAt(nextNonSpace) == "#" {
                 if let atxHeading = HeadingParser.getAtxHeading(
-                    line.substring(nextNonSpace, line.content.utf16Count))
+                    line.substring(from: nextNonSpace, to: line.content.utf16Count))
                 {
                     return BlockStart(atxHeading).atIndex(line.content.utf16Count)
                 }
@@ -75,7 +75,7 @@ final class HeadingParser: AbstractBlockParser {
         }
 
         scanner.whitespace()
-        let start = scanner.position()
+        let start = scanner.currentPosition
         var end = start
         var hashCanEnd = true
 
@@ -88,12 +88,12 @@ final class HeadingParser: AbstractBlockParser {
                     let whitespace = scanner.whitespace()
                     // If there's other characters, the hashes and spaces were part of the heading
                     if scanner.hasNext() {
-                        end = scanner.position()
+                        end = scanner.currentPosition
                     }
                     hashCanEnd = whitespace > 0
                 } else {
                     scanner.next()
-                    end = scanner.position()
+                    end = scanner.currentPosition
                 }
             case " ", "\t":
                 hashCanEnd = true
@@ -101,11 +101,11 @@ final class HeadingParser: AbstractBlockParser {
             default:
                 hashCanEnd = false
                 scanner.next()
-                end = scanner.position()
+                end = scanner.currentPosition
             }
         }
 
-        let source = scanner.getSource(start, end)
+        let source = scanner.source(from: start, to: end)
         let content = source.content
         if content.isEmpty {
             return HeadingParser(level, SourceLines())

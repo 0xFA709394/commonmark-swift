@@ -28,7 +28,7 @@ final class YamlFrontMatterDataTests: XCTestCase, RenderingTestCase {
         let document = parser.parse(input)
         let visitor = YamlFrontMatterVisitor()
         document.accept(visitor)
-        return visitor.getDataKeys()
+        return visitor.dataKeys
     }
 
     func testSimpleValue() {
@@ -203,7 +203,7 @@ final class YamlFrontMatterDataTests: XCTestCase, RenderingTestCase {
         document.appendChild(TestNode())
         document.accept(visitor)
 
-        let data = visitor.getData()
+        let data = visitor.data
         XCTAssertEqual(data.count, 1)
         XCTAssertNotNil(data["hello"])
         XCTAssertEqual(data["hello"], ["world"])
@@ -220,7 +220,7 @@ final class YamlFrontMatterDataTests: XCTestCase, RenderingTestCase {
         let visitor = YamlFrontMatterVisitor()
         document.accept(visitor)
 
-        let data = visitor.getData()
+        let data = visitor.data
         XCTAssertEqual(data.count, 1)
         XCTAssertNotNil(data["see"])
         XCTAssertEqual(data["see"], ["you"])
@@ -272,7 +272,7 @@ final class YamlFrontMatterDataTests: XCTestCase, RenderingTestCase {
         let visitor = YamlFrontMatterVisitor()
         document.accept(visitor)
 
-        XCTAssertFalse(visitor.getData().isEmpty)
+        XCTAssertFalse(visitor.data.isEmpty)
         XCTAssertTrue(visitor.isFrontMatterPresent)
     }
 
@@ -283,7 +283,17 @@ final class YamlFrontMatterDataTests: XCTestCase, RenderingTestCase {
         let visitor = YamlFrontMatterVisitor()
         document.accept(visitor)
 
-        XCTAssertTrue(visitor.getData().isEmpty)
+        XCTAssertTrue(visitor.data.isEmpty)
         XCTAssertFalse(visitor.isFrontMatterPresent)
+    }
+
+    func testLegacyVisitorGetters() {
+        let document = parser.parse("---\nhello: world\n---\n")
+        let visitor = YamlFrontMatterVisitor()
+        document.accept(visitor)
+
+        XCTAssertEqual(visitor.getData(), visitor.data)
+        XCTAssertEqual(visitor.getDataKeys(), visitor.dataKeys)
+        XCTAssertEqual(visitor.getRawContent(), visitor.rawContent)
     }
 }

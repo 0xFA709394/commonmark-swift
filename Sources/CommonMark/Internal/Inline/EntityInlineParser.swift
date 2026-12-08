@@ -3,17 +3,19 @@
 /// 移植自 org.commonmark.internal.inline.EntityInlineParser
 final class EntityInlineParser: InlineContentParser {
 
-    private static let hex =
-        AsciiMatcher.builder().range("0", "9").range("A", "F").range("a", "f").build()
-    private static let dec = AsciiMatcher.builder().range("0", "9").build()
-    private static let entityStart =
-        AsciiMatcher.builder().range("A", "Z").range("a", "z").build()
-    private static let entityContinue =
-        entityStart.newBuilder().range("0", "9").build()
+    private static let hex = AsciiMatcher()
+        .including(range: "0", through: "9")
+        .including(range: "A", through: "F")
+        .including(range: "a", through: "f")
+    private static let dec = AsciiMatcher().including(range: "0", through: "9")
+    private static let entityStart = AsciiMatcher()
+        .including(range: "A", through: "Z")
+        .including(range: "a", through: "z")
+    private static let entityContinue = AsciiMatcher(entityStart).including(range: "0", through: "9")
 
     func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
         let scanner = inlineParserState.scanner()
-        let start = scanner.position()
+        let start = scanner.currentPosition
         // Skip `&`
         scanner.next()
 
@@ -39,12 +41,12 @@ final class EntityInlineParser: InlineContentParser {
             }
         }
 
-        return ParsedInline.none()
+        return nil
     }
 
     private func entity(_ scanner: Scanner, _ start: Position) -> ParsedInline? {
-        let text = scanner.getSource(start, scanner.position()).content
-        return ParsedInline.of(Text(Html5Entities.entityToString(text)), scanner.position())
+        let text = scanner.source(from: start, to: scanner.currentPosition).content
+        return ParsedInline(node: Text(Html5Entities.entityToString(text)), position: scanner.currentPosition)
     }
 
     final class Factory: InlineContentParserFactory {

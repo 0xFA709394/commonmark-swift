@@ -44,12 +44,17 @@ final class InlineParserContextImpl: InlineParserContext {
         maxInlineNestingLimit
     }
 
-    @available(*, deprecated, message: "use getDefinition(_:_:) with LinkReferenceDefinition instead")
+    @available(*, deprecated, message: "use definition(of:for:) with LinkReferenceDefinition instead")
     func getLinkReferenceDefinition(_ label: String) -> LinkReferenceDefinition? {
-        definitions.getDefinition(LinkReferenceDefinition.self, label)
+        definitions.definition(of: LinkReferenceDefinition.self, for: label)
     }
 
+    func definition<D>(of type: D.Type, for label: String) -> D? {
+        definitions.definition(of: type, for: label)
+    }
+
+    @available(*, deprecated, renamed: "definition(of:for:)")
     func getDefinition<D>(_ type: D.Type, _ label: String) -> D? {
-        definitions.getDefinition(type, label)
+        definition(of: type, for: label)
     }
 }

@@ -6,7 +6,7 @@ import CommonMark
 /// 对应 commonmark 核心测试中的 org.commonmark.test.Nodes)
 public enum TestNodes {
 
-    public static func getChildren(_ parent: Node) -> [Node] {
+    public static func children(of parent: Node) -> [Node] {
         var children: [Node] = []
         var child = parent.firstChild
         while let current = child {
@@ -16,16 +16,20 @@ public enum TestNodes {
         return children
     }
 
-    /// Recursively try to find a node with the given type within the children of the specified
-    /// node.
-    public static func tryFind<T>(_ parent: Node, _ nodeClass: T.Type) -> T? {
+    @available(*, deprecated, renamed: "children(of:)")
+    public static func getChildren(_ parent: Node) -> [Node] {
+        children(of: parent)
+    }
+
+    /// Recursively return the first descendant with the given type.
+    public static func first<T>(_ nodeClass: T.Type, in parent: Node) -> T? {
         var node = parent.firstChild
         while let current = node {
             let next = current.next
             if let match = current as? T {
                 return match
             }
-            if let result = tryFind(current, nodeClass) {
+            if let result = first(nodeClass, in: current) {
                 return result
             }
             node = next
@@ -33,11 +37,21 @@ public enum TestNodes {
         return nil
     }
 
-    /// Recursively try to find a node with the given type; crash if not found.
-    public static func find<T>(_ parent: Node, _ nodeClass: T.Type) -> T {
-        guard let result: T = tryFind(parent, nodeClass) else {
+    @available(*, deprecated, renamed: "first(_:in:)")
+    public static func tryFind<T>(_ parent: Node, _ nodeClass: T.Type) -> T? {
+        first(nodeClass, in: parent)
+    }
+
+    /// Recursively find a node with the given type; crash if not found.
+    public static func find<T>(_ nodeClass: T.Type, in parent: Node) -> T {
+        guard let result = first(nodeClass, in: parent) else {
             fatalError("Could not find a \(nodeClass) node in \(parent)")
         }
         return result
+    }
+
+    @available(*, deprecated, renamed: "find(_:in:)")
+    public static func find<T>(_ parent: Node, _ nodeClass: T.Type) -> T {
+        find(nodeClass, in: parent)
     }
 }

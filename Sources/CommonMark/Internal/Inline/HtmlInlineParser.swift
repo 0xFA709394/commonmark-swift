@@ -3,39 +3,28 @@
 /// 移植自 org.commonmark.internal.inline.HtmlInlineParser
 final class HtmlInlineParser: InlineContentParser {
 
-    private static let asciiLetter =
-        AsciiMatcher.builder().range("A", "Z").range("a", "z").build()
+    private static let asciiLetter = AsciiMatcher()
+        .including(range: "A", through: "Z")
+        .including(range: "a", through: "z")
 
     // spec: A tag name consists of an ASCII letter followed by zero or more ASCII letters,
     // digits, or hyphens (-).
     private static let tagNameStart = asciiLetter
-    private static let tagNameContinue =
-        tagNameStart.newBuilder().range("0", "9").c("-").build()
+    private static let tagNameContinue = AsciiMatcher(tagNameStart)
+        .including(range: "0", through: "9")
+        .including("-")
 
     // spec: An attribute name consists of an ASCII letter, _, or :, followed by zero or more
     // ASCII letters, digits, _, ., :, or -. (Note: This is the XML specification restricted to
     // ASCII. HTML5 is laxer.)
-    private static let attributeStart =
-        asciiLetter.newBuilder().c("_").c(":").build()
-    private static let attributeContinue =
-        attributeStart.newBuilder().range("0", "9").c(".").c("-").build()
+    private static let attributeStart = AsciiMatcher(asciiLetter).including("_").including(":")
+    private static let attributeContinue = AsciiMatcher(attributeStart)
+        .including(range: "0", through: "9")
+        .including(".")
+        .including("-")
     // spec: An unquoted attribute value is a nonempty string of characters not including
     // whitespace, ", ', =, <, >, or `.
-    private static let attributeValueEnd =
-        AsciiMatcher.builder()
-        .c(" ")
-        .c("\t")
-        .c("\n")
-        .c("\u{B}")
-        .c("\u{C}")
-        .c("\r")
-        .c("\"")
-        .c("'")
-        .c("=")
-        .c("<")
-        .c(">")
-        .c("`")
-        .build()
+    private static let attributeValueEnd = AsciiMatcher(" \t\n\u{B}\u{C}\r\"'=<>`")
 
     // A scan that ran to the end of the input without finding the terminator it was looking for
     // proves that no later scan in the same inline snippet can find it either (inline parsing only
@@ -49,7 +38,7 @@ final class HtmlInlineParser: InlineContentParser {
 
     func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
         let scanner = inlineParserState.scanner()
-        let start = scanner.position()
+        let start = scanner.currentPosition
         // Skip over `<`
         scanner.next()
 
@@ -85,14 +74,14 @@ final class HtmlInlineParser: InlineContentParser {
             }
         }
 
-        return ParsedInline.none()
+        return nil
     }
 
     private static func htmlInline(_ start: Position, _ scanner: Scanner) -> ParsedInline? {
-        let text = scanner.getSource(start, scanner.position()).content
+        let text = scanner.source(from: start, to: scanner.currentPosition).content
         let node = HtmlInline()
         node.literal = text
-        return ParsedInline.of(node, scanner.position())
+        return ParsedInline(node: node, position: scanner.currentPosition)
     }
 
     private static func tryOpenTag(_ scanner: Scanner) -> Bool {

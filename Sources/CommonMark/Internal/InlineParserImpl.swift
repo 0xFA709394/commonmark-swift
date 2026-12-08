@@ -194,7 +194,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
 
     private func text(_ sourceLines: SourceLines) -> Text {
         let text = Text(sourceLines.content)
-        text.setSourceSpans(sourceLines.sourceSpans)
+        text.sourceSpans = sourceLines.sourceSpans
         return text
     }
 
@@ -210,19 +210,19 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             return [parseCloseBracket()]
         case "\n":
             return [parseLineBreak()]
-        case Scanner.END:
+        case Scanner.end:
             return nil
         default:
             break
         }
 
         if linkMarkers.contains(c) {
-            let markerPosition = inputScanner.position()
+            let markerPosition = inputScanner.currentPosition
             if let nodes = parseLinkMarker() {
                 return nodes
             }
             // Reset and try other things (e.g. inline parsers below)
-            inputScanner.setPosition(markerPosition)
+            inputScanner.currentPosition = markerPosition
         }
 
         // No inline parser, delimiter or other special handling.
@@ -231,19 +231,19 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         }
 
         if let inlineParsers = inlineParsers[c] {
-            let position = inputScanner.position()
+            let position = inputScanner.currentPosition
             for inlineParser in inlineParsers {
                 if let parsedInline = inlineParser.parse(self) {
                     let node = parsedInline.node
-                    inputScanner.setPosition(parsedInline.position)
+                    inputScanner.currentPosition = parsedInline.position
                     if includeSourceSpans && node.sourceSpans.isEmpty {
-                        node.setSourceSpans(
-                            inputScanner.getSource(position, inputScanner.position()).sourceSpans)
+                        node.sourceSpans =
+                            inputScanner.source(from: position, to: inputScanner.currentPosition).sourceSpans
                     }
                     return [node]
                 } else {
                     // Reset position
-                    inputScanner.setPosition(position)
+                    inputScanner.currentPosition = position
                 }
             }
         }
@@ -279,11 +279,11 @@ final class InlineParserImpl: InlineParser, InlineParserState {
 
     /// Add open bracket to delimiter stack and add a text node to block's children.
     private func parseOpenBracket() -> Node {
-        let start = inputScanner.position()
+        let start = inputScanner.currentPosition
         inputScanner.next()
-        let contentPosition = inputScanner.position()
+        let contentPosition = inputScanner.currentPosition
 
-        let node = text(inputScanner.getSource(start, contentPosition))
+        let node = text(inputScanner.source(from: start, to: contentPosition))
 
         // Add entry to stack for this opener
         addBracket(Bracket.link(node, start, contentPosition, lastBracket, lastDelimiter))
@@ -293,13 +293,13 @@ final class InlineParserImpl: InlineParser, InlineParserState {
 
     /// If next character is `[`, add a bracket to the stack. Otherwise, return nil.
     private func parseLinkMarker() -> [Node]? {
-        let markerPosition = inputScanner.position()
+        let markerPosition = inputScanner.currentPosition
         inputScanner.next()
-        let bracketPosition = inputScanner.position()
+        let bracketPosition = inputScanner.currentPosition
         if inputScanner.next("[") {
-            let contentPosition = inputScanner.position()
-            let bangNode = text(inputScanner.getSource(markerPosition, bracketPosition))
-            let bracketNode = text(inputScanner.getSource(bracketPosition, contentPosition))
+            let contentPosition = inputScanner.currentPosition
+            let bangNode = text(inputScanner.source(from: markerPosition, to: bracketPosition))
+            let bracketNode = text(inputScanner.source(from: bracketPosition, to: contentPosition))
 
             // Add entry to stack for this opener
             addBracket(
@@ -321,43 +321,43 @@ final class InlineParserImpl: InlineParser, InlineParserState {
     /// or image, or a plain [ character. If there is a matching delimiter, remove it from the
     /// delimiter stack.
     private func parseCloseBracket() -> Node {
-        let beforeClose = inputScanner.position()
+        let beforeClose = inputScanner.currentPosition
         inputScanner.next()
-        let afterClose = inputScanner.position()
+        let afterClose = inputScanner.currentPosition
 
         // Get previous `[` or `![`
         guard let opener = lastBracket else {
             // No matching opener, just return a literal.
-            return text(inputScanner.getSource(beforeClose, afterClose))
+            return text(inputScanner.source(from: beforeClose, to: afterClose))
         }
 
         if !opener.allowed {
             // Matching opener, but it's not allowed, just return a literal.
             removeLastBracket()
-            return text(inputScanner.getSource(beforeClose, afterClose))
+            return text(inputScanner.source(from: beforeClose, to: afterClose))
         }
 
         if let linkOrImage = parseLinkOrImage(opener, beforeClose) {
             return linkOrImage
         }
-        inputScanner.setPosition(afterClose)
+        inputScanner.currentPosition = afterClose
 
         // Nothing parsed, just parse the bracket as text and continue
         removeLastBracket()
-        return text(inputScanner.getSource(beforeClose, afterClose))
+        return text(inputScanner.source(from: beforeClose, to: afterClose))
     }
 
     private func parseLinkOrImage(_ opener: Bracket, _ beforeClose: Position) -> Node? {
         guard let linkInfo = parseLinkInfo(opener, beforeClose) else {
             return nil
         }
-        let processorStartPosition = inputScanner.position()
+        let processorStartPosition = inputScanner.currentPosition
 
         for linkProcessor in linkProcessors {
             guard let linkResult = linkProcessor.process(linkInfo, inputScanner, context)
             else {
                 // Reset position in case the processor used the scanner, and it didn't work out.
-                inputScanner.setPosition(processorStartPosition)
+                inputScanner.currentPosition = processorStartPosition
                 continue
             }
 
@@ -367,10 +367,10 @@ final class InlineParserImpl: InlineParser, InlineParserState {
 
             switch linkResult.type {
             case .wrap:
-                inputScanner.setPosition(position)
+                inputScanner.currentPosition = position
                 return wrapBracket(opener, node, includeMarker)
             case .replace:
-                inputScanner.setPosition(position)
+                inputScanner.currentPosition = position
                 return replaceBracket(opener, node, includeMarker)
             }
         }
@@ -388,11 +388,11 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         //   - Shortcut:  `[foo]`      (foo is both the text and label)
 
         // Starting position is after the closing `]`
-        let afterClose = inputScanner.position()
+        let afterClose = inputScanner.currentPosition
 
         // Maybe an inline link/image
         if let destinationTitle = InlineParserImpl.parseInlineDestinationTitle(inputScanner) {
-            let text = inputScanner.getSource(opener.contentPosition, beforeClose).content
+            let text = inputScanner.source(from: opener.contentPosition, to: beforeClose).content
             return LinkInfoImpl(
                 opener.markerNode,
                 opener.bracketNode,
@@ -403,7 +403,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
                 afterClose)
         }
         // Not an inline link/image, rewind back to after `]`.
-        inputScanner.setPosition(afterClose)
+        inputScanner.currentPosition = afterClose
 
         // Maybe a reference link/image like `[foo][bar]`, `[foo][]` or `[foo]`.
         // Note that even `[foo](` could be a valid link if foo is a reference, which is why we
@@ -413,7 +413,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         let label = InlineParserImpl.parseLinkLabel(inputScanner)
         if label == nil {
             // No label, rewind back
-            inputScanner.setPosition(afterClose)
+            inputScanner.currentPosition = afterClose
         }
         let textIsReference = label == nil || label!.isEmpty
         if opener.bracketAfter && textIsReference && opener.markerNode == nil {
@@ -423,7 +423,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             return nil
         }
 
-        let text = inputScanner.getSource(opener.contentPosition, beforeClose).content
+        let text = inputScanner.source(from: opener.contentPosition, to: beforeClose).content
         return LinkInfoImpl(
             opener.markerNode, opener.bracketNode, text, label, nil, nil, afterClose)
     }
@@ -457,8 +457,8 @@ final class InlineParserImpl: InlineParser, InlineParserState {
                 includeMarker && opener.markerPosition != nil
                 ? opener.markerPosition!
                 : opener.bracketPosition
-            wrapperNode.setSourceSpans(
-                inputScanner.getSource(startPosition, inputScanner.position()).sourceSpans)
+            wrapperNode.sourceSpans =
+                inputScanner.source(from: startPosition, to: inputScanner.currentPosition).sourceSpans
         }
 
         // Process delimiters such as emphasis inside link/image
@@ -496,8 +496,8 @@ final class InlineParserImpl: InlineParser, InlineParserState {
                 includeMarker && opener.markerPosition != nil
                 ? opener.markerPosition!
                 : opener.bracketPosition
-            node.setSourceSpans(
-                inputScanner.getSource(startPosition, inputScanner.position()).sourceSpans)
+            node.sourceSpans =
+                inputScanner.source(from: startPosition, to: inputScanner.currentPosition).sourceSpans
         }
 
         removeLastBracket()
@@ -587,7 +587,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
     /// Attempt to parse link destination, returning the string or nil if no match.
     private static func parseLinkDestination(_ scanner: Scanner) -> String? {
         let delimiter = scanner.peek()
-        let start = scanner.position()
+        let start = scanner.currentPosition
         if !LinkScanner.scanLinkDestination(scanner) {
             return nil
         }
@@ -595,10 +595,10 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         let dest: String
         if delimiter == "<" {
             // chop off surrounding <..>:
-            let rawDestination = scanner.getSource(start, scanner.position()).content
+            let rawDestination = scanner.source(from: start, to: scanner.currentPosition).content
             dest = rawDestination.utf16Substring(from: 1, to: rawDestination.utf16Count - 1)
         } else {
-            dest = scanner.getSource(start, scanner.position()).content
+            dest = scanner.source(from: start, to: scanner.currentPosition).content
         }
 
         return Escaping.unescapeString(dest)
@@ -606,13 +606,13 @@ final class InlineParserImpl: InlineParser, InlineParserState {
 
     /// Attempt to parse link title (sans quotes), returning the string or nil if no match.
     private static func parseLinkTitle(_ scanner: Scanner) -> String? {
-        let start = scanner.position()
+        let start = scanner.currentPosition
         if !LinkScanner.scanLinkTitle(scanner) {
             return nil
         }
 
         // chop off ', " or parens
-        let rawTitle = scanner.getSource(start, scanner.position()).content
+        let rawTitle = scanner.source(from: start, to: scanner.currentPosition).content
         let title = rawTitle.utf16Substring(from: 1, to: rawTitle.utf16Count - 1)
         return Escaping.unescapeString(title)
     }
@@ -623,17 +623,17 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             return nil
         }
 
-        let start = scanner.position()
+        let start = scanner.currentPosition
         if !LinkScanner.scanLinkLabelContent(scanner) {
             return nil
         }
-        let end = scanner.position()
+        let end = scanner.currentPosition
 
         if !scanner.next("]") {
             return nil
         }
 
-        let content = scanner.getSource(start, end).content
+        let content = scanner.source(from: start, to: end).content
         // spec: A link label can have at most 999 characters inside the square brackets.
         if content.utf16Count > 999 {
             return nil
@@ -657,18 +657,18 @@ final class InlineParserImpl: InlineParser, InlineParserState {
     /// Parse the next character as plain text, and possibly more if the following characters are
     /// non-special.
     private func parseText() -> Node {
-        let start = inputScanner.position()
+        let start = inputScanner.currentPosition
         inputScanner.next()
         var c: Character = "\0"
         while true {
             c = inputScanner.peek()
-            if c == Scanner.END || specialCharacters.contains(c) {
+            if c == Scanner.end || specialCharacters.contains(c) {
                 break
             }
             inputScanner.next()
         }
 
-        let source = inputScanner.getSource(start, inputScanner.position())
+        let source = inputScanner.source(from: start, to: inputScanner.currentPosition)
         var content = source.content
 
         if c == "\n" {
@@ -677,7 +677,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             let end = content.skipBackwards(" ", from: content.utf16Count - 1, to: 0) + 1
             trailingSpaces = content.utf16Count - end
             content = content.utf16Substring(from: 0, to: end)
-        } else if c == Scanner.END {
+        } else if c == Scanner.end {
             // For the last line, both tabs and spaces are trimmed for some reason (checked with
             // commonmark.js).
             let end = content.skipSpaceTabBackwards(from: content.utf16Count - 1, to: 0) + 1
@@ -685,7 +685,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         }
 
         let text = Text(content)
-        text.setSourceSpans(source.sourceSpans)
+        text.sourceSpans = source.sourceSpans
         return text
     }
 
@@ -698,34 +698,34 @@ final class InlineParserImpl: InlineParser, InlineParserState {
         _ delimiterProcessor: any DelimiterProcessor, _ delimiterChar: Character
     ) -> DelimiterData? {
         let before = inputScanner.peekPreviousCodePoint()
-        let start = inputScanner.position()
+        let start = inputScanner.currentPosition
 
         // Quick check to see if we have enough delimiters.
         let delimiterCount = inputScanner.matchMultiple(delimiterChar)
         if delimiterCount < delimiterProcessor.minLength {
-            inputScanner.setPosition(start)
+            inputScanner.currentPosition = start
             return nil
         }
 
         // We do have enough, extract a text node for each delimiter character.
         var delimiters: [Text] = []
-        inputScanner.setPosition(start)
+        inputScanner.currentPosition = start
         var positionBefore = start
         while inputScanner.next(delimiterChar) {
-            delimiters.append(text(inputScanner.getSource(positionBefore, inputScanner.position())))
-            positionBefore = inputScanner.position()
+            delimiters.append(text(inputScanner.source(from: positionBefore, to: inputScanner.currentPosition)))
+            positionBefore = inputScanner.currentPosition
         }
 
         let after = inputScanner.peekCodePoint()
 
         // We could be more lazy here, in most cases we don't need to do every match case.
         let beforeIsPunctuation =
-            before == Scanner.END || Characters.isPunctuationCodePoint(before)
+            before == Scanner.end || Characters.isPunctuationCodePoint(before)
         let beforeIsWhitespace =
-            before == Scanner.END || Characters.isWhitespaceCodePoint(before)
+            before == Scanner.end || Characters.isWhitespaceCodePoint(before)
         let afterIsPunctuation =
-            after == Scanner.END || Characters.isPunctuationCodePoint(after)
-        let afterIsWhitespace = after == Scanner.END || Characters.isWhitespaceCodePoint(after)
+            after == Scanner.end || Characters.isPunctuationCodePoint(after)
+        let afterIsWhitespace = after == Scanner.end || Characters.isWhitespaceCodePoint(after)
 
         let leftFlanking =
             !afterIsWhitespace
@@ -1016,13 +1016,13 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             var sourceSpans: SourceSpans? = nil
             if includeSourceSpans {
                 sourceSpans = SourceSpans()
-                sourceSpans!.addAll(first.sourceSpans)
+                sourceSpans!.append(contentsOf: first.sourceSpans)
             }
             var node = first.next
             let stop = last.next
             while node !== stop {
                 sb.append((node as? Text)?.literal ?? "")
-                sourceSpans?.addAll(node!.sourceSpans)
+                sourceSpans?.append(contentsOf: node!.sourceSpans)
 
                 let unlink = node!
                 node = node!.next
@@ -1030,7 +1030,7 @@ final class InlineParserImpl: InlineParser, InlineParserState {
             }
             first.literal = sb
             if let sourceSpans = sourceSpans {
-                first.setSourceSpans(sourceSpans.sourceSpans)
+                first.sourceSpans = sourceSpans.sourceSpans
             }
         }
     }

@@ -2,9 +2,22 @@
 ///
 /// 移植自 org.commonmark.text.AsciiMatcher(Java 用 BitSet,这里用 Set<Character>)。
 public struct AsciiMatcher: CharMatcher {
-    private let set: Set<Character>
+    private var set: Set<Character>
 
-    private init(_ set: Set<Character>) {
+    public init() {
+        set = []
+    }
+
+    public init(_ matcher: AsciiMatcher) {
+        set = matcher.set
+    }
+
+    public init(_ characters: some Sequence<Character>) {
+        var set: Set<Character> = []
+        for character in characters {
+            precondition(character.isASCII, "Can only match ASCII characters")
+            set.insert(character)
+        }
         self.set = set
     }
 
@@ -12,14 +25,52 @@ public struct AsciiMatcher: CharMatcher {
         set.contains(c)
     }
 
+    /// Return a matcher that also includes `character`.
+    public func including(_ character: Character) -> AsciiMatcher {
+        precondition(character.isASCII, "Can only match ASCII characters")
+        var copy = self
+        copy.set.insert(character)
+        return copy
+    }
+
+    /// Return a matcher that also includes every character in `characters`.
+    public func including(_ characters: some Sequence<Character>) -> AsciiMatcher {
+        var copy = self
+        for character in characters {
+            precondition(character.isASCII, "Can only match ASCII characters")
+            copy.set.insert(character)
+        }
+        return copy
+    }
+
+    /// Return a matcher that also includes an inclusive ASCII range.
+    public func including(range from: Character, through toInclusive: Character) -> AsciiMatcher {
+        guard let fromValue = from.asciiValue, let toValue = toInclusive.asciiValue else {
+            preconditionFailure("Can only match ASCII characters")
+        }
+        guard fromValue <= toValue else { return self }
+
+        var copy = self
+        var value = fromValue
+        while true {
+            copy.set.insert(Character(Unicode.Scalar(value)))
+            if value == toValue { break }
+            value += 1
+        }
+        return copy
+    }
+
+    @available(*, deprecated, message: "use including methods instead")
     public func newBuilder() -> Builder {
         Builder(set)
     }
 
+    @available(*, deprecated, message: "use AsciiMatcher() and including methods instead")
     public static func builder() -> Builder {
         Builder(Set())
     }
 
+    @available(*, deprecated, renamed: "AsciiMatcher.init(_:)")
     public static func builder(_ matcher: AsciiMatcher) -> Builder {
         Builder(matcher.set)
     }

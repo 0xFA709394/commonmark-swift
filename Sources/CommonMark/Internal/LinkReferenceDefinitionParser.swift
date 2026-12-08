@@ -68,7 +68,7 @@ final class LinkReferenceDefinitionParser {
         }
     }
 
-    func addSourceSpan(_ sourceSpan: SourceSpan) {
+    func appendSourceSpan(_ sourceSpan: SourceSpan) {
         sourceSpans.append(sourceSpan)
     }
 
@@ -114,12 +114,12 @@ final class LinkReferenceDefinitionParser {
     }
 
     private func label(_ scanner: Scanner) -> Bool {
-        let start = scanner.position()
+        let start = scanner.currentPosition
         if !LinkScanner.scanLinkLabelContent(scanner) {
             return false
         }
 
-        label!.append(scanner.getSource(start, scanner.position()).content)
+        label!.append(scanner.source(from: start, to: scanner.currentPosition).content)
 
         if !scanner.hasNext() {
             // label might continue on next line
@@ -152,12 +152,12 @@ final class LinkReferenceDefinitionParser {
 
     private func destination(_ scanner: Scanner) -> Bool {
         scanner.whitespace()
-        let start = scanner.position()
+        let start = scanner.currentPosition
         if !LinkScanner.scanLinkDestination(scanner) {
             return false
         }
 
-        let rawDestination = scanner.getSource(start, scanner.position()).content
+        let rawDestination = scanner.source(from: start, to: scanner.currentPosition).content
         destination =
             rawDestination.hasPrefix("<")
             ? rawDestination.utf16Substring(from: 1, to: rawDestination.utf16Count - 1)
@@ -211,14 +211,14 @@ final class LinkReferenceDefinitionParser {
     }
 
     private func title(_ scanner: Scanner) -> Bool {
-        let start = scanner.position()
+        let start = scanner.currentPosition
         if !LinkScanner.scanLinkTitleContent(scanner, titleDelimiter) {
             // Invalid title, stop. Title collected so far must not be used.
             title = nil
             return false
         }
 
-        title!.append(scanner.getSource(start, scanner.position()).content)
+        title!.append(scanner.source(from: start, to: scanner.currentPosition).content)
 
         if !scanner.hasNext() {
             // Title ran until the end of line, so continue on next line (until we find the
@@ -252,7 +252,7 @@ final class LinkReferenceDefinitionParser {
         let d = Escaping.unescapeString(destination!)
         let t = title != nil ? Escaping.unescapeString(title!) : nil
         let definition = LinkReferenceDefinition(label, d, t)
-        definition.setSourceSpans(sourceSpans)
+        definition.sourceSpans = sourceSpans
         sourceSpans.removeAll()
         definitions.append(definition)
 

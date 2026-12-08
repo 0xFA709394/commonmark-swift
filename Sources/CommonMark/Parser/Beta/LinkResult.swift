@@ -25,12 +25,19 @@ public final class LinkResult {
     /// If a `LinkInfo.marker` is present, include it in processing (i.e. treat it the same
     /// way as the brackets).
     @discardableResult
-    public func includeMarker() -> LinkResult {
+    public func includingMarker() -> LinkResult {
         isIncludeMarker = true
         return self
     }
 
+    @available(*, deprecated, renamed: "includingMarker()")
+    @discardableResult
+    public func includeMarker() -> LinkResult {
+        includingMarker()
+    }
+
     /// Link not handled by processor.
+    @available(*, deprecated, message: "return nil instead")
     public static func none() -> LinkResult? {
         nil
     }
@@ -45,8 +52,13 @@ public final class LinkResult {
     /// - Parameters:
     ///   - node: the node to which the link text nodes will be added as child nodes
     ///   - position: the position to continue parsing from
-    public static func wrapTextIn(_ node: Node, _ position: Position) -> LinkResult {
+    public static func wrapText(in node: Node, at position: Position) -> LinkResult {
         LinkResult(.wrap, node, position)
+    }
+
+    @available(*, deprecated, renamed: "wrapText(in:at:)")
+    public static func wrapTextIn(_ node: Node, _ position: Position) -> LinkResult {
+        wrapText(in: node, at: position)
     }
 
     /// Replace the link with a node. E.g. for this:
@@ -59,7 +71,12 @@ public final class LinkResult {
     /// - Parameters:
     ///   - node: the node to replace the link with
     ///   - position: the position to continue parsing from
-    public static func replaceWith(_ node: Node, _ position: Position) -> LinkResult {
+    public static func replace(with node: Node, at position: Position) -> LinkResult {
         LinkResult(.replace, node, position)
+    }
+
+    @available(*, deprecated, renamed: "replace(with:at:)")
+    public static func replaceWith(_ node: Node, _ position: Position) -> LinkResult {
+        replace(with: node, at: position)
     }
 }

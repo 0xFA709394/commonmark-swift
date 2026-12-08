@@ -13,7 +13,10 @@ public final class Scanner {
     ///
     /// Note that we can use NULL to represent this because CommonMark does not allow those in the
     /// input (we replace them in the beginning of parsing).
-    public static let END: Character = "\0"
+    public static let end: Character = "\0"
+
+    @available(*, deprecated, renamed: "end")
+    public static let END: Character = end
 
     // Lines without newlines at the end. The scanner will yield `\n` between lines because they're
     // significant for parsing and the final output. There is no `\n` after the last line.
@@ -58,7 +61,7 @@ public final class Scanner {
                 return "\n"
             } else {
                 // Don't return newline for end of last line
-                return Scanner.END
+                return Scanner.end
             }
         }
     }
@@ -71,7 +74,7 @@ public final class Scanner {
             if lineIndex < lines.count - 1 {
                 return "\n"
             } else {
-                return Scanner.END
+                return Scanner.end
             }
         }
     }
@@ -84,7 +87,7 @@ public final class Scanner {
             if lineIndex > 0 {
                 return "\n"
             } else {
-                return Scanner.END
+                return Scanner.end
             }
         }
     }
@@ -181,7 +184,7 @@ public final class Scanner {
         var count = 0
         while true {
             let cur = peek()
-            if cur == Scanner.END {
+            if cur == Scanner.end {
                 return -1
             } else if cur == c {
                 return count
@@ -195,7 +198,7 @@ public final class Scanner {
         var count = 0
         while true {
             let c = peek()
-            if c == Scanner.END {
+            if c == Scanner.end {
                 return -1
             } else if matcher.matches(c) {
                 return count
@@ -207,44 +210,60 @@ public final class Scanner {
 
     // Don't expose the int index, because it would be good if we could switch input to a
     // List<String> of lines later instead of one contiguous String.
-    public func position() -> Position {
-        Position(lineIndex: lineIndex, index: index)
+    public var currentPosition: Position {
+        get {
+            Position(lineIndex: lineIndex, index: index)
+        }
+        set {
+            Scanner.checkPosition(lines, newValue.lineIndex, newValue.index)
+            lineIndex = newValue.lineIndex
+            index = newValue.index
+            setLine(lineIndex)
+        }
     }
 
+    @available(*, deprecated, renamed: "currentPosition")
+    public func position() -> Position {
+        currentPosition
+    }
+
+    @available(*, deprecated, renamed: "currentPosition")
     public func setPosition(_ position: Position) {
-        Scanner.checkPosition(lines, position.lineIndex, position.index)
-        lineIndex = position.lineIndex
-        index = position.index
-        setLine(lineIndex)
+        currentPosition = position
     }
 
     // For cases where the caller appends the result to a String, we could offer another
     // method to avoid some unnecessary copying.
-    public func getSource(_ begin: Position, _ end: Position) -> SourceLines {
+    public func source(from begin: Position, to end: Position) -> SourceLines {
         if begin.lineIndex == end.lineIndex {
             // Shortcut for common case of text from a single line
             let line = lines[begin.lineIndex]
             let newContent = line.content.utf16Substring(from: begin.index, to: end.index)
             var newSourceSpan: SourceSpan? = nil
             if let sourceSpan = line.sourceSpan {
-                newSourceSpan = sourceSpan.subSpan(begin.index, end.index)
+                newSourceSpan = sourceSpan.subspan(from: begin.index, to: end.index)
             }
             return SourceLines(SourceLine(content: newContent, span: newSourceSpan))
         } else {
             let sourceLines = SourceLines()
 
             let firstLine = lines[begin.lineIndex]
-            sourceLines.addLine(firstLine.substring(begin.index, firstLine.content.utf16Count))
+            sourceLines.append(firstLine.substring(from: begin.index, to: firstLine.content.utf16Count))
 
             // Lines between begin and end (we are appending the full line)
             for line in (begin.lineIndex + 1)..<end.lineIndex {
-                sourceLines.addLine(lines[line])
+                sourceLines.append(lines[line])
             }
 
             let lastLine = lines[end.lineIndex]
-            sourceLines.addLine(lastLine.substring(0, end.index))
+            sourceLines.append(lastLine.substring(from: 0, to: end.index))
             return sourceLines
         }
+    }
+
+    @available(*, deprecated, renamed: "source(from:to:)")
+    public func getSource(_ begin: Position, _ end: Position) -> SourceLines {
+        source(from: begin, to: end)
     }
 
     private func setLine(_ lineIndex: Int) {

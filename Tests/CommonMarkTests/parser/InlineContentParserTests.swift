@@ -60,16 +60,16 @@ final class InlineContentParserTests: XCTestCase {
         func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
             let scanner = inlineParserState.scanner()
             scanner.next()
-            let pos = scanner.position()
+            let pos = scanner.currentPosition
 
             let end = scanner.find("$")
             if end == -1 {
                 return ParsedInline.none()
             }
-            let content = scanner.getSource(pos, scanner.position()).content
+            let content = scanner.source(from: pos, to: scanner.currentPosition).content
             scanner.next()
             defer { index += 1 }
-            return ParsedInline.of(DollarInline(content, index), scanner.position())
+            return ParsedInline(node: DollarInline(content, index), position: scanner.currentPosition)
         }
 
         final class Factory: InlineContentParserFactory {
@@ -88,7 +88,7 @@ final class InlineContentParserTests: XCTestCase {
         func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
             let scanner = inlineParserState.scanner()
             scanner.next()
-            return ParsedInline.of(BangInline(), scanner.position())
+            return ParsedInline(node: BangInline(), position: scanner.currentPosition)
         }
 
         final class Factory: InlineContentParserFactory {

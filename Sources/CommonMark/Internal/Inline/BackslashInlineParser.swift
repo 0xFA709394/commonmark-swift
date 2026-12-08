@@ -18,7 +18,7 @@ final class BackslashInlineParser: InlineContentParser {
         let next = scanner.peek()
         if next == "\n" {
             scanner.next()
-            return ParsedInline.of(HardLineBreak(), scanner.position())
+            return ParsedInline(node: HardLineBreak(), position: scanner.currentPosition)
         } else {
             // Java: ESCAPABLE.matcher(String.valueOf(next)).matches()
             let nextString = String(next)
@@ -27,9 +27,9 @@ final class BackslashInlineParser: InlineContentParser {
                 match.range.length == nextString.utf16Count
             {
                 scanner.next()
-                return ParsedInline.of(Text(nextString), scanner.position())
+                return ParsedInline(node: Text(nextString), position: scanner.currentPosition)
             } else {
-                return ParsedInline.of(Text("\\"), scanner.position())
+                return ParsedInline(node: Text("\\"), position: scanner.currentPosition)
             }
         }
     }

@@ -2,7 +2,7 @@ import Foundation
 
 /// Generates strings to be used as identifiers.
 ///
-/// Use `IdGenerator.builder()` to create an instance.
+/// Create an instance with `IdGenerator(defaultId:prefix:suffix:)`.
 ///
 /// 移植自 org.commonmark.ext.heading.anchor.IdGenerator
 public final class IdGenerator {
@@ -19,6 +19,12 @@ public final class IdGenerator {
     private let suffix: String
     private let defaultIdentifier: String
 
+    public init(defaultId: String = "id", prefix: String = "", suffix: String = "") {
+        self.defaultIdentifier = defaultId
+        self.prefix = prefix
+        self.suffix = suffix
+    }
+
     private init(_ builder: Builder) {
         self.defaultIdentifier = builder.defaultIdentifier
         self.prefix = builder.prefix
@@ -26,6 +32,7 @@ public final class IdGenerator {
     }
 
     /// a new builder with default arguments
+    @available(*, deprecated, message: "use IdGenerator(defaultId:prefix:suffix:)")
     public static func builder() -> Builder {
         Builder()
     }
@@ -40,7 +47,7 @@ public final class IdGenerator {
     ///   method. Otherwise, `text + "-" + X` will be returned, where X is the number of times
     ///   that `text` has previously been passed in. If `text` is empty, the default identifier
     ///   given in the constructor will be used.
-    public func generateId(_ text: String?) -> String {
+    public func generateID(for text: String?) -> String {
         var normalizedIdentity = text != nil ? normalizeText(text!) : defaultIdentifier
 
         if normalizedIdentity.isEmpty {
@@ -60,6 +67,11 @@ public final class IdGenerator {
         identityMap[normalizedIdentity] = count + 1
         assignedIds.insert(id)
         return id
+    }
+
+    @available(*, deprecated, renamed: "generateID(for:)")
+    public func generateId(_ text: String?) -> String {
+        generateID(for: text)
     }
 
     /// Assume we've been given a space separated text.

@@ -10,29 +10,29 @@ final class BackticksInlineParser: InlineContentParser {
 
     func parse(_ inlineParserState: InlineParserState) -> ParsedInline? {
         let scanner = inlineParserState.scanner()
-        let start = scanner.position()
+        let start = scanner.currentPosition
         let openingLength = scanner.matchMultiple("`")
-        let afterOpening = scanner.position()
+        let afterOpening = scanner.currentPosition
 
         if scannedToEnd {
             let potentialCloser = backtickPositions[openingLength]
             if potentialCloser == nil || potentialCloser! <= start {
                 // We have already scanned the whole input before and know there's no matching
                 // closer, so no need to scan again; this is plain text.
-                let text = Text(scanner.getSource(start, afterOpening).content)
-                return ParsedInline.of(text, afterOpening)
+                let text = Text(scanner.source(from: start, to: afterOpening).content)
+                return ParsedInline(node: text, position: afterOpening)
             }
         }
 
         while scanner.find("`") > 0 {
-            let beforeClosing = scanner.position()
+            let beforeClosing = scanner.currentPosition
             let length = scanner.matchMultiple("`")
             // Keep track of last position of backticks run of this length
             backtickPositions[length] = beforeClosing
             if length == openingLength {
                 let node = Code()
 
-                var content = scanner.getSource(afterOpening, beforeClosing).content
+                var content = scanner.source(from: afterOpening, to: beforeClosing).content
                 content = content.replacingOccurrences(of: "\n", with: " ")
 
                 // spec: If the resulting string both begins and ends with a space character, but
@@ -47,7 +47,7 @@ final class BackticksInlineParser: InlineContentParser {
                 }
 
                 node.literal = content
-                return ParsedInline.of(node, scanner.position())
+                return ParsedInline(node: node, position: scanner.currentPosition)
             }
         }
 
@@ -56,8 +56,8 @@ final class BackticksInlineParser: InlineContentParser {
         scannedToEnd = true
 
         // If we got here, we didn't find a matching closing backtick sequence.
-        let text = Text(scanner.getSource(start, afterOpening).content)
-        return ParsedInline.of(text, afterOpening)
+        let text = Text(scanner.source(from: start, to: afterOpening).content)
+        return ParsedInline(node: text, position: afterOpening)
     }
 
     final class Factory: InlineContentParserFactory {

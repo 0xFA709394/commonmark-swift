@@ -16,7 +16,7 @@ public final class ImageAttributes: CustomNode, Delimited {
     public var openingDelimiter: String? { "{" }
     public var closingDelimiter: String? { "}" }
 
-    public override var toStringAttributes: String {
+    public override var descriptionAttributes: String {
         "imageAttributes=\(attributes.entries)"
     }
 }

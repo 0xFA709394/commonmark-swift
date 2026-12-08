@@ -13,20 +13,20 @@ final class CoreLinkProcessor: LinkProcessor {
         } else {
             ref = linkInfo.text
         }
-        if let def = context.getDefinition(LinkReferenceDefinition.self, ref) {
+        if let def = context.definition(of: LinkReferenceDefinition.self, for: ref) {
             // Reference link
             return CoreLinkProcessor.process(linkInfo, scanner, def.destination ?? "", def.title)
         }
-        return LinkResult.none()
+        return nil
     }
 
     private static func process(
         _ linkInfo: LinkInfo, _ scanner: Scanner, _ destination: String, _ title: String?
     ) -> LinkResult {
         if let marker = linkInfo.marker, marker.literal == "!" {
-            return LinkResult.wrapTextIn(Image(destination, title), scanner.position())
-                .includeMarker()
+            return LinkResult.wrapText(in: Image(destination, title), at: scanner.currentPosition)
+                .includingMarker()
         }
-        return LinkResult.wrapTextIn(Link(destination, title), scanner.position())
+        return LinkResult.wrapText(in: Link(destination, title), at: scanner.currentPosition)
     }
 }

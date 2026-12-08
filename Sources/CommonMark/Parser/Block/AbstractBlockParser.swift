@@ -26,12 +26,25 @@ open class AbstractBlockParser: BlockParser {
         tryContinue(parserState)
     }
 
-    open func addLine(_ line: SourceLine) {}
-
-    open func addSourceSpan(_ sourceSpan: SourceSpan) {
-        block.addSourceSpan(sourceSpan)
+    open func appendLine(_ line: SourceLine) {
+        addLine(line)
     }
 
+    @available(*, deprecated, renamed: "appendLine(_:)")
+    open func addLine(_ line: SourceLine) {}
+
+    open func appendSourceSpan(_ sourceSpan: SourceSpan) {
+        addSourceSpan(sourceSpan)
+    }
+
+    @available(*, deprecated, renamed: "appendSourceSpan(_:)")
+    open func addSourceSpan(_ sourceSpan: SourceSpan) {
+        block.appendSourceSpan(sourceSpan)
+    }
+
+    open var definitions: [any AnyDefinitionMap] { getDefinitions() }
+
+    @available(*, deprecated, renamed: "definitions")
     open func getDefinitions() -> [any AnyDefinitionMap] { [] }
 
     open func closeBlock() {}

@@ -8,8 +8,7 @@ final class HeadingIdAttributeProvider: AttributeProvider {
     private let idGenerator: IdGenerator
 
     private init(_ defaultId: String, _ prefix: String, _ suffix: String) {
-        idGenerator =
-            IdGenerator.builder().defaultId(defaultId).prefix(prefix).suffix(suffix).build()
+        idGenerator = IdGenerator(defaultId: defaultId, prefix: prefix, suffix: suffix)
     }
 
     static func create(_ defaultId: String, _ prefix: String, _ suffix: String) -> HeadingIdAttributeProvider {
@@ -32,7 +31,7 @@ final class HeadingIdAttributeProvider: AttributeProvider {
 
             let finalString = collector.wordList.joined().javaTrimmed().lowercased()
 
-            attributes["id"] = idGenerator.generateId(finalString)
+            attributes["id"] = idGenerator.generateID(for: finalString)
         }
     }
 }

@@ -44,7 +44,7 @@ final class TableBlockParser: AbstractBlockParser {
         }
     }
 
-    override func addLine(_ line: SourceLine) {
+    override func appendLine(_ line: SourceLine) {
         rowLines.append(line)
     }
 
@@ -54,12 +54,12 @@ final class TableBlockParser: AbstractBlockParser {
         let headerSourceSpan = !sourceSpans.isEmpty ? sourceSpans[0] : nil
         let head = TableHead()
         if let headerSourceSpan = headerSourceSpan {
-            head.addSourceSpan(headerSourceSpan)
+            head.appendSourceSpan(headerSourceSpan)
         }
         tableBlock.appendChild(head)
 
         let headerRow = TableRow()
-        headerRow.setSourceSpans(head.sourceSpans)
+        headerRow.sourceSpans = head.sourceSpans
         head.appendChild(headerRow)
 
         let headerCells = TableBlockParser.split(rowLines[0])
@@ -80,7 +80,7 @@ final class TableBlockParser: AbstractBlockParser {
             let cells = TableBlockParser.split(rowLine)
             let row = TableRow()
             if let sourceSpan = sourceSpan {
-                row.addSourceSpan(sourceSpan)
+                row.appendSourceSpan(sourceSpan)
             }
 
             // Body can not have more columns than head
@@ -99,7 +99,7 @@ final class TableBlockParser: AbstractBlockParser {
             }
             body!.appendChild(row)
             if let sourceSpan = sourceSpan {
-                body!.addSourceSpan(sourceSpan)
+                body!.appendSourceSpan(sourceSpan)
             }
         }
     }
@@ -118,7 +118,7 @@ final class TableBlockParser: AbstractBlockParser {
         }
         let tableCell = TableCell()
         if let sourceSpan = cell.sourceSpan {
-            tableCell.addSourceSpan(sourceSpan)
+            tableCell.appendSourceSpan(sourceSpan)
         }
 
         if column < columns.count {
@@ -130,7 +130,7 @@ final class TableBlockParser: AbstractBlockParser {
         let content = cell.content
         let start = content.skipSpaceTab(from: 0, to: content.utf16Count)
         let end = content.skipSpaceTabBackwards(from: content.utf16Count - 1, to: start)
-        inlineParser.parse(SourceLines(cell.substring(start, end + 1)), tableCell)
+        inlineParser.parse(SourceLines(cell.substring(from: start, to: end + 1)), tableCell)
 
         return tableCell
     }
@@ -167,7 +167,7 @@ final class TableBlockParser: AbstractBlockParser {
                     sb.append("\\")
                 }
             case "|":
-                cells.append(SourceLine(content: sb, span: line.substring(cellStart, i).sourceSpan))
+                cells.append(SourceLine(content: sb, span: line.substring(from: cellStart, to: i).sourceSpan))
                 sb = ""
                 // + 1 to skip the pipe itself for the next cell's span
                 cellStart = i + 1
@@ -178,7 +178,7 @@ final class TableBlockParser: AbstractBlockParser {
         }
         if !sb.isEmpty {
             cells.append(
-                SourceLine(content: sb, span: line.substring(cellStart, line.content.utf16Count).sourceSpan))
+                SourceLine(content: sb, span: line.substring(from: cellStart, to: line.content.utf16Count).sourceSpan))
         }
         return cells
     }
@@ -283,7 +283,7 @@ final class TableBlockParser: AbstractBlockParser {
             let previousLine = paragraphLines[paragraphLines.count - 1].content
             if previousLine.firstIndex(of: "|", from: 0) != -1 {
                 let line = state.line
-                let separatorLine = line.substring(state.index, line.content.utf16Count)
+                let separatorLine = line.substring(from: state.index, to: line.content.utf16Count)
                 if let columns = TableBlockParser.parseSeparator(separatorLine.content),
                     !columns.isEmpty
                 {

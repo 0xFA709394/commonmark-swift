@@ -101,7 +101,7 @@ final class FootnoteHtmlNodeRenderer: NodeRenderer {
             def.accept(
                 ShallowReferenceVisitor(def) { node in
                     if let ref = node as? FootnoteReference {
-                        if let d = self.definitionMap.get(ref.label) {
+                        if let d = self.definitionMap[ref.label] {
                             if self.referencedDefinitions[ObjectIdentifier(d)] == nil {
                                 check.append(d)
                             }
@@ -128,7 +128,7 @@ final class FootnoteHtmlNodeRenderer: NodeRenderer {
     }
 
     private func tryRegisterReference(_ ref: FootnoteReference) -> ReferenceInfo? {
-        guard let def = definitionMap.get(ref.label) else {
+        guard let def = definitionMap[ref.label] else {
             return nil
         }
         return registerReference(def, def.label)
@@ -288,7 +288,7 @@ final class FootnoteHtmlNodeRenderer: NodeRenderer {
 
         override func visit(_ customBlock: CustomBlock) {
             if let def = customBlock as? FootnoteDefinition {
-                definitions.putIfAbsent(def.label, def)
+                definitions.insertIfAbsent(def, for: def.label)
             } else {
                 super.visit(customBlock)
             }

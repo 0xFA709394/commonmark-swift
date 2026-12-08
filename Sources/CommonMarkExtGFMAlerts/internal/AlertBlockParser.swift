@@ -66,7 +66,7 @@ final class AlertBlockParser: AbstractBlockParser {
 
         // Set source spans on the title node from the source line
         if let sourceSpan = titleLine.sourceSpan {
-            titleNode.setSourceSpans([sourceSpan])
+            titleNode.sourceSpans = [sourceSpan]
         }
 
         // Body blocks were attached as children during block parsing. Prepend the title.
@@ -200,7 +200,7 @@ final class AlertBlockParser: AbstractBlockParser {
                     absEnd -= 1
                 }
 
-                titleLine = fullSourceLine.substring(absStart, absEnd)
+                titleLine = fullSourceLine.substring(from: absStart, to: absEnd)
             }
 
             // Consume the rest of the first line.

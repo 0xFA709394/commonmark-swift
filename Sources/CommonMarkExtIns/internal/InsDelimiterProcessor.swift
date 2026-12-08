@@ -22,15 +22,15 @@ final class InsDelimiterProcessor: DelimiterProcessor {
             let ins = Ins()
 
             let sourceSpans = SourceSpans()
-            sourceSpans.addAllFrom(openingRun.getOpeners(2))
+            sourceSpans.append(contentsOf: openingRun.getOpeners(2))
 
             for node in Nodes.between(opener, closingRun.closer) {
                 ins.appendChild(node)
-                sourceSpans.addAll(node.sourceSpans)
+                sourceSpans.append(contentsOf: node.sourceSpans)
             }
 
-            sourceSpans.addAllFrom(closingRun.getClosers(2))
-            ins.setSourceSpans(sourceSpans.sourceSpans)
+            sourceSpans.append(contentsOf: closingRun.getClosers(2))
+            ins.sourceSpans = sourceSpans.sourceSpans
 
             opener.insertAfter(ins)
 

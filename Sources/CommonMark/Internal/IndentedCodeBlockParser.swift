@@ -16,7 +16,7 @@ final class IndentedCodeBlockParser: AbstractBlockParser {
         }
     }
 
-    override func addLine(_ line: SourceLine) {
+    override func appendLine(_ line: SourceLine) {
         lines.append(line.content)
     }
 

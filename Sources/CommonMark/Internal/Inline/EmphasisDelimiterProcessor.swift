@@ -34,17 +34,17 @@ class EmphasisDelimiterProcessor: DelimiterProcessor {
         }
 
         let sourceSpans = SourceSpans()
-        sourceSpans.addAllFrom(openingRun.getOpeners(usedDelimiters))
+        sourceSpans.append(contentsOf: openingRun.getOpeners(usedDelimiters))
 
         let opener = openingRun.opener
         for node in Nodes.between(opener, closingRun.closer) {
             emphasis.appendChild(node)
-            sourceSpans.addAll(node.sourceSpans)
+            sourceSpans.append(contentsOf: node.sourceSpans)
         }
 
-        sourceSpans.addAllFrom(closingRun.getClosers(usedDelimiters))
+        sourceSpans.append(contentsOf: closingRun.getClosers(usedDelimiters))
 
-        emphasis.setSourceSpans(sourceSpans.sourceSpans)
+        emphasis.sourceSpans = sourceSpans.sourceSpans
         opener.insertAfter(emphasis)
 
         return usedDelimiters

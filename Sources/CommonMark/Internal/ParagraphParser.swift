@@ -16,20 +16,20 @@ final class ParagraphParser: AbstractBlockParser {
         }
     }
 
-    override func addLine(_ line: SourceLine) {
+    override func appendLine(_ line: SourceLine) {
         linkReferenceDefinitionParser.parse(line)
     }
 
-    override func addSourceSpan(_ sourceSpan: SourceSpan) {
+    override func appendSourceSpan(_ sourceSpan: SourceSpan) {
         // Some source spans might belong to link reference definitions, others to the paragraph.
         // The parser will handle that.
-        linkReferenceDefinitionParser.addSourceSpan(sourceSpan)
+        linkReferenceDefinitionParser.appendSourceSpan(sourceSpan)
     }
 
-    override func getDefinitions() -> [any AnyDefinitionMap] {
+    override var definitions: [any AnyDefinitionMap] {
         let map = DefinitionMap<LinkReferenceDefinition>(LinkReferenceDefinition.self)
         for def in linkReferenceDefinitionParser.getDefinitions() {
-            map.putIfAbsent(def.label ?? "", def)
+            map.insertIfAbsent(def, for: def.label ?? "")
         }
         return [map]
     }
@@ -42,7 +42,7 @@ final class ParagraphParser: AbstractBlockParser {
         if linkReferenceDefinitionParser.getParagraphLines().isEmpty {
             paragraphBlock.unlink()
         } else {
-            paragraphBlock.setSourceSpans(linkReferenceDefinitionParser.getParagraphSourceSpans())
+            paragraphBlock.sourceSpans = linkReferenceDefinitionParser.getParagraphSourceSpans()
         }
     }
 

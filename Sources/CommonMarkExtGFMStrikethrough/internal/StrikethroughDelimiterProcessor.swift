@@ -36,15 +36,15 @@ final class StrikethroughDelimiterProcessor: DelimiterProcessor {
             let strikethrough = Strikethrough(delimiter)
 
             let sourceSpans = SourceSpans()
-            sourceSpans.addAllFrom(openingRun.getOpeners(openingRun.length))
+            sourceSpans.append(contentsOf: openingRun.getOpeners(openingRun.length))
 
             for node in Nodes.between(opener, closingRun.closer) {
                 strikethrough.appendChild(node)
-                sourceSpans.addAll(node.sourceSpans)
+                sourceSpans.append(contentsOf: node.sourceSpans)
             }
 
-            sourceSpans.addAllFrom(closingRun.getClosers(closingRun.length))
-            strikethrough.setSourceSpans(sourceSpans.sourceSpans)
+            sourceSpans.append(contentsOf: closingRun.getClosers(closingRun.length))
+            strikethrough.sourceSpans = sourceSpans.sourceSpans
 
             opener.insertAfter(strikethrough)
 

@@ -30,8 +30,13 @@ public final class SourceLines {
         SourceLines(sourceLines)
     }
 
-    public func addLine(_ sourceLine: SourceLine) {
+    public func append(_ sourceLine: SourceLine) {
         storage.append(sourceLine)
+    }
+
+    @available(*, deprecated, renamed: "append(_:)")
+    public func addLine(_ sourceLine: SourceLine) {
+        append(sourceLine)
     }
 
     /// 全部行(按顺序)。

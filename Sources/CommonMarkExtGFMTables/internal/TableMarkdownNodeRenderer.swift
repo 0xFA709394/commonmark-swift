@@ -10,7 +10,7 @@ final class TableMarkdownNodeRenderer: TableNodeRenderer {
     private let writer: MarkdownWriter
     private let context: any MarkdownNodeRendererContext
 
-    private let pipe = AsciiMatcher.builder().c("|").build()
+    private let pipe = AsciiMatcher("|")
 
     private var columns: [TableCell.Alignment?] = []
 

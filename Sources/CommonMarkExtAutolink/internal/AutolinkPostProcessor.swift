@@ -51,7 +51,7 @@ final class AutolinkPostProcessor: PostProcessor {
 
                 let linkNode = Link(destination, nil)
                 linkNode.appendChild(textNode)
-                linkNode.setSourceSpans(textNode.sourceSpans)
+                linkNode.sourceSpans = textNode.sourceSpans
                 lastNode = AutolinkPostProcessor.insertNode(linkNode, lastNode)
             } else {
                 lastNode = AutolinkPostProcessor.insertNode(textNode, lastNode)
@@ -68,7 +68,7 @@ final class AutolinkPostProcessor: PostProcessor {
         let text = literal.utf16Substring(from: beginIndex, to: endIndex)
         let textNode = Text(text)
         if let sourceSpan = sourceSpan {
-            textNode.addSourceSpan(sourceSpan.subSpan(beginIndex, endIndex))
+            textNode.appendSourceSpan(sourceSpan.subspan(from: beginIndex, to: endIndex))
         }
         return textNode
     }

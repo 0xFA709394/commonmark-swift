@@ -49,11 +49,11 @@ public struct SourceSpan: Equatable, Hashable {
         self.length = length
     }
 
-    public func subSpan(_ beginIndex: Int) -> SourceSpan {
-        subSpan(beginIndex, length)
+    public func subspan(from beginIndex: Int) -> SourceSpan {
+        subspan(from: beginIndex, to: length)
     }
 
-    public func subSpan(_ beginIndex: Int, _ endIndex: Int) -> SourceSpan {
+    public func subspan(from beginIndex: Int, to endIndex: Int) -> SourceSpan {
         precondition(beginIndex >= 0, "beginIndex must be >= 0")
         precondition(beginIndex <= length, "beginIndex must be <= length")
         precondition(endIndex >= 0, "endIndex must be >= 0")
@@ -67,6 +67,16 @@ public struct SourceSpan: Equatable, Hashable {
             columnIndex: columnIndex + beginIndex,
             inputIndex: inputIndex + beginIndex,
             length: endIndex - beginIndex)
+    }
+
+    @available(*, deprecated, renamed: "subspan(from:)")
+    public func subSpan(_ beginIndex: Int) -> SourceSpan {
+        subspan(from: beginIndex)
+    }
+
+    @available(*, deprecated, renamed: "subspan(from:to:)")
+    public func subSpan(_ beginIndex: Int, _ endIndex: Int) -> SourceSpan {
+        subspan(from: beginIndex, to: endIndex)
     }
 }
 

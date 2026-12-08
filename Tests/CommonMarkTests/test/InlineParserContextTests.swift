@@ -65,13 +65,14 @@ final class InlineParserContextTests: XCTestCase {
             }
 
             func getLinkReferenceDefinition(_ label: String) -> LinkReferenceDefinition? {
-                getDefinition(LinkReferenceDefinition.self, label)
+                definition(of: LinkReferenceDefinition.self, for: label)
             }
 
-            func getDefinition<D>(_ type: D.Type, _ label: String) -> D? {
+            func definition<D>(of type: D.Type, for label: String) -> D? {
                 lookupsBox.values.append(label)
-                return inner.getDefinition(type, label)
+                return inner.definition(of: type, for: label)
             }
+
         }
     }
 }

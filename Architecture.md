@@ -93,7 +93,7 @@ Node (open class)
 
 - `Node` 持有 `firstChild/lastChild/next` **强引用**、`parent/previous` **weak 引用**,避免循环引用;`deinit` 用显式栈迭代拆链,防病态深/宽树递归栈溢出。
 - 每个节点重写 `accept(_:)` 实现双分派;`sourceSpans: [SourceSpan]` 支持源位置追踪(`includeSourceSpans` 选项控制)。
-- `DefinitionMap<D>`(保序)存放链接引用定义,inline 阶段经 `InlineParserContext.getDefinition` 查询。
+- `DefinitionMap<D>`(保序)存放链接引用定义,inline 阶段经 `InlineParserContext.definition(of:for:)` 查询。
 
 ### 3.3 解析流程(两阶段)
 

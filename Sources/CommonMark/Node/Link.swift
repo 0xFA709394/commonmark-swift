@@ -24,7 +24,7 @@ open class Link: Node {
         visitor.visit(self)
     }
 
-    open override var toStringAttributes: String {
+    open override var descriptionAttributes: String {
         "destination=\(destination ?? "nil"), title=\(title ?? "nil")"
     }
 }

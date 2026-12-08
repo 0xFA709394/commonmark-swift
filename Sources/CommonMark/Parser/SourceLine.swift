@@ -17,7 +17,7 @@ public struct SourceLine {
     }
 
     /// begin/end 为 UTF-16 码元偏移(与 Java substring 语义一致)
-    public func substring(_ beginIndex: Int, _ endIndex: Int) -> SourceLine {
+    public func substring(from beginIndex: Int, to endIndex: Int) -> SourceLine {
         let newContent = content.utf16Substring(from: beginIndex, to: endIndex)
         var newSourceSpan: SourceSpan? = nil
         if let span = sourceSpan {
@@ -31,5 +31,10 @@ public struct SourceLine {
             }
         }
         return SourceLine(content: newContent, span: newSourceSpan)
+    }
+
+    @available(*, deprecated, renamed: "substring(from:to:)")
+    public func substring(_ beginIndex: Int, _ endIndex: Int) -> SourceLine {
+        substring(from: beginIndex, to: endIndex)
     }
 }

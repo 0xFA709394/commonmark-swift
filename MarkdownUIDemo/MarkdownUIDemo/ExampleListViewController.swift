@@ -5,6 +5,7 @@ final class ExampleListViewController: UITableViewController {
 
     private let objcRowTitle = "Objective-C 调用示例"
     private let htmlSnippetsRowTitle = "CMKCoreText HTML 示例"
+    private let htmlTestScenariosRowTitle = "HTML 测试场景 (\(HTMLTestScenarioCatalog.all.count))"
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -12,8 +13,17 @@ final class ExampleListViewController: UITableViewController {
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
     }
 
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        Examples.all.count + 2
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if CommandLine.arguments.contains("--validate-html-scenarios"),
+            navigationController?.topViewController === self
+        {
+            navigationController?.pushViewController(
+                HTMLTestScenarioListViewController(automaticallyValidates: true), animated: false)
+        }
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {        Examples.all.count + 3
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -22,7 +32,11 @@ final class ExampleListViewController: UITableViewController {
         if indexPath.row < Examples.all.count {
             content.text = Examples.all[indexPath.row].title
         } else {
-            content.text = indexPath.row == Examples.all.count ? htmlSnippetsRowTitle : objcRowTitle
+            switch indexPath.row - Examples.all.count {
+            case 0: content.text = htmlSnippetsRowTitle
+            case 1: content.text = htmlTestScenariosRowTitle
+            default: content.text = objcRowTitle
+            }
         }
         cell.contentConfiguration = content
         cell.accessoryType = .disclosureIndicator
@@ -36,10 +50,15 @@ final class ExampleListViewController: UITableViewController {
             navigationController?.pushViewController(
                 ExampleDetailViewController(title: example.title, markdown: example.markdown),
                 animated: true)
-        } else if indexPath.row == Examples.all.count {
-            navigationController?.pushViewController(HtmlSnippetsViewController(), animated: true)
         } else {
-            navigationController?.pushViewController(ObjcExampleViewController(), animated: true)
+            switch indexPath.row - Examples.all.count {
+            case 0:
+                navigationController?.pushViewController(HtmlSnippetsViewController(), animated: true)
+            case 1:
+                navigationController?.pushViewController(HTMLTestScenarioListViewController(), animated: true)
+            default:
+                navigationController?.pushViewController(ObjcExampleViewController(), animated: true)
+            }
         }
     }
 }

@@ -1,24 +1,24 @@
 PODS:
-  - commonmark-swift/Autolink (0.1.0):
+  - commonmark-swift/Autolink (0.1.1):
     - commonmark-swift/Core
-  - commonmark-swift/Core (0.1.0)
-  - commonmark-swift/Footnotes (0.1.0):
+  - commonmark-swift/Core (0.1.1)
+  - commonmark-swift/Footnotes (0.1.1):
     - commonmark-swift/Core
-  - commonmark-swift/GFMAlerts (0.1.0):
+  - commonmark-swift/GFMAlerts (0.1.1):
     - commonmark-swift/Core
-  - commonmark-swift/GFMStrikethrough (0.1.0):
+  - commonmark-swift/GFMStrikethrough (0.1.1):
     - commonmark-swift/Core
-  - commonmark-swift/GFMTables (0.1.0):
+  - commonmark-swift/GFMTables (0.1.1):
     - commonmark-swift/Core
-  - commonmark-swift/HeadingAnchor (0.1.0):
+  - commonmark-swift/HeadingAnchor (0.1.1):
     - commonmark-swift/Core
-  - commonmark-swift/ImageAttributes (0.1.0):
+  - commonmark-swift/ImageAttributes (0.1.1):
     - commonmark-swift/Core
-  - commonmark-swift/Ins (0.1.0):
+  - commonmark-swift/Ins (0.1.1):
     - commonmark-swift/Core
-  - commonmark-swift/TaskListItems (0.1.0):
+  - commonmark-swift/TaskListItems (0.1.1):
     - commonmark-swift/Core
-  - commonmark-swift/UI (0.1.0):
+  - commonmark-swift/UI (0.1.1):
     - commonmark-swift/Autolink
     - commonmark-swift/Core
     - commonmark-swift/Footnotes
@@ -30,7 +30,7 @@ PODS:
     - commonmark-swift/Ins
     - commonmark-swift/TaskListItems
     - commonmark-swift/YAMLFrontMatter
-  - commonmark-swift/YAMLFrontMatter (0.1.0):
+  - commonmark-swift/YAMLFrontMatter (0.1.1):
     - commonmark-swift/Core
 
 DEPENDENCIES:
@@ -41,8 +41,8 @@ EXTERNAL SOURCES:
     :path: "../"
 
 SPEC CHECKSUMS:
-  commonmark-swift: e268e994d8128209b710750feda57cd0e4e97ceb
+  commonmark-swift: 120156cfff46b9d07a1f5a08de9484be852e90fb
 
-PODFILE CHECKSUM: 4c2eeeabd2c857ab2355ac2d05de41acc907658a
+PODFILE CHECKSUM: 7dd42fc82016338a02377652dc109fb035d7f74d
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0
